@@ -13,9 +13,9 @@
             "away_logo": "https://images.fotmob.com/image_resources/logo/teamlogo/10094.png",
             "local_time": "17:00",
             "morocco_time": "20:00",
-            "status": "SCHEDULED",
-            "status_text": "SCHEDULED",
-            "status_class": "status-scheduled",
+            "status": "FINISHED",
+            "status_text": "FINISHED",
+            "status_class": "status-finished",
             "kickoff_utc": "2026-11-28T20:00:00Z",
             "banner_url": "./banners/palmeiras_estudiantes.jpg",
             "banner_title": "Palmeiras vs Estudiantes",
@@ -65,7 +65,7 @@
                 "Paramount+"
             ],
             "is_live": false,
-            "live_minute": null,
+            "live_minute": "FT",
             "score": null
         },
         {
@@ -81,9 +81,9 @@
             "away_logo": "https://images.fotmob.com/image_resources/logo/teamlogo/10078.png",
             "local_time": "20:00",
             "morocco_time": "23:00",
-            "status": "SCHEDULED",
-            "status_text": "SCHEDULED",
-            "status_class": "status-scheduled",
+            "status": "LIVE 🔴 28'",
+            "status_text": "LIVE 🔴 28'",
+            "status_class": "status-live",
             "kickoff_utc": "2026-11-28T23:00:00Z",
             "banner_url": "./banners/vlezsarsfield_independiente.jpg",
             "banner_title": "Vélez Sarsfield vs Independiente",
@@ -110,8 +110,8 @@
                 "TyC Sports",
                 "Disney+"
             ],
-            "is_live": false,
-            "live_minute": null,
+            "is_live": true,
+            "live_minute": "28'",
             "score": null
         }
     ],
@@ -267,9 +267,9 @@
             "away_logo": "https://images.fotmob.com/image_resources/logo/teamlogo/7877.png",
             "local_time": "21:00",
             "morocco_time": "00:00",
-            "status": "SCHEDULED",
-            "status_text": "SCHEDULED",
-            "status_class": "status-scheduled",
+            "status": "SOON (31m)",
+            "status_text": "SOON (31m)",
+            "status_class": "status-soon",
             "kickoff_utc": "2026-11-29T00:00:00Z",
             "banner_url": "./banners/botafogo_bahia.jpg",
             "banner_title": "Botafogo vs Bahia",
