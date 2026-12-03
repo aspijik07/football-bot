@@ -48,6 +48,20 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+    // API: Clear audit logs
+  if (reqPath === '/api/logs' && ((req.method === 'POST' && req.headers['x-action'] === 'clear') || req.method === 'DELETE')) {
+    const logsFile = path.join(__dirname, 'activity_logs.json');
+    try {
+      if (fs.existsSync(logsFile)) fs.writeFileSync(logsFile, '[]', 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: true, message: 'Logs cleared' }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: e.message }));
+    }
+    return;
+  }
+
   // API: Get audit logs (Activity Logs)
   if (reqPath === '/api/logs' && req.method === 'GET') {
     const logsFile = path.join(__dirname, 'activity_logs.json');
