@@ -20,6 +20,96 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
+const TEAM_ALIASES = {
+  'maroc': 'Morocco',
+  'maghrib': 'Morocco',
+  'al maghrib': 'Morocco',
+  'bresil': 'Brazil',
+  'brasil': 'Brazil',
+  'espagne': 'Spain',
+  'espana': 'Spain',
+  'allemagne': 'Germany',
+  'italie': 'Italy',
+  'angleterre': 'England',
+  'algerie': 'Algeria',
+  'tunisie': 'Tunisia',
+  'egypte': 'Egypt',
+  'pays bas': 'Netherlands',
+  'pays-bas': 'Netherlands',
+  'hollande': 'Netherlands',
+  'belgique': 'Belgium',
+  'suisse': 'Switzerland',
+  'etats unis': 'United States',
+  'usa': 'United States',
+  'coree du sud': 'South Korea',
+  'arabie saoudite': 'Saudi Arabia',
+  'cote divoire': 'Ivory Coast',
+  "cote d'ivoire": 'Ivory Coast',
+  'cameroun': 'Cameroon',
+  'nigeria': 'Nigeria'
+};
+
+const ALLOWED_CREST_HOSTS = new Set([
+  'a.espncdn.com',
+  'a1.espncdn.com',
+  'a2.espncdn.com',
+  'a3.espncdn.com',
+  'a4.espncdn.com',
+  'images.fotmob.com',
+  'api.sofascore.app',
+  'media.api-sports.io',
+  'www.thesportsdb.com'
+]);
+
+function normalizeTeamKey(name) {
+  if (!name) return '';
+  let n = String(name).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const prefixes = ['club atletico ', 'ca ', 'cd ', 'cf ', 'fc ', 'ad ', 'sc '];
+  for (const p of prefixes) {
+    if (n.startsWith(p)) {
+      n = n.slice(p.length);
+      break;
+    }
+  }
+  return n.replace(/[^a-z0-9]/g, '');
+}
+
+function findLocalCrestFile(query) {
+  const crestsDir = path.join(__dirname, 'assets', 'crests');
+  if (!fs.existsSync(crestsDir)) return null;
+  const qNorm = normalizeTeamKey(query);
+  if (!qNorm) return null;
+  const files = fs.readdirSync(crestsDir).filter(f => /\.(png|jpg|jpeg|webp)$/i.test(f));
+  const exact = files.find(f => f.replace(/\.[^.]+$/, '').toLowerCase() === qNorm);
+  if (exact) return `/assets/crests/${exact}`;
+  if (qNorm.length >= 4) {
+    const partial = files.find(f => {
+      const base = f.replace(/\.[^.]+$/, '').toLowerCase();
+      return base.includes(qNorm) || qNorm.includes(base);
+    });
+    if (partial) return `/assets/crests/${partial}`;
+  }
+  return null;
+}
+
+function scoreTeamCandidate(item, query) {
+  const q = String(query || '').toLowerCase().trim();
+  const name = String(item.displayName || item.name || '').toLowerCase().trim();
+  const league = String(item.league || '').toLowerCase();
+  const logo = item.logos?.[0]?.href || item.logo || '';
+  let score = 0;
+  if (name === q) score += 100;
+  else if (name.startsWith(q)) score += 60;
+  else if (name.includes(q)) score += 30;
+  if (logo) score += 25;
+  if (logo.includes('/countries/')) score += 20;
+  if (/^(fifa\.world|caf\.|uefa\.|conmebol\.|arg\.1|bra\.1|esp\.1|eng\.1|ita\.1|ger\.1|fra\.1)/.test(league)) score += 15;
+  if (/\b(u17|u19|u20|u21|u23)\b/.test(name) || league.includes('.w.') || league.includes('wworld') || league.includes('women')) {
+    score -= 40;
+  }
+  return score;
+}
+
 function appendActivityLog(req, action, details, user = 'ysf') {
   try {
     const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
@@ -215,6 +305,201 @@ const server = http.createServer(async (req, res) => {
       fs.createReadStream(jsonPath).pipe(res);
       return;
     }
+  }
+
+  // API: Search Club or National Team + Resolve Official PNG Crest
+  if (reqPath === '/api/team-search' && req.method === 'GET') {
+    const rawQ = String(urlObj.searchParams.get('q') || '').trim();
+    if (rawQ.length < 2) {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: true, query: rawQ, results: [] }));
+      return;
+    }
+
+    try {
+      const normalizedAlias = TEAM_ALIASES[rawQ.toLowerCase()] || rawQ;
+      const results = [];
+      const seenLogos = new Set();
+
+      const localCrest = findLocalCrestFile(normalizedAlias) || findLocalCrestFile(rawQ);
+      if (localCrest) {
+        seenLogos.add(localCrest);
+        results.push({
+          name: rawQ,
+          league: 'Local Cache',
+          logo: localCrest,
+          proxyLogo: localCrest,
+          isNational: false,
+          score: 140
+        });
+      }
+
+      const queries = normalizedAlias.toLowerCase() !== rawQ.toLowerCase()
+        ? [normalizedAlias, rawQ]
+        : [rawQ];
+
+      for (const qStr of queries) {
+        const searchUrl = `https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(qStr)}&limit=12&type=team`;
+        const espnRes = await fetch(searchUrl, {
+          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+          signal: AbortSignal.timeout(7000)
+        });
+        if (!espnRes.ok) continue;
+        const data = await espnRes.json();
+        const soccerItems = (data.items || []).filter(item => item.sport === 'soccer');
+        for (const item of soccerItems) {
+          const logo = item.logos?.[0]?.href || item.logo || '';
+          if (!logo || seenLogos.has(logo)) continue;
+          seenLogos.add(logo);
+          results.push({
+            name: item.displayName || item.name || qStr,
+            league: item.league || 'soccer',
+            logo,
+            proxyLogo: `/api/crest-proxy?url=${encodeURIComponent(logo)}`,
+            isNational: logo.includes('/countries/'),
+            score: scoreTeamCandidate(item, qStr)
+          });
+        }
+      }
+
+      results.sort((a, b) => b.score - a.score);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+      res.end(JSON.stringify({ success: true, query: rawQ, results: results.slice(0, 8) }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: err.message, results: [] }));
+    }
+    return;
+  }
+
+  // API: CORS-Safe Image Proxy for Canvas Crest Rendering
+  if (reqPath === '/api/crest-proxy' && req.method === 'GET') {
+    const targetUrl = String(urlObj.searchParams.get('url') || '').trim();
+    if (!targetUrl) {
+      res.writeHead(400, { 'Content-Type': 'text/plain' });
+      res.end('Missing url');
+      return;
+    }
+    try {
+      const parsed = new URL(targetUrl);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        res.writeHead(400, { 'Content-Type': 'text/plain' });
+        res.end('Invalid protocol');
+        return;
+      }
+      if (!ALLOWED_CREST_HOSTS.has(parsed.hostname)) {
+        res.writeHead(403, { 'Content-Type': 'text/plain' });
+        res.end('Host not allowed');
+        return;
+      }
+
+      const imgRes = await fetch(parsed.toString(), {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!imgRes.ok) {
+        res.writeHead(imgRes.status, { 'Content-Type': 'text/plain' });
+        res.end(`Upstream HTTP ${imgRes.status}`);
+        return;
+      }
+      const buf = Buffer.from(await imgRes.arrayBuffer());
+      const contentType = imgRes.headers.get('content-type') || 'image/png';
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Content-Length': buf.length,
+        'Cache-Control': 'public, max-age=86400',
+        'Access-Control-Allow-Origin': '*'
+      });
+      res.end(buf);
+    } catch (err) {
+      res.writeHead(502, { 'Content-Type': 'text/plain' });
+      res.end('Proxy fetch failed: ' + err.message);
+    }
+    return;
+  }
+
+  // API: Save Custom Generated Banner into ./banners/
+  if (reqPath === '/api/banners/save' && req.method === 'POST') {
+    let body = '';
+    let tooLarge = false;
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > 6 * 1024 * 1024) {
+        tooLarge = true;
+        res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: false, error: 'Image payload too large' }));
+        req.destroy();
+      }
+    });
+    req.on('end', () => {
+      if (tooLarge) return;
+      try {
+        const payload = JSON.parse(body || '{}');
+        const homeTeam = String(payload.homeTeam || 'Home').trim();
+        const awayTeam = String(payload.awayTeam || 'Away').trim();
+        const dataUrl = String(payload.dataUrl || '').trim();
+        const match = dataUrl.match(/^data:image\/(jpeg|jpg|png);base64,([A-Za-z0-9+/=]+)$/);
+        if (!match) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ success: false, error: 'Invalid image dataUrl' }));
+          return;
+        }
+        const ext = match[1] === 'png' ? 'png' : 'jpg';
+        const hNorm = normalizeTeamKey(homeTeam) || 'home';
+        const aNorm = normalizeTeamKey(awayTeam) || 'away';
+        const filename = `${hNorm}_${aNorm}.${ext}`;
+        const buf = Buffer.from(match[2], 'base64');
+
+        const bannersDir = path.join(__dirname, 'banners');
+        fs.mkdirSync(bannersDir, { recursive: true });
+        fs.writeFileSync(path.join(bannersDir, filename), buf);
+
+        const distDir = path.join(__dirname, 'dist');
+        if (fs.existsSync(distDir)) {
+          const distBannersDir = path.join(distDir, 'banners');
+          fs.mkdirSync(distBannersDir, { recursive: true });
+          fs.writeFileSync(path.join(distBannersDir, filename), buf);
+        }
+
+        appendActivityLog(req, 'BANNER_CREATE', `Generated custom banner ${filename} (${homeTeam} vs ${awayTeam})`);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          success: true,
+          filename,
+          url: `./banners/${filename}`,
+          sizeBytes: buf.length
+        }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // API: List Saved Banners in ./banners/
+  if (reqPath === '/api/banners/list' && req.method === 'GET') {
+    try {
+      const bannersDir = path.join(__dirname, 'banners');
+      if (!fs.existsSync(bannersDir)) {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: true, banners: [] }));
+        return;
+      }
+      const files = fs.readdirSync(bannersDir)
+        .filter(f => /\.(jpg|jpeg|png)$/i.test(f))
+        .map(f => {
+          const st = fs.statSync(path.join(bannersDir, f));
+          return { filename: f, url: `./banners/${f}`, mtimeMs: st.mtimeMs, sizeBytes: st.size };
+        })
+        .sort((a, b) => b.mtimeMs - a.mtimeMs);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+      res.end(JSON.stringify({ success: true, banners: files }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: err.message, banners: [] }));
+    }
+    return;
   }
 
   // API: Health Check

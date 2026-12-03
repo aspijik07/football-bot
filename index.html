@@ -2054,6 +2054,352 @@
             border: 1px solid rgba(239, 68, 68, 0.28);
             margin-top: 2px;
         }
+
+        /* ========================================== */
+        /* CUSTOM BANNER STUDIO BUTTON & MODAL        */
+        /* ========================================== */
+        .btn-banner-studio {
+            background: linear-gradient(135deg, #064e3b, #0f172a);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.55);
+            padding: 9px 14px;
+            font-weight: 700;
+            font-size: 0.86em;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.15);
+        }
+        .btn-banner-studio:hover {
+            background: linear-gradient(135deg, #047857, #064e3b);
+            color: #ffffff;
+            border-color: #34d399;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+        }
+        #banner-gen-modal {
+            display: none !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 999999 !important;
+            justify-content: center !important;
+            align-items: center !important;
+            padding: 18px;
+        }
+        #banner-gen-modal.active {
+            display: flex !important;
+        }
+        .banner-studio-card {
+            background: linear-gradient(180deg, #131d33 0%, #0b1326 100%);
+            border: 1px solid #334155;
+            border-top: 3px solid #10b981;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 1080px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(16, 185, 129, 0.18);
+            overflow-y: auto;
+        }
+        .studio-grid {
+            display: grid;
+            grid-template-columns: minmax(310px, 410px) 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 880px) {
+            .studio-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .studio-controls-pane {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+        .studio-field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+        }
+        .studio-label {
+            font-size: 0.75em;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .studio-team-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .studio-crest-thumb {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            object-fit: contain;
+            padding: 3px;
+            flex-shrink: 0;
+        }
+        .studio-input, .studio-select {
+            width: 100%;
+            background: #020617;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            color: #f8fafc;
+            padding: 9px 12px;
+            font-size: 0.88em;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .studio-input:focus, .studio-select:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+        }
+        .studio-url-input {
+            font-size: 0.76em;
+            padding: 6px 10px;
+            color: #94a3b8;
+            font-family: monospace;
+        }
+        .studio-suggestions {
+            position: absolute;
+            top: 66px;
+            left: 0;
+            right: 0;
+            background: #0f172a;
+            border: 1px solid #38bdf8;
+            border-radius: 8px;
+            z-index: 50;
+            max-height: 210px;
+            overflow-y: auto;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+            display: none;
+        }
+        .studio-suggestions.open {
+            display: block;
+        }
+        .studio-suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.83em;
+            color: #f1f5f9;
+        }
+        .studio-suggestion-item:last-child {
+            border-bottom: none;
+        }
+        .studio-suggestion-item:hover {
+            background: #1e293b;
+        }
+        .studio-suggestion-item img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+        .studio-suggestion-meta {
+            margin-left: auto;
+            font-size: 0.75em;
+            color: #64748b;
+            font-family: monospace;
+        }
+        .studio-swap-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .studio-mini-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .studio-mini-btn:hover {
+            background: #334155;
+            color: #ffffff;
+            border-color: #38bdf8;
+        }
+        .studio-toggles-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 2px;
+        }
+        .studio-check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8em;
+            color: #cbd5e1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .studio-check-label input {
+            accent-color: #10b981;
+            width: 15px;
+            height: 15px;
+        }
+        .studio-btn-generate {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #022c22;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 16px;
+            font-size: 0.9em;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+        .studio-btn-generate:hover {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+        }
+        .studio-preview-pane {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .studio-canvas-wrap {
+            width: 100%;
+            background: #020617;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 640 / 380;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #studio-banner-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+        .studio-export-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .studio-btn-export {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            padding: 9px 14px;
+            border-radius: 7px;
+            font-size: 0.82em;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .studio-btn-export:hover {
+            background: #334155;
+            border-color: #38bdf8;
+        }
+        .studio-btn-export.primary {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+        .studio-btn-export.primary:hover {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+        }
+        .studio-status-line {
+            font-size: 0.77em;
+            font-family: monospace;
+            color: #94a3b8;
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 6px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .studio-saved-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .studio-saved-chip {
+            flex-shrink: 0;
+            width: 118px;
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 7px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+        .studio-saved-chip:hover {
+            border-color: #10b981;
+        }
+        .studio-saved-chip img {
+            width: 100%;
+            height: 68px;
+            object-fit: cover;
+            display: block;
+        }
+        .studio-saved-chip span {
+            display: block;
+            font-size: 0.68em;
+            color: #94a3b8;
+            padding: 4px 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: monospace;
+        }
     </style>
 </head>
 <body>
@@ -2066,6 +2412,10 @@
             </div>
             <div class="header-actions">
                 <button class="btn-toggle-sidebar" onclick="toggleSidebar()">League Filters (<span id="btn-active-count">7</span>)</button>
+                <button class="btn-banner-studio" onclick="openBannerStudio()" title="Generate Custom 640x380 Site-Style Match Banners for Clubs or National Teams">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span>Banner Studio</span>
+                </button>
                 <button class="btn-diag-audit" onclick="openDiagModal()" title="Inspect Live API Status & Error Diagnostics">
                     <span class="diag-dot" id="header-diag-dot"></span>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -2771,6 +3121,138 @@
         </div>
     </div>
 
+    <!-- Custom Banner Generator Studio Modal (Clubs & National Teams) -->
+    <div id="banner-gen-modal" onclick="closeBannerStudio(event)">
+        <div class="banner-studio-card" onclick="event.stopPropagation()">
+            <div class="log-modal-header">
+                <div class="log-modal-title-group">
+                    <h3 class="log-modal-title">
+                        <span class="log-title-icon" style="color:#34d399;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        </span>
+                        <span>CUSTOM BANNER STUDIO — CLUBS &amp; NATIONAL TEAMS</span>
+                    </h3>
+                    <div class="log-operator-pills">
+                        <span class="log-badge-op" style="color:#6ee7b7; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.12);">EXACT SITE TEMPLATE</span>
+                        <span class="log-badge-ip" id="studio-dim-pill">640x380 HD JPEG</span>
+                    </div>
+                </div>
+                <div class="log-header-controls">
+                    <button type="button" class="log-btn-close" onclick="closeBannerStudio()" title="Close Banner Studio">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="studio-grid">
+                <!-- Left Controls -->
+                <div class="studio-controls-pane">
+                    <div class="studio-field-group">
+                        <div class="studio-label">
+                            <span>Team 1 (Home / Club or National)</span>
+                            <button type="button" class="studio-mini-btn" onclick="searchAndResolveTeam('home')">Find Crest</button>
+                        </div>
+                        <div class="studio-team-row">
+                            <img id="studio-home-thumb" class="studio-crest-thumb" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='16' fill='%231e293b' stroke='%2338bdf8' stroke-width='2'/></svg>" alt="Home Crest">
+                            <input type="text" id="studio-home-name" class="studio-input" value="Morocco" placeholder="e.g. Morocco, Real Madrid, River Plate..." oninput="onStudioTeamInput('home')" autocomplete="off">
+                        </div>
+                        <input type="text" id="studio-home-url" class="studio-input studio-url-input" placeholder="Auto-resolved crest URL (or paste custom URL)" oninput="scheduleStudioRender()">
+                        <div id="studio-home-suggestions" class="studio-suggestions"></div>
+                    </div>
+
+                    <div class="studio-swap-row">
+                        <span style="font-size:0.74em; color:#64748b;">Type any team or country name to auto-fetch crest</span>
+                        <button type="button" class="studio-mini-btn" onclick="swapStudioTeams()">Swap Home / Away</button>
+                    </div>
+
+                    <div class="studio-field-group">
+                        <div class="studio-label">
+                            <span>Team 2 (Away / Club or National)</span>
+                            <button type="button" class="studio-mini-btn" onclick="searchAndResolveTeam('away')">Find Crest</button>
+                        </div>
+                        <div class="studio-team-row">
+                            <img id="studio-away-thumb" class="studio-crest-thumb" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='16' fill='%231e293b' stroke='%2310b981' stroke-width='2'/></svg>" alt="Away Crest">
+                            <input type="text" id="studio-away-name" class="studio-input" value="Brazil" placeholder="e.g. Brazil, Flamengo, Argentina..." oninput="onStudioTeamInput('away')" autocomplete="off">
+                        </div>
+                        <input type="text" id="studio-away-url" class="studio-input studio-url-input" placeholder="Auto-resolved crest URL (or paste custom URL)" oninput="scheduleStudioRender()">
+                        <div id="studio-away-suggestions" class="studio-suggestions"></div>
+                    </div>
+
+                    <div class="studio-field-group">
+                        <label class="studio-label" for="studio-theme">Background Theme (Site Presets)</label>
+                        <select id="studio-theme" class="studio-select" onchange="onStudioThemeChange()">
+                            <option value="liga_profesional_argentina">Argentina — Liga Profesional (Blue / Cyan)</option>
+                            <option value="brasileirao_serie_a">Brazil — Brasileirao Serie A (Green / Gold)</option>
+                            <option value="copa_libertadores">CONMEBOL Libertadores (Black / Gold)</option>
+                            <option value="copa_sudamericana">CONMEBOL Sudamericana (Deep Navy / Sky)</option>
+                            <option value="nationsleague">UEFA Nations League (Royal Blue / Gold)</option>
+                            <option value="copa_argentina">Copa Argentina (Steel Blue / Silver)</option>
+                            <option value="copa_do_brasil">Copa do Brasil (Emerald / Silver)</option>
+                            <option value="international">International / National Teams (Navy / Gold)</option>
+                        </select>
+                    </div>
+
+                    <div class="studio-field-group">
+                        <label class="studio-label" for="studio-badge-text">Top-Left Badge Label</label>
+                        <input type="text" id="studio-badge-text" class="studio-input" value="LIGA PROFESIONAL" placeholder="Competition or Friendly label" oninput="scheduleStudioRender()">
+                    </div>
+
+                    <div class="studio-toggles-row">
+                        <label class="studio-check-label">
+                            <input type="checkbox" id="studio-show-trophy" checked onchange="scheduleStudioRender()">
+                            <span>Show Trophy Icon</span>
+                        </label>
+                        <label class="studio-check-label">
+                            <input type="checkbox" id="studio-hd-2x" onchange="onStudioResolutionChange()">
+                            <span>Ultra HD 2x (1280x760)</span>
+                        </label>
+                    </div>
+
+                    <button type="button" class="studio-btn-generate" onclick="generateCustomBannerNow(true)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span>Generate Banner</span>
+                    </button>
+                </div>
+
+                <!-- Right Preview & Export -->
+                <div class="studio-preview-pane">
+                    <div class="studio-canvas-wrap">
+                        <canvas id="studio-banner-canvas" width="640" height="380"></canvas>
+                    </div>
+
+                    <div class="studio-export-bar">
+                        <button type="button" class="studio-btn-export primary" onclick="downloadCustomBanner()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download JPG
+                        </button>
+                        <button type="button" class="studio-btn-export" id="btn-save-banner-server" onclick="saveCustomBannerToServer()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            Save to /banners/
+                        </button>
+                        <button type="button" class="studio-btn-export" id="btn-copy-saved-banner" style="display:none;" onclick="copySavedBannerUrl()">
+                            Copy Saved URL
+                        </button>
+                    </div>
+
+                    <div class="studio-status-line">
+                        <span id="studio-status-msg">Ready — Enter 2 teams or national squads and click Generate Banner.</span>
+                        <span id="studio-saved-path" style="color:#38bdf8;"></span>
+                    </div>
+
+                    <div>
+                        <div class="studio-label" style="margin-bottom:6px;">
+                            <span>Saved Server Banners (/banners/)</span>
+                            <button type="button" class="studio-mini-btn" onclick="loadSavedBannersGallery()">Refresh</button>
+                        </div>
+                        <div class="studio-saved-strip" id="studio-saved-strip">
+                            <div style="font-size:0.76em; color:#64748b; padding:10px 4px;">Loading saved banners...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification for Copy Feedback -->
     <div id="toast">Copied to clipboard!</div>
 
@@ -3276,6 +3758,10 @@
                 const diagModal = document.getElementById('diag-modal');
                 if (diagModal && diagModal.classList.contains('active')) {
                     closeDiagModal();
+                }
+                const studioModal = document.getElementById('banner-gen-modal');
+                if (studioModal && studioModal.classList.contains('active')) {
+                    closeBannerStudio();
                 }
             }
         });
@@ -4593,6 +5079,672 @@
             autoRefreshMatches(true);
             refreshDiagnostics();
         }, 60000);
+
+        // ==========================================
+        // CUSTOM BANNER STUDIO (CLUBS & NATIONAL)
+        // ==========================================
+        const BANNER_THEMES = {
+            liga_profesional_argentina: {
+                label: 'LIGA PROFESIONAL',
+                trophy: './assets/trophies/trophy_ligaprofesional.png',
+                color: '#38bdf8',
+                accent: '#e2e8f0',
+                bg_top: '#08192e',
+                bg_mid: '#0f3156',
+                bg_bot: '#051020',
+                ribbons: ['#38bdf8', '#e2e8f0', '#0284c7']
+            },
+            brasileirao_serie_a: {
+                label: 'BRASILEIRAO SERIE A',
+                trophy: './assets/trophies/trophy_brasileirao.png',
+                color: '#eab308',
+                accent: '#10b981',
+                bg_top: '#031810',
+                bg_mid: '#083322',
+                bg_bot: '#02100a',
+                ribbons: ['#eab308', '#10b981', '#059669']
+            },
+            copa_libertadores: {
+                label: 'CONMEBOL LIBERTADORES',
+                trophy: './assets/trophies/trophy_libertadores.png',
+                color: '#c59b27',
+                accent: '#e5c158',
+                bg_top: '#0f0f11',
+                bg_mid: '#1c1c20',
+                bg_bot: '#0a0a0c',
+                ribbons: ['#c59b27', '#e5c158', '#947118']
+            },
+            copa_sudamericana: {
+                label: 'CONMEBOL SUDAMERICANA',
+                trophy: './assets/trophies/trophy_sudamericana.png',
+                color: '#0284c7',
+                accent: '#38bdf8',
+                bg_top: '#061124',
+                bg_mid: '#0d2347',
+                bg_bot: '#040a17',
+                ribbons: ['#0284c7', '#38bdf8', '#e2e8f0']
+            },
+            nationsleague: {
+                label: 'UEFA NATIONS LEAGUE',
+                trophy: './assets/trophies/trophy_nationsleague.png',
+                color: '#38bdf8',
+                accent: '#f59e0b',
+                bg_top: '#0a0f23',
+                bg_mid: '#0e1c38',
+                bg_bot: '#0f1e46',
+                ribbons: ['#38bdf8', '#0284c7', '#f59e0b']
+            },
+            copa_argentina: {
+                label: 'COPA ARGENTINA',
+                trophy: './assets/trophies/trophy_copaargentina.png',
+                color: '#94a3b8',
+                accent: '#38bdf8',
+                bg_top: '#091322',
+                bg_mid: '#132238',
+                bg_bot: '#070c14',
+                ribbons: ['#94a3b8', '#e2e8f0', '#475569']
+            },
+            copa_do_brasil: {
+                label: 'COPA DO BRASIL',
+                trophy: './assets/trophies/trophy_copadobrasil.png',
+                color: '#10b981',
+                accent: '#cbd5e1',
+                bg_top: '#041f17',
+                bg_mid: '#0b2d24',
+                bg_bot: '#081a1f',
+                ribbons: ['#cbd5e1', '#eab308', '#059669']
+            },
+            international: {
+                label: 'INTERNATIONAL MATCH',
+                trophy: './assets/trophies/trophy_nationsleague.png',
+                color: '#fbbf24',
+                accent: '#38bdf8',
+                bg_top: '#071426',
+                bg_mid: '#0e2a47',
+                bg_bot: '#050c18',
+                ribbons: ['#fbbf24', '#38bdf8', '#0284c7']
+            }
+        };
+
+        let studioTimers = { home: null, away: null, render: null };
+        let studioSearchResults = { home: [], away: [] };
+        let lastSavedBannerUrl = '';
+        let studioImageCache = {};
+
+        function hexToRgbTuple(hex) {
+            let h = String(hex || '#000000').replace('#', '').trim();
+            if (h.length === 3) h = h.split('').map(c => c + c).join('');
+            h = h.padEnd(6, '0');
+            return [
+                parseInt(h.slice(0, 2), 16) || 0,
+                parseInt(h.slice(2, 4), 16) || 0,
+                parseInt(h.slice(4, 6), 16) || 0
+            ];
+        }
+
+        function toCanvasSafeUrl(url) {
+            const clean = String(url || '').trim();
+            if (!clean) return '';
+            if (clean.startsWith('/') || clean.startsWith('./') || clean.startsWith('data:') || clean.startsWith('blob:')) {
+                return clean;
+            }
+            if (clean.startsWith('http://') || clean.startsWith('https://')) {
+                return `/api/crest-proxy?url=${encodeURIComponent(clean)}`;
+            }
+            return clean;
+        }
+
+        function loadCanvasImage(url) {
+            return new Promise((resolve) => {
+                const safe = toCanvasSafeUrl(url);
+                if (!safe) return resolve(null);
+                if (studioImageCache[safe]) return resolve(studioImageCache[safe]);
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    studioImageCache[safe] = img;
+                    resolve(img);
+                };
+                img.onerror = () => resolve(null);
+                img.src = safe;
+            });
+        }
+
+        async function openBannerStudio() {
+            const modal = document.getElementById('banner-gen-modal');
+            if (!modal) return;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            loadSavedBannersGallery();
+            const homeUrl = (document.getElementById('studio-home-url')?.value || '').trim();
+            const awayUrl = (document.getElementById('studio-away-url')?.value || '').trim();
+            if (!homeUrl && !awayUrl) {
+                await generateCustomBannerNow(true);
+            } else {
+                await renderCustomBannerCanvas();
+            }
+        }
+
+        function closeBannerStudio(e) {
+            if (!e || e.target.id === 'banner-gen-modal' || e.target.closest('.log-btn-close')) {
+                const modal = document.getElementById('banner-gen-modal');
+                if (modal) {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+        }
+
+        function onStudioThemeChange() {
+            const themeKey = document.getElementById('studio-theme')?.value || 'liga_profesional_argentina';
+            const theme = BANNER_THEMES[themeKey] || BANNER_THEMES.liga_profesional_argentina;
+            const badgeInput = document.getElementById('studio-badge-text');
+            if (badgeInput) badgeInput.value = theme.label;
+            scheduleStudioRender();
+        }
+
+        function onStudioResolutionChange() {
+            const hd = Boolean(document.getElementById('studio-hd-2x')?.checked);
+            const pill = document.getElementById('studio-dim-pill');
+            if (pill) pill.textContent = hd ? '1280x760 2X HD JPEG' : '640x380 HD JPEG';
+            scheduleStudioRender();
+        }
+
+        function swapStudioTeams() {
+            const hName = document.getElementById('studio-home-name');
+            const aName = document.getElementById('studio-away-name');
+            const hUrl = document.getElementById('studio-home-url');
+            const aUrl = document.getElementById('studio-away-url');
+            const hThumb = document.getElementById('studio-home-thumb');
+            const aThumb = document.getElementById('studio-away-thumb');
+            if (!hName || !aName) return;
+
+            [hName.value, aName.value] = [aName.value, hName.value];
+            [hUrl.value, aUrl.value] = [aUrl.value, hUrl.value];
+            if (hThumb && aThumb) {
+                [hThumb.src, aThumb.src] = [aThumb.src, hThumb.src];
+            }
+            scheduleStudioRender();
+        }
+
+        function onStudioTeamInput(side) {
+            const sugBox = document.getElementById(`studio-${side}-suggestions`);
+            if (sugBox) sugBox.classList.remove('open');
+            clearTimeout(studioTimers[side]);
+            const val = (document.getElementById(`studio-${side}-name`)?.value || '').trim();
+            if (val.length >= 2) {
+                studioTimers[side] = setTimeout(() => searchAndResolveTeam(side, false), 420);
+            }
+            scheduleStudioRender();
+        }
+
+        function scheduleStudioRender() {
+            clearTimeout(studioTimers.render);
+            studioTimers.render = setTimeout(() => {
+                renderCustomBannerCanvas();
+            }, 150);
+        }
+
+        async function searchAndResolveTeam(side, showDropdown = true) {
+            const input = document.getElementById(`studio-${side}-name`);
+            const urlInput = document.getElementById(`studio-${side}-url`);
+            const thumb = document.getElementById(`studio-${side}-thumb`);
+            const sugBox = document.getElementById(`studio-${side}-suggestions`);
+            const query = (input?.value || '').trim();
+            if (query.length < 2) return null;
+
+            try {
+                const res = await fetch(`/api/team-search?q=${encodeURIComponent(query)}&t=${Date.now()}`, { cache: 'no-cache' });
+                if (!res.ok) return null;
+                const data = await res.json();
+                const items = data.results || [];
+                studioSearchResults[side] = items;
+
+                if (items.length > 0) {
+                    const top = items[0];
+                    if (urlInput && (!showDropdown || !urlInput.value.trim())) {
+                        urlInput.value = top.logo || top.proxyLogo || '';
+                    }
+                    const safeThumb = toCanvasSafeUrl(urlInput?.value || top.logo);
+                    if (thumb && safeThumb) thumb.src = safeThumb;
+                    scheduleStudioRender();
+                }
+
+                if (showDropdown && sugBox) {
+                    if (items.length === 0) {
+                        sugBox.innerHTML = `<div class="studio-suggestion-item" style="color:#94a3b8;">No crest match found. You can paste any PNG logo URL below.</div>`;
+                    } else {
+                        sugBox.innerHTML = items.map((item, idx) => {
+                            const safeImg = toCanvasSafeUrl(item.logo || item.proxyLogo);
+                            const kind = item.isNational ? 'NATIONAL' : (item.league || 'CLUB');
+                            const safeLabel = String(item.name || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                            return `
+                                <div class="studio-suggestion-item" onclick="pickStudioSuggestionByIndex('${side}', ${idx})">
+                                    <img src="${safeImg}" alt="" onerror="this.style.visibility='hidden'">
+                                    <span>${safeLabel}</span>
+                                    <span class="studio-suggestion-meta">${kind}</span>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                    sugBox.classList.add('open');
+                }
+                return items;
+            } catch (err) {
+                console.warn('Team search error:', err);
+                return null;
+            }
+        }
+
+        function pickStudioSuggestionByIndex(side, idx) {
+            const item = (studioSearchResults[side] || [])[idx];
+            if (!item) return;
+            const nameEl = document.getElementById(`studio-${side}-name`);
+            const urlEl = document.getElementById(`studio-${side}-url`);
+            const thumb = document.getElementById(`studio-${side}-thumb`);
+            const sugBox = document.getElementById(`studio-${side}-suggestions`);
+            const chosenLogo = item.logo || item.proxyLogo || '';
+            if (nameEl && item.league !== 'Local Cache') nameEl.value = item.name;
+            if (urlEl) urlEl.value = chosenLogo;
+            if (thumb) thumb.src = toCanvasSafeUrl(chosenLogo);
+            if (sugBox) sugBox.classList.remove('open');
+            renderCustomBannerCanvas();
+        }
+
+        async function generateCustomBannerNow(autoResolveCrests = true) {
+            const statusEl = document.getElementById('studio-status-msg');
+            if (statusEl) statusEl.textContent = 'Resolving team crests & rendering site banner...';
+            if (autoResolveCrests) {
+                await Promise.all([
+                    searchAndResolveTeam('home', false),
+                    searchAndResolveTeam('away', false)
+                ]);
+            }
+            await renderCustomBannerCanvas();
+            if (statusEl) statusEl.textContent = 'Banner generated using exact site background & layout.';
+        }
+
+        function drawFallbackCrestShield(ctx, cx, cy, teamName, primaryRgb) {
+            const r = 46;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = `rgba(${primaryRgb[0]}, ${primaryRgb[1]}, ${primaryRgb[2]}, 0.78)`;
+            ctx.stroke();
+
+            const initials = String(teamName || 'TM').trim().slice(0, 3).toUpperCase();
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(initials, cx, cy + 1);
+            ctx.restore();
+        }
+
+        function drawRoundedRectPath(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        async function renderCustomBannerCanvas() {
+            const canvas = document.getElementById('studio-banner-canvas');
+            if (!canvas) return;
+
+            const isHd2x = Boolean(document.getElementById('studio-hd-2x')?.checked);
+            const outW = isHd2x ? 1280 : 640;
+            const outH = isHd2x ? 760 : 380;
+            canvas.width = outW;
+            canvas.height = outH;
+
+            // Always draw at 2x base (1280x760) for identical main.py supersampling crispness
+            const off = document.createElement('canvas');
+            const sw = 1280;
+            const sh = 760;
+            off.width = sw;
+            off.height = sh;
+            const ctx = off.getContext('2d');
+
+            const themeKey = document.getElementById('studio-theme')?.value || 'liga_profesional_argentina';
+            const theme = BANNER_THEMES[themeKey] || BANNER_THEMES.liga_profesional_argentina;
+            const homeName = (document.getElementById('studio-home-name')?.value || 'Home Team').trim();
+            const awayName = (document.getElementById('studio-away-name')?.value || 'Away Team').trim();
+            const homeUrl = (document.getElementById('studio-home-url')?.value || '').trim();
+            const awayUrl = (document.getElementById('studio-away-url')?.value || '').trim();
+            const badgeText = ((document.getElementById('studio-badge-text')?.value || theme.label).trim() || theme.label).toUpperCase();
+            const showTrophy = Boolean(document.getElementById('studio-show-trophy')?.checked);
+
+            const pRgb = hexToRgbTuple(theme.color);
+            const aRgb = hexToRgbTuple(theme.accent);
+            const botRgb = hexToRgbTuple(theme.bg_bot);
+            const r1Rgb = hexToRgbTuple(theme.ribbons[0]);
+            const r2Rgb = hexToRgbTuple(theme.ribbons[1] || theme.color);
+            const r3Rgb = hexToRgbTuple(theme.ribbons[2] || theme.accent);
+
+            // 1. Exact 3-stop vertical background gradient
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, sh);
+            bgGrad.addColorStop(0, theme.bg_top);
+            bgGrad.addColorStop(0.45, theme.bg_mid);
+            bgGrad.addColorStop(1, theme.bg_bot);
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, sw, sh);
+
+            // 2. Subtle radial spotlights behind crests & VS
+            const spots = [
+                { cx: sw * 0.273, cy: sh * 0.50, r: sw * 0.24, col: pRgb, alpha: 0.12 },
+                { cx: sw * 0.727, cy: sh * 0.50, r: sw * 0.24, col: pRgb, alpha: 0.12 },
+                { cx: sw * 0.50, cy: sh * 0.50, r: sw * 0.18, col: aRgb, alpha: 0.08 }
+            ];
+            for (const sp of spots) {
+                const rad = ctx.createRadialGradient(sp.cx, sp.cy, 0, sp.cx, sp.cy, sp.r);
+                rad.addColorStop(0, `rgba(${sp.col[0]}, ${sp.col[1]}, ${sp.col[2]}, ${sp.alpha})`);
+                rad.addColorStop(1, `rgba(${sp.col[0]}, ${sp.col[1]}, ${sp.col[2]}, 0)`);
+                ctx.fillStyle = rad;
+                ctx.beginPath();
+                ctx.arc(sp.cx, sp.cy, sp.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 3. Curved metallic ribbons along bottom (exact main.py wave equations)
+            function drawWaveRibbon(yFn, fillRgba, specularRgb, lineWidth) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(0, sh);
+                const pts = [];
+                for (let x = 0; x <= sw; x += 6) {
+                    const y = yFn(x / sw);
+                    pts.push([x, y]);
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(sw, sh);
+                ctx.closePath();
+                ctx.fillStyle = fillRgba;
+                ctx.fill();
+
+                if (specularRgb) {
+                    const specGrad = ctx.createLinearGradient(0, 0, sw, 0);
+                    specGrad.addColorStop(0, `rgba(${specularRgb[0]}, ${specularRgb[1]}, ${specularRgb[2]}, 0.78)`);
+                    specGrad.addColorStop(0.25, `rgba(255, 255, 255, 0.72)`);
+                    specGrad.addColorStop(0.5, `rgba(${specularRgb[0]}, ${specularRgb[1]}, ${specularRgb[2]}, 0.85)`);
+                    specGrad.addColorStop(0.75, `rgba(255, 255, 255, 0.72)`);
+                    specGrad.addColorStop(1, `rgba(${specularRgb[0]}, ${specularRgb[1]}, ${specularRgb[2]}, 0.78)`);
+                    ctx.beginPath();
+                    pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1]));
+                    ctx.strokeStyle = specGrad;
+                    ctx.lineWidth = lineWidth || 4;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Ambient base wave
+            drawWaveRibbon(
+                nx => sh * 0.82 - Math.sin(nx * Math.PI * 1.1) * (sh * 0.08) + (nx - 0.5) * (sh * 0.04),
+                `rgba(${botRgb[0]}, ${botRgb[1]}, ${botRgb[2]}, 0.86)`,
+                null,
+                0
+            );
+            // Ribbon 1
+            drawWaveRibbon(
+                nx => sh * 0.85 - Math.sin(nx * Math.PI * 0.95 + 0.2) * (sh * 0.09) + (nx * sh * 0.06),
+                `rgba(${r1Rgb[0]}, ${r1Rgb[1]}, ${r1Rgb[2]}, 0.84)`,
+                r1Rgb,
+                4
+            );
+            // Ribbon 2
+            drawWaveRibbon(
+                nx => sh * 0.91 - Math.sin((nx + 0.1) * Math.PI * 1.1) * (sh * 0.07) - (nx * sh * 0.03),
+                `rgba(${r2Rgb[0]}, ${r2Rgb[1]}, ${r2Rgb[2]}, 0.88)`,
+                r2Rgb,
+                3
+            );
+            // Ribbon 3
+            drawWaveRibbon(
+                nx => sh * 0.96 - Math.sin(nx * Math.PI * 1.2) * (sh * 0.03),
+                `rgba(${r3Rgb[0]}, ${r3Rgb[1]}, ${r3Rgb[2]}, 0.71)`,
+                null,
+                0
+            );
+
+            // Switch to 1x logical coordinates (640x380) scaled 2x cleanly for exact geometry alignment
+            ctx.save();
+            ctx.scale(2, 2);
+
+            // 4. Top-Left League Pill
+            ctx.font = '700 11px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            const textMetrics = ctx.measureText(badgeText);
+            const pillW = Math.max(120, Math.ceil(textMetrics.width) + 34);
+            drawRoundedRectPath(ctx, 18, 16, pillW, 26, 6);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = `rgba(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}, 0.62)`;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(30, 29, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = `rgb(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]})`;
+            ctx.fill();
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(badgeText, 39, 29.5);
+
+            // Load crests & trophy concurrently
+            const [homeImg, awayImg, trophyImg] = await Promise.all([
+                loadCanvasImage(homeUrl),
+                loadCanvasImage(awayUrl),
+                showTrophy ? loadCanvasImage(theme.trophy) : Promise.resolve(null)
+            ]);
+
+            if (homeImg) {
+                const thumb = document.getElementById('studio-home-thumb');
+                if (thumb) thumb.src = toCanvasSafeUrl(homeUrl);
+            }
+            if (awayImg) {
+                const thumb = document.getElementById('studio-away-thumb');
+                if (thumb) thumb.src = toCanvasSafeUrl(awayUrl);
+            }
+
+            // 5. Top-Right Official Trophy (60x60 box at 565, 25)
+            if (trophyImg && trophyImg.naturalWidth > 0) {
+                const tw = trophyImg.naturalWidth;
+                const th = trophyImg.naturalHeight;
+                const scale = Math.min(60 / tw, 60 / th, 1);
+                const tcw = tw * scale;
+                const tch = th * scale;
+                const tx = 565 + (60 - tcw) / 2;
+                const ty = 25 + (60 - tch) / 2;
+                ctx.save();
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetY = 3;
+                ctx.drawImage(trophyImg, tx, ty, tcw, tch);
+                ctx.restore();
+            }
+
+            // 6. Center VS Badge (320, 190)
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(320, 190, 25, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = `rgba(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}, 0.86)`;
+            ctx.stroke();
+
+            ctx.fillStyle = theme.accent;
+            ctx.font = '800 14px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('VS', 320, 191);
+            ctx.restore();
+
+            // 7. Home & Away Crests + Labels (175, 190) & (465, 190)
+            function drawTeamBlock(cx, cy, teamLabel, imgObj) {
+                const maxSize = 180;
+                if (imgObj && imgObj.naturalWidth > 0) {
+                    const iw = imgObj.naturalWidth;
+                    const ih = imgObj.naturalHeight;
+                    const scale = Math.min(maxSize / iw, maxSize / ih, 1);
+                    const dw = iw * scale;
+                    const dh = ih * scale;
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+                    ctx.shadowBlur = 16;
+                    ctx.shadowOffsetY = 6;
+                    ctx.drawImage(imgObj, cx - dw / 2, cy - dh / 2, dw, dh);
+                    ctx.restore();
+                } else {
+                    drawFallbackCrestShield(ctx, cx, cy, teamLabel, pRgb);
+                }
+
+                const disp = teamLabel.length > 22 ? teamLabel.slice(0, 20) + '..' : teamLabel;
+                ctx.save();
+                ctx.font = '700 14px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+                ctx.shadowBlur = 6;
+                ctx.fillStyle = '#f1f5f9';
+                ctx.fillText(disp, cx, cy + 98);
+                ctx.restore();
+            }
+
+            drawTeamBlock(175, 190, homeName, homeImg);
+            drawTeamBlock(465, 190, awayName, awayImg);
+            ctx.restore();
+
+            // Downsample / Blit 2x supersampled image smoothly into target canvas
+            const outCtx = canvas.getContext('2d');
+            outCtx.clearRect(0, 0, outW, outH);
+            outCtx.imageSmoothingEnabled = true;
+            outCtx.imageSmoothingQuality = 'high';
+            outCtx.drawImage(off, 0, 0, outW, outH);
+        }
+
+        function downloadCustomBanner() {
+            const canvas = document.getElementById('studio-banner-canvas');
+            if (!canvas) return;
+            const hNorm = normalizeTeam(document.getElementById('studio-home-name')?.value || 'home') || 'home';
+            const aNorm = normalizeTeam(document.getElementById('studio-away-name')?.value || 'away') || 'away';
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `${hNorm}_${aNorm}.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast(`Downloaded ${hNorm}_${aNorm}.jpg`);
+        }
+
+        async function saveCustomBannerToServer() {
+            const canvas = document.getElementById('studio-banner-canvas');
+            const btn = document.getElementById('btn-save-banner-server');
+            const statusEl = document.getElementById('studio-status-msg');
+            const pathEl = document.getElementById('studio-saved-path');
+            const copyBtn = document.getElementById('btn-copy-saved-banner');
+            if (!canvas) return;
+
+            const homeTeam = (document.getElementById('studio-home-name')?.value || 'home').trim();
+            const awayTeam = (document.getElementById('studio-away-name')?.value || 'away').trim();
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/banners/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ homeTeam, awayTeam, dataUrl })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    lastSavedBannerUrl = data.url;
+                    if (statusEl) statusEl.textContent = `Saved to server (${Math.round((data.sizeBytes || 0) / 1024)} KB)`;
+                    if (pathEl) pathEl.textContent = data.url;
+                    if (copyBtn) copyBtn.style.display = 'inline-flex';
+                    showToast(`Saved ${data.filename} in /banners/`);
+                    loadSavedBannersGallery();
+                    renderActivityLogs();
+                } else {
+                    showToast(data.error || 'Failed to save banner');
+                }
+            } catch (err) {
+                showToast('Save error: ' + err.message);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function copySavedBannerUrl() {
+            if (!lastSavedBannerUrl) return;
+            const fullUrl = new URL(lastSavedBannerUrl, window.location.href).href;
+            navigator.clipboard.writeText(fullUrl).then(() => {
+                showToast('Copied saved banner URL!');
+            }).catch(() => {
+                showToast(fullUrl);
+            });
+        }
+
+        async function loadSavedBannersGallery() {
+            const strip = document.getElementById('studio-saved-strip');
+            if (!strip) return;
+            try {
+                const res = await fetch('/api/banners/list?t=' + Date.now(), { cache: 'no-cache' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const list = data.banners || [];
+                if (!list.length) {
+                    strip.innerHTML = '<div style="font-size:0.76em; color:#64748b; padding:10px 4px;">No banners saved yet.</div>';
+                    return;
+                }
+                strip.innerHTML = list.slice(0, 18).map(b => `
+                    <div class="studio-saved-chip" title="Open ${b.filename}" onclick="previewSavedBannerItem('${b.url}')">
+                        <img src="${b.url}?t=${Math.floor(b.mtimeMs)}" alt="${b.filename}" loading="lazy">
+                        <span>${b.filename}</span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                strip.innerHTML = '<div style="font-size:0.76em; color:#64748b; padding:10px 4px;">Gallery unavailable.</div>';
+            }
+        }
+
+        function previewSavedBannerItem(url) {
+            lastSavedBannerUrl = url;
+            const pathEl = document.getElementById('studio-saved-path');
+            const copyBtn = document.getElementById('btn-copy-saved-banner');
+            if (pathEl) pathEl.textContent = url;
+            if (copyBtn) copyBtn.style.display = 'inline-flex';
+            const modalImg = document.getElementById('modal-img');
+            const modalTitle = document.getElementById('modal-title');
+            const modalSub = document.getElementById('modal-sub');
+            const modal = document.getElementById('modal');
+            if (modalImg && modal) {
+                modalImg.src = url + '?t=' + Date.now();
+                if (modalTitle) modalTitle.textContent = url.replace('./banners/', '');
+                if (modalSub) modalSub.textContent = 'Custom Saved Banner • 640x380';
+                modal.style.display = 'flex';
+            }
+        }
+
+        // Close suggestion dropdowns when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.studio-field-group')) {
+                document.querySelectorAll('.studio-suggestions.open').forEach(el => el.classList.remove('open'));
+            }
+        });
     </script>
 </body>
 </html>
