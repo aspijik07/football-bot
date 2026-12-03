@@ -2086,7 +2086,7 @@
         <div class="stats-bar">
             <div class="stat-card">
                 <div class="label">Total Fixtures</div>
-                <div class="value" id="stat-total-val">0</div>
+                <div class="value" id="stat-total-val">10</div>
             </div>
             <div class="stat-card">
                 <div class="label">Live In Progress</div>
@@ -2098,7 +2098,7 @@
             </div>
             <div class="stat-card">
                 <div class="label">Today / Tomorrow</div>
-                <div class="value" id="stat-split-val" style="color: #38bdf8;">0 / 0</div>
+                <div class="value" id="stat-split-val" style="color: #38bdf8;">10 / 0</div>
             </div>
         </div>
 
@@ -2135,7 +2135,7 @@
         <label class="sidebar-league-item" for="filter-Série A">
             <input type="checkbox" id="filter-Série A" class="league-checkbox" value="Série A" checked onchange="filterLeagues()">
             <span class="badge badge-brazil sidebar-badge-chip">Série A</span>
-            <span class="league-count-tag">0</span>
+            <span class="league-count-tag">10</span>
         </label>
         <label class="sidebar-league-item" for="filter-Copa Argentina">
             <input type="checkbox" id="filter-Copa Argentina" class="league-checkbox" value="Copa Argentina" checked onchange="filterLeagues()">
@@ -2152,32 +2152,6 @@
             <span class="badge badge-nationsleague sidebar-badge-chip">UEFA Nations League</span>
             <span class="league-count-tag">0</span>
         </label>
-                </div>
-
-                <!-- DELETED FIXTURES VAULT SECTION -->
-                <div class="sidebar-section-divider"></div>
-                <div class="sidebar-deleted-box" id="sidebar-deleted-box">
-                    <div class="sidebar-deleted-header">
-                        <div class="sidebar-deleted-title-wrap">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                            <span class="sidebar-deleted-heading">DELETED VAULT</span>
-                        </div>
-                        <div class="sidebar-deleted-actions-right">
-                            <button type="button" id="btn-restore-all-vault" class="sidebar-restore-all-btn" style="display:none;" onclick="restoreAllMatches()" title="Restore all hidden matches">Restore All</button>
-                            <span id="sidebar-deleted-count" class="sidebar-deleted-badge">0</span>
-                        </div>
-                    </div>
-
-                    <label class="sidebar-deleted-toggle-row" for="filter-show-deleted" title="Check to inspect and restore hidden matches inside the main table">
-                        <input type="checkbox" id="filter-show-deleted" class="deleted-checkbox" onchange="onDeletedCheckboxChange(event)">
-                        <span class="deleted-toggle-label">Show Deleted Only</span>
-                    </label>
-
-                    <div class="sidebar-deleted-hint">Matches removed from the table are safely archived below. Restore any match anytime.</div>
-
-                    <div id="sidebar-deleted-list" class="sidebar-deleted-list">
-                        <div class="sidebar-deleted-empty">No deleted matches</div>
-                    </div>
                 </div>
             </aside>
 
@@ -2204,17 +2178,388 @@
                         </thead>
                         <tbody>
                             <!-- Today Section Header -->
-                            <tr id="hdr-today"><td colspan="6" class="section-hdr">TODAY'S MATCHES (<span id="hdr-today-count">0</span>)</td></tr>
-                            <tr id="empty-today-row"><td colspan="6" style="text-align:center; color:#64748b; padding:18px; font-style:italic;">Loading verified real-time matches for today...</td></tr>
+                            <tr id="hdr-today"><td colspan="6" class="section-hdr">TODAY'S MATCHES — 03/12/2026 (<span id="hdr-today-count">10</span>)</td></tr>
+                            <tr id="empty-today-row" style="display:none;"><td colspan="6" style="text-align:center; color:#64748b; padding:18px; font-style:italic;">No real matches scheduled or active for today.</td></tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_athletic_sopaulo_0">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/3458.png" alt="Athletico-PR" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Athletico-PR</strong>
+                    </span>
+                    <span class="score-pill">1 - 1</span>
+                    <span class="team-item">
+                        <strong class="team-title">São Paulo</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/2026.png" alt="São Paulo" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_athletic_sopaulo_0')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/athleticopr_sopaulo.jpg" alt="Athletico-PR vs São Paulo" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Athletico-PR', 'São Paulo', 'https://a.espncdn.com/i/teamlogos/soccer/500/3458.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/2026.png', 'today_athletic_sopaulo_0')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/athleticopr_sopaulo.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/athleticopr_sopaulo.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_athletic_sopaulo_0', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (1 - 1)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_bahia_atlticom_1">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/9967.png" alt="Bahia" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Bahia</strong>
+                    </span>
+                    <span class="score-pill">2 - 1</span>
+                    <span class="team-item">
+                        <strong class="team-title">Atlético-MG</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/7632.png" alt="Atlético-MG" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_bahia_atlticom_1')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/bahia_atlticomg.jpg" alt="Bahia vs Atlético-MG" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Bahia', 'Atlético-MG', 'https://a.espncdn.com/i/teamlogos/soccer/500/9967.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/7632.png', 'today_bahia_atlticom_1')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/bahia_atlticomg.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/bahia_atlticomg.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_bahia_atlticom_1', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (2 - 1)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_cruzeiro_internac_2">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/2022.png" alt="Cruzeiro" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Cruzeiro</strong>
+                    </span>
+                    <span class="score-pill">3 - 2</span>
+                    <span class="team-item">
+                        <strong class="team-title">Internacional</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/1936.png" alt="Internacional" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_cruzeiro_internac_2')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/cruzeiro_internacional.jpg" alt="Cruzeiro vs Internacional" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Cruzeiro', 'Internacional', 'https://a.espncdn.com/i/teamlogos/soccer/500/2022.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/1936.png', 'today_cruzeiro_internac_2')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/cruzeiro_internacional.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/cruzeiro_internacional.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_cruzeiro_internac_2', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (3 - 2)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_flamengo_chapecoe_3">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/819.png" alt="Flamengo" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Flamengo</strong>
+                    </span>
+                    <span class="score-pill">0 - 0</span>
+                    <span class="team-item">
+                        <strong class="team-title">Chapecoense</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/9318.png" alt="Chapecoense" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_flamengo_chapecoe_3')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/flamengo_chapecoense.jpg" alt="Flamengo vs Chapecoense" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Flamengo', 'Chapecoense', 'https://a.espncdn.com/i/teamlogos/soccer/500/819.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/9318.png', 'today_flamengo_chapecoe_3')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/flamengo_chapecoense.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/flamengo_chapecoense.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_flamengo_chapecoe_3', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (0 - 0)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_grmio_mirassol_4">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/6273.png" alt="Grêmio" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Grêmio</strong>
+                    </span>
+                    <span class="score-pill">1 - 0</span>
+                    <span class="team-item">
+                        <strong class="team-title">Mirassol</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/9169.png" alt="Mirassol" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_grmio_mirassol_4')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/grmio_mirassol.jpg" alt="Grêmio vs Mirassol" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Grêmio', 'Mirassol', 'https://a.espncdn.com/i/teamlogos/soccer/500/6273.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/9169.png', 'today_grmio_mirassol_4')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/grmio_mirassol.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/grmio_mirassol.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_grmio_mirassol_4', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (1 - 0)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_palmeira_coritiba_5">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/2029.png" alt="Palmeiras" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Palmeiras</strong>
+                    </span>
+                    <span class="score-pill">1 - 1</span>
+                    <span class="team-item">
+                        <strong class="team-title">Coritiba</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/3456.png" alt="Coritiba" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_palmeira_coritiba_5')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/palmeiras_coritiba.jpg" alt="Palmeiras vs Coritiba" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Palmeiras', 'Coritiba', 'https://a.espncdn.com/i/teamlogos/soccer/500/2029.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/3456.png', 'today_palmeira_coritiba_5')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/palmeiras_coritiba.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/palmeiras_coritiba.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_palmeira_coritiba_5', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (1 - 1)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_redbullb_fluminen_6">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/6079.png" alt="Red Bull Bragantino" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Red Bull Bragantino</strong>
+                    </span>
+                    <span class="score-pill">2 - 1</span>
+                    <span class="team-item">
+                        <strong class="team-title">Fluminense</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/3445.png" alt="Fluminense" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_redbullb_fluminen_6')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/redbullbragantino_fluminense.jpg" alt="Red Bull Bragantino vs Fluminense" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Red Bull Bragantino', 'Fluminense', 'https://a.espncdn.com/i/teamlogos/soccer/500/6079.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/3445.png', 'today_redbullb_fluminen_6')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/redbullbragantino_fluminense.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/redbullbragantino_fluminense.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_redbullb_fluminen_6', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (2 - 1)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_remo_corinthi_7">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/4936.png" alt="Remo" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Remo</strong>
+                    </span>
+                    <span class="score-pill">0 - 3</span>
+                    <span class="team-item">
+                        <strong class="team-title">Corinthians</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/874.png" alt="Corinthians" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_remo_corinthi_7')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/remo_corinthians.jpg" alt="Remo vs Corinthians" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Remo', 'Corinthians', 'https://a.espncdn.com/i/teamlogos/soccer/500/4936.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/874.png', 'today_remo_corinthi_7')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/remo_corinthians.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/remo_corinthians.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_remo_corinthi_7', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (0 - 3)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_santos_botafogo_8">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/2674.png" alt="Santos" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Santos</strong>
+                    </span>
+                    <span class="score-pill">4 - 0</span>
+                    <span class="team-item">
+                        <strong class="team-title">Botafogo</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/6086.png" alt="Botafogo" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_santos_botafogo_8')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/santos_botafogo.jpg" alt="Santos vs Botafogo" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Santos', 'Botafogo', 'https://a.espncdn.com/i/teamlogos/soccer/500/2674.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/6086.png', 'today_santos_botafogo_8')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/santos_botafogo.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/santos_botafogo.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_santos_botafogo_8', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (4 - 0)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
+        <tr data-league="Série A" data-day="today" data-is-live="false" data-is-soon="false" data-id="today_vascodag_vitria_9">
+            <td>
+                <span class="badge badge-brazil">Série A</span><br>
+                <small style="color:#94a3b8; font-weight:500;">Brazil</small>
+            </td>
+            <td>
+                <div class="match-headline">
+                    <span class="team-item">
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/3454.png" alt="Vasco da Gama" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                        <strong class="team-title">Vasco da Gama</strong>
+                    </span>
+                    <span class="score-pill">3 - 0</span>
+                    <span class="team-item">
+                        <strong class="team-title">Vitória</strong>
+                        <img src="https://a.espncdn.com/i/teamlogos/soccer/500/3457.png" alt="Vitória" class="team-crest-sm" loading="lazy" onerror="handleCrestError(this)">
+                    </span>
+                </div>
+
+                <!-- Large Match Preview Banner -->
+                <div class="banner-preview-box">
+                    <div class="banner-image-container" onclick="openMatchBanner('today_vascodag_vitria_9')" title="Click to open full 16:9 match preview banner in modal">
+                        <img src="./banners/vascodagama_vitria.jpg" alt="Vasco da Gama vs Vitória" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, 'Vasco da Gama', 'Vitória', 'https://a.espncdn.com/i/teamlogos/soccer/500/3454.png', 'https://a.espncdn.com/i/teamlogos/soccer/500/3457.png', 'today_vascodag_vitria_9')">
+                        <div class="banner-hover-overlay">
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
+                            <span class="banner-source-pill">github.io</span>
+                        </div>
+                    </div>
+                    <div class="banner-actions-subrow">
+                        <a href="./banners/vascodagama_vitria.jpg" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a><button type="button" class="btn-copy-crest" onclick="copyDirectUrl('./banners/vascodagama_vitria.jpg', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button><button type="button" class="btn-action-delete" onclick="deleteMatch('today_vascodag_vitria_9', event)" title="Hide match to Deleted Vault"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
+                    </div>
+                </div>
+            </td>
+            <td style="color:#cbd5e1; font-weight:500;">21:30 <small style="color:#64748b;">(GMT-3)</small></td>
+            <td><strong style="color:#38bdf8; font-size:1.05em;">00:30</strong></td>
+            <td><span class="status-badge status-finished">FINISHED (3 - 0)</span></td>
+            <td><div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #11: BR: Premiere 1">CH 11</span>Premiere</span> <span class="channel-tag tag-bra">Globo</span> <span class="channel-tag tag-bra"><span class="ch-panel-badge" title="Restream Channel #18: BR: SPORTV">CH 18</span>SporTV</span> <span class="channel-tag tag-bra">CazéTV</span></div></div></td>
+        </tr>
                             <!-- Tomorrow Section Header -->
-                            <tr id="hdr-tomorrow"><td colspan="6" class="section-hdr tomorrow">TOMORROW'S MATCHES (<span id="hdr-tomorrow-count">0</span>)</td></tr>
-                            <tr id="empty-tomorrow-row"><td colspan="6" style="text-align:center; color:#64748b; padding:18px; font-style:italic;">Loading verified real-time matches for tomorrow...</td></tr>
+                            <tr id="hdr-tomorrow"><td colspan="6" class="section-hdr tomorrow">TOMORROW'S MATCHES — 04/12/2026 (<span id="hdr-tomorrow-count">0</span>)</td></tr>
+                            <tr id="empty-tomorrow-row" style="display:none;"><td colspan="6" style="text-align:center; color:#64748b; padding:18px; font-style:italic;">No real matches scheduled for tomorrow.</td></tr>
+
                         </tbody>
                     </table>
                 </div>
 
                 <div class="footer">
-                    Verified Real-Time Data Only (Zero Fake Fallback)
+                    Last Updated: 2026-12-03 17:41:16 UTC • Live APIs Verified (Zero Fake Data)
                 </div>
             </main>
         </div>
@@ -2430,8 +2775,9 @@
     <div id="toast">Copied to clipboard!</div>
 
     <!-- Initial Empty Seed (Zero Fake Fallback; Live JSON hydrates dynamically) -->
+        <!-- Hard Fallback: Injected by main.py -->
     <script id="embedded-initial-matches">
-        window.INITIAL_MATCHES = {"total_matches": 0, "last_updated": "", "today": [], "tomorrow": [], "matches": []};
+        window.INITIAL_MATCHES = {"total_matches": 10, "last_updated": "2026-12-03T17:41:16Z", "today": [{"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Athletico-PR", "away_team": "São Paulo", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3458.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2026.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (1 - 1)", "status_text": "FINISHED (1 - 1)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "1 - 1", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/athleticopr_sopaulo.jpg", "banner_title": "Athletico-PR vs São Paulo", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_athletic_sopaulo_0"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Bahia", "away_team": "Atlético-MG", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9967.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7632.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (2 - 1)", "status_text": "FINISHED (2 - 1)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "2 - 1", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/bahia_atlticomg.jpg", "banner_title": "Bahia vs Atlético-MG", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_bahia_atlticom_1"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Cruzeiro", "away_team": "Internacional", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2022.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1936.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (3 - 2)", "status_text": "FINISHED (3 - 2)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "3 - 2", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/cruzeiro_internacional.jpg", "banner_title": "Cruzeiro vs Internacional", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_cruzeiro_internac_2"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Flamengo", "away_team": "Chapecoense", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/819.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9318.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (0 - 0)", "status_text": "FINISHED (0 - 0)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "0 - 0", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/flamengo_chapecoense.jpg", "banner_title": "Flamengo vs Chapecoense", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_flamengo_chapecoe_3"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Grêmio", "away_team": "Mirassol", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6273.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9169.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (1 - 0)", "status_text": "FINISHED (1 - 0)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "1 - 0", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/grmio_mirassol.jpg", "banner_title": "Grêmio vs Mirassol", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_grmio_mirassol_4"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Palmeiras", "away_team": "Coritiba", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2029.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3456.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (1 - 1)", "status_text": "FINISHED (1 - 1)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "1 - 1", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/palmeiras_coritiba.jpg", "banner_title": "Palmeiras vs Coritiba", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_palmeira_coritiba_5"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Red Bull Bragantino", "away_team": "Fluminense", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6079.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3445.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (2 - 1)", "status_text": "FINISHED (2 - 1)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "2 - 1", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/redbullbragantino_fluminense.jpg", "banner_title": "Red Bull Bragantino vs Fluminense", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_redbullb_fluminen_6"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Remo", "away_team": "Corinthians", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4936.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/874.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (0 - 3)", "status_text": "FINISHED (0 - 3)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "0 - 3", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/remo_corinthians.jpg", "banner_title": "Remo vs Corinthians", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_remo_corinthi_7"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Santos", "away_team": "Botafogo", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2674.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6086.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (4 - 0)", "status_text": "FINISHED (4 - 0)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "4 - 0", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/santos_botafogo.jpg", "banner_title": "Santos vs Botafogo", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_santos_botafogo_8"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Vasco da Gama", "away_team": "Vitória", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3454.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3457.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (3 - 0)", "status_text": "FINISHED (3 - 0)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "3 - 0", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/vascodagama_vitria.jpg", "banner_title": "Vasco da Gama vs Vitória", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_vascodag_vitria_9"}], "tomorrow": [], "matches": [{"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Athletico-PR", "away_team": "São Paulo", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3458.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2026.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (1 - 1)", "status_text": "FINISHED (1 - 1)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "1 - 1", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/athleticopr_sopaulo.jpg", "banner_title": "Athletico-PR vs São Paulo", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_athletic_sopaulo_0"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Bahia", "away_team": "Atlético-MG", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9967.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7632.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (2 - 1)", "status_text": "FINISHED (2 - 1)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "2 - 1", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/bahia_atlticomg.jpg", "banner_title": "Bahia vs Atlético-MG", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_bahia_atlticom_1"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Cruzeiro", "away_team": "Internacional", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2022.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1936.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (3 - 2)", "status_text": "FINISHED (3 - 2)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "3 - 2", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/cruzeiro_internacional.jpg", "banner_title": "Cruzeiro vs Internacional", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_cruzeiro_internac_2"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Flamengo", "away_team": "Chapecoense", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/819.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9318.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (0 - 0)", "status_text": "FINISHED (0 - 0)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "0 - 0", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/flamengo_chapecoense.jpg", "banner_title": "Flamengo vs Chapecoense", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_flamengo_chapecoe_3"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Grêmio", "away_team": "Mirassol", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6273.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9169.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (1 - 0)", "status_text": "FINISHED (1 - 0)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "1 - 0", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/grmio_mirassol.jpg", "banner_title": "Grêmio vs Mirassol", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_grmio_mirassol_4"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Palmeiras", "away_team": "Coritiba", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2029.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3456.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (1 - 1)", "status_text": "FINISHED (1 - 1)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "1 - 1", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/palmeiras_coritiba.jpg", "banner_title": "Palmeiras vs Coritiba", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_palmeira_coritiba_5"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Red Bull Bragantino", "away_team": "Fluminense", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6079.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3445.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (2 - 1)", "status_text": "FINISHED (2 - 1)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "2 - 1", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/redbullbragantino_fluminense.jpg", "banner_title": "Red Bull Bragantino vs Fluminense", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_redbullb_fluminen_6"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Remo", "away_team": "Corinthians", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4936.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/874.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (0 - 3)", "status_text": "FINISHED (0 - 3)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "0 - 3", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/remo_corinthians.jpg", "banner_title": "Remo vs Corinthians", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_remo_corinthi_7"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Santos", "away_team": "Botafogo", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2674.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6086.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (4 - 0)", "status_text": "FINISHED (4 - 0)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "4 - 0", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/santos_botafogo.jpg", "banner_title": "Santos vs Botafogo", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_santos_botafogo_8"}, {"day": "today", "day_label": "Today", "match_date": "2026-12-03", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil", "home_team": "Vasco da Gama", "away_team": "Vitória", "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3454.png", "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3457.png", "local_time": "21:30", "morocco_time": "00:30", "status": "FINISHED (3 - 0)", "status_text": "FINISHED (3 - 0)", "status_class": "status-finished", "is_live": false, "live_minute": "FT", "score": "3 - 0", "kickoff_utc": "2026-12-03T00:30:00Z", "banner_url": "./banners/vascodagama_vitria.jpg", "banner_title": "Vasco da Gama vs Vitória", "banner_source_site": "github.io", "has_scraped_banner": true, "source": "espn:bra.1", "match_dt": "2026-12-03T00:30:00+00:00", "is_shared_league": false, "channels_arg": [], "channels_bra": ["Premiere", "Globo", "SporTV", "CazéTV"], "channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "all_unique_channels": ["Premiere", "Globo", "SporTV", "CazéTV"], "match_id": "today_vascodag_vitria_9"}]};
     </script>
 
     <script>

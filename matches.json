@@ -1,9 +1,6 @@
 {
-    "total_matches": 10,
-    "last_updated": "2026-12-03T17:36:32.962Z",
     "today": [
         {
-            "match_id": "today_athletic_sopaulo_0",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -22,11 +19,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "1 - 1",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/athleticopr_sopaulo.jpg",
             "banner_title": "Athletico-PR vs São Paulo",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -46,11 +45,9 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         },
         {
-            "match_id": "today_bahia_atlticom_1",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -69,11 +66,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "2 - 1",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/bahia_atlticomg.jpg",
             "banner_title": "Bahia vs Atlético-MG",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -93,11 +92,9 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         },
         {
-            "match_id": "today_cruzeiro_internac_2",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -116,11 +113,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "3 - 2",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/cruzeiro_internacional.jpg",
             "banner_title": "Cruzeiro vs Internacional",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -140,11 +139,9 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         },
         {
-            "match_id": "today_flamengo_chapecoe_3",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -163,11 +160,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "0 - 0",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/flamengo_chapecoense.jpg",
             "banner_title": "Flamengo vs Chapecoense",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -187,11 +186,9 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         },
         {
-            "match_id": "today_grmio_mirassol_4",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -210,11 +207,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "1 - 0",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/grmio_mirassol.jpg",
             "banner_title": "Grêmio vs Mirassol",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -234,11 +233,9 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         },
         {
-            "match_id": "today_palmeira_coritiba_5",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -257,11 +254,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "1 - 1",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/palmeiras_coritiba.jpg",
             "banner_title": "Palmeiras vs Coritiba",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -281,11 +280,9 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         },
         {
-            "match_id": "today_redbullb_fluminen_6",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -304,11 +301,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "2 - 1",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/redbullbragantino_fluminense.jpg",
             "banner_title": "Red Bull Bragantino vs Fluminense",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -328,11 +327,9 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         },
         {
-            "match_id": "today_remo_corinthi_7",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -351,11 +348,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "0 - 3",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/remo_corinthians.jpg",
             "banner_title": "Remo vs Corinthians",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -375,11 +374,9 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         },
         {
-            "match_id": "today_santos_botafogo_8",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -398,11 +395,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "4 - 0",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/santos_botafogo.jpg",
             "banner_title": "Santos vs Botafogo",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -422,11 +421,9 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         },
         {
-            "match_id": "today_vascodag_vitria_9",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-03",
@@ -445,11 +442,13 @@
             "is_live": false,
             "live_minute": "FT",
             "score": "3 - 0",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
+            "kickoff_utc": "2026-12-03T00:30:00Z",
             "banner_url": "./banners/vascodagama_vitria.jpg",
             "banner_title": "Vasco da Gama vs Vitória",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
+            "source": "espn:bra.1",
+            "match_dt": "2026-12-03T00:30:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
             "channels_bra": [
@@ -469,481 +468,8 @@
                 "Globo",
                 "SporTV",
                 "CazéTV"
-            ],
-            "source": "espn:bra.1"
+            ]
         }
     ],
-    "tomorrow": [],
-    "matches": [
-        {
-            "match_id": "today_athletic_sopaulo_0",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Athletico-PR",
-            "away_team": "São Paulo",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3458.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2026.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (1 - 1)",
-            "status_text": "FINISHED (1 - 1)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "1 - 1",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/athleticopr_sopaulo.jpg",
-            "banner_title": "Athletico-PR vs São Paulo",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        },
-        {
-            "match_id": "today_bahia_atlticom_1",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Bahia",
-            "away_team": "Atlético-MG",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9967.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7632.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (2 - 1)",
-            "status_text": "FINISHED (2 - 1)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "2 - 1",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/bahia_atlticomg.jpg",
-            "banner_title": "Bahia vs Atlético-MG",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        },
-        {
-            "match_id": "today_cruzeiro_internac_2",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Cruzeiro",
-            "away_team": "Internacional",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2022.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1936.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (3 - 2)",
-            "status_text": "FINISHED (3 - 2)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "3 - 2",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/cruzeiro_internacional.jpg",
-            "banner_title": "Cruzeiro vs Internacional",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        },
-        {
-            "match_id": "today_flamengo_chapecoe_3",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Flamengo",
-            "away_team": "Chapecoense",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/819.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9318.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (0 - 0)",
-            "status_text": "FINISHED (0 - 0)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "0 - 0",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/flamengo_chapecoense.jpg",
-            "banner_title": "Flamengo vs Chapecoense",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        },
-        {
-            "match_id": "today_grmio_mirassol_4",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Grêmio",
-            "away_team": "Mirassol",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6273.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9169.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (1 - 0)",
-            "status_text": "FINISHED (1 - 0)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "1 - 0",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/grmio_mirassol.jpg",
-            "banner_title": "Grêmio vs Mirassol",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        },
-        {
-            "match_id": "today_palmeira_coritiba_5",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Palmeiras",
-            "away_team": "Coritiba",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2029.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3456.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (1 - 1)",
-            "status_text": "FINISHED (1 - 1)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "1 - 1",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/palmeiras_coritiba.jpg",
-            "banner_title": "Palmeiras vs Coritiba",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        },
-        {
-            "match_id": "today_redbullb_fluminen_6",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Red Bull Bragantino",
-            "away_team": "Fluminense",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6079.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3445.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (2 - 1)",
-            "status_text": "FINISHED (2 - 1)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "2 - 1",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/redbullbragantino_fluminense.jpg",
-            "banner_title": "Red Bull Bragantino vs Fluminense",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        },
-        {
-            "match_id": "today_remo_corinthi_7",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Remo",
-            "away_team": "Corinthians",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4936.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/874.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (0 - 3)",
-            "status_text": "FINISHED (0 - 3)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "0 - 3",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/remo_corinthians.jpg",
-            "banner_title": "Remo vs Corinthians",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        },
-        {
-            "match_id": "today_santos_botafogo_8",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Santos",
-            "away_team": "Botafogo",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2674.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6086.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (4 - 0)",
-            "status_text": "FINISHED (4 - 0)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "4 - 0",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/santos_botafogo.jpg",
-            "banner_title": "Santos vs Botafogo",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        },
-        {
-            "match_id": "today_vascodag_vitria_9",
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-03",
-            "league": "Série A",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Vasco da Gama",
-            "away_team": "Vitória",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3454.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3457.png",
-            "local_time": "21:30",
-            "morocco_time": "00:30",
-            "status": "FINISHED (3 - 0)",
-            "status_text": "FINISHED (3 - 0)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "3 - 0",
-            "kickoff_utc": "2026-12-03T00:30:00.000Z",
-            "banner_url": "./banners/vascodagama_vitria.jpg",
-            "banner_title": "Vasco da Gama vs Vitória",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "all_unique_channels": [
-                "Premiere",
-                "Globo",
-                "SporTV",
-                "CazéTV"
-            ],
-            "source": "espn:bra.1"
-        }
-    ]
+    "tomorrow": []
 }
