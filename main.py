@@ -31,6 +31,7 @@ import io
 import math
 import json
 import logging
+import unicodedata
 from datetime import datetime, timezone, timedelta
 from typing import List, Dict, Any, Optional, Tuple, Union
 from urllib.parse import urlparse, quote
@@ -570,17 +571,52 @@ def wrap_wsrv_proxy(url: Optional[str]) -> str:
 rewrite_cdn_image_url = fix_cdn_url
 
 
+TEAM_CANON_MAP = {
+    "athleticopr": "athleticoparanaense",
+    "atleticopr": "athleticoparanaense",
+    "atleticomg": "atleticomineiro",
+    "atleticogo": "atleticogoianiense",
+    "rbbragantino": "redbullbragantino",
+    "bragantino": "redbullbragantino",
+    "vasco": "vascodagama",
+    "inter": "internacional",
+    "boca": "bocajuniors",
+    "cabj": "bocajuniors",
+    "river": "riverplate",
+    "carp": "riverplate",
+    "rosario": "rosariocentral",
+    "centralcordobasde": "centralcordoba",
+    "centralcordobadesantiago": "centralcordoba",
+    "gimnasialp": "gimnasialaplata",
+    "gimnasiayesgrimalaplata": "gimnasialaplata",
+    "estudianteslp": "estudiantesdelaplata",
+    "estudiantes": "estudiantesdelaplata",
+    "independienteriv": "independienterivadavia",
+    "newells": "newellsoldboys",
+    "racing": "racingclub",
+    "velez": "velezsarsfield",
+    "sanlorenzo": "sanlorenzodealmagro",
+    "tallerescordoba": "talleres",
+    "talleresdecordoba": "talleres",
+    "argentinos": "argentinosjuniors",
+    "defensa": "defensayjusticia",
+    "atltucuman": "atleticotucuman",
+    "barracas": "barracascentral",
+}
+
+
 def normalize_team(name: str) -> str:
-    """Normalize team name for fuzzy matching."""
+    """Normalize team name (accent-free + club prefix stripping + aliases) for matching."""
     if not name:
         return ""
-    n = name.lower().strip()
-    prefixes = ["club atlético ", "club atletico ", "ca ", "cd ", "cf ", "fc ", "ad ", "sc "]
+    n = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode("ascii").lower().strip()
+    prefixes = ["club atletico ", "ca ", "cd ", "cf ", "fc ", "ad ", "sc ", "ec ", "se ", "cr "]
     for p in prefixes:
         if n.startswith(p):
             n = n[len(p):]
             break
-    return re.sub(r"[^a-z0-9]", "", n)
+    stripped = re.sub(r"[^a-z0-9]", "", n)
+    return TEAM_CANON_MAP.get(stripped, stripped)
 
 
 def get_trophy_key(league_name: str, country_name: str) -> str:
@@ -1117,10 +1153,11 @@ def is_target_match(league_name: str, country_name: str) -> bool:
 
 
 def extract_team_tokens(name: str) -> List[str]:
-    """Extract significant lowercase alphabetic tokens from team name for fuzzy matching."""
+    """Extract significant lowercase alphabetic tokens (accent-free) from team name for fuzzy matching."""
     if not name:
         return []
-    cleaned = re.sub(r"[^a-zA-Z0-9\s]", " ", name.lower())
+    ascii_name = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode("ascii").lower()
+    cleaned = re.sub(r"[^a-z0-9\s]", " ", ascii_name)
     words = [w.strip() for w in cleaned.split() if w.strip()]
     tokens = [w for w in words if w not in STOP_WORDS and len(w) >= 3]
     return tokens if tokens else [w for w in words if len(w) >= 2]
@@ -1915,7 +1952,7 @@ def scrape_futebolnatv_fixtures_and_channels() -> List[Dict[str, Any]]:
                         detected_channels.append("CazéTV")
 
                 if not detected_channels:
-                    detected_channels = ["Premiere", "Globo", "SporTV", "CazéTV"]
+                    continue
 
                 if home_team and away_team:
                     listings.append({
@@ -1931,6 +1968,41 @@ def scrape_futebolnatv_fixtures_and_channels() -> List[Dict[str, Any]]:
             logger.warning("FutebolNaTV scrape notice for %s: %s", url, e)
 
     logger.info("Scraped %d channel fixture listings from futebolnatv.com.br", len(listings))
+    return listings
+
+
+def scrape_tycsports_arg_channels() -> List[Dict[str, Any]]:
+    """Scrapes real Argentina TV broadcast schedules from tycsports.com/agenda-deportiva-hoy.html."""
+    listings: List[Dict[str, Any]] = []
+    url = "https://www.tycsports.com/agenda-deportiva-hoy.html"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+        "Accept-Language": "es-AR,es;q=0.9,en;q=0.8",
+    }
+    try:
+        resp = requests.get(url, headers=headers, timeout=10)
+        if resp.status_code != 200 or BeautifulSoup is None:
+            return listings
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for block in soup.select("div.item_agenda"):
+            h3 = block.select_one("h3")
+            if not h3:
+                continue
+            title = " ".join(h3.get_text(" ", strip=True).split())
+            parts = re.split(r"\s+(?:vs|VS|v)\s+", title)
+            if len(parts) != 2:
+                continue
+            chans = [sp.get_text(strip=True) for sp in block.select(".text-channels-agenda span") if sp.get_text(strip=True)]
+            if chans:
+                listings.append({
+                    "home_team": parts[0].strip(),
+                    "away_team": parts[1].strip(),
+                    "channels_arg": list(dict.fromkeys(chans)),
+                    "channels": list(dict.fromkeys(chans)),
+                    "source": "tycsports.com"
+                })
+    except Exception as e:
+        logger.warning("TyC Sports Agenda scrape notice: %s", e)
     return listings
 
 
@@ -1963,10 +2035,10 @@ def get_dual_channels_for_match(
     futebolnatv_listings: Optional[List[Dict[str, Any]]] = None
 ) -> Tuple[List[str], List[str]]:
     """
-    Resolves categorized channels for Argentina (channels_arg) and Brazil (channels_bra).
-    1. Checks LiveSoccerTV scraped listings for dual channel payload.
-    2. Checks FutebolNaTV listings for Brazil channels.
-    3. Enforces single-country channels for domestic leagues, and dual channels for shared tournaments.
+    Resolves categorized channels ONLY from real scraped sources:
+    - LiveSoccerTV / TyC Sports Agenda for Argentina (channels_arg)
+    - FutebolNaTV for Brazil (channels_bra)
+    Never fabricates fake default channels when no listing is found.
     """
     country_lower = (country_name or "").lower()
     league_lower = (league_name or "").lower()
@@ -1976,7 +2048,7 @@ def get_dual_channels_for_match(
     ch_arg: List[str] = []
     ch_bra: List[str] = []
 
-    # 1. Search LiveSoccerTV listings
+    # 1. Search LiveSoccerTV / TyC Sports listings
     if livesoccertv_listings:
         for item in livesoccertv_listings:
             if match_fixture_teams(home_team, away_team, item.get("home_team", ""), item.get("away_team", "")):
@@ -1990,31 +2062,19 @@ def get_dual_channels_for_match(
                             ch_bra.append(c)
                 break
 
-    # 2. Search FutebolNaTV listings for Brazil channels
+    # 2. Search FutebolNaTV listings strictly for Brazil channels
     if futebolnatv_listings:
         for item in futebolnatv_listings:
             if match_fixture_teams(home_team, away_team, item.get("home_team", ""), item.get("away_team", "")):
                 if item.get("channels"):
-                    for c in item["channels"]:
-                        if c not in ch_bra:
-                            ch_bra.append(c)
+                    ch_bra = list(dict.fromkeys(item["channels"]))
                 break
 
-    # 3. Categorized regional fallbacks & domestic isolation
-    if shared:
-        if not ch_arg:
-            ch_arg = ["ESPN Premium", "Fox Sports", "Star+", "Disney+", "DSports", "TyC Sports"]
-        if not ch_bra:
-            ch_bra = ["Globo", "SporTV", "Premiere", "CazéTV", "Paramount+"]
-    else:
+    if not shared:
         is_bra = "brazil" in full or "brasil" in full or "série a" in full or "serie a" in full or "copa do brasil" in full or "paulistão" in full
         if is_bra:
-            if not ch_bra:
-                ch_bra = ["Premiere", "Globo", "SporTV", "CazéTV"]
             ch_arg = []
         else:
-            if not ch_arg:
-                ch_arg = ["ESPN Premium", "TNT Sports", "TyC Sports", "Disney+"]
             ch_bra = []
 
     return ch_arg, ch_bra
@@ -3754,6 +3814,8 @@ def main():
     diagnostics: List[Dict[str, Any]] = []
 
     livesoccertv_listings = scrape_livesoccertv_fixtures_and_channels()
+    if not livesoccertv_listings:
+        livesoccertv_listings = scrape_tycsports_arg_channels()
     futebolnatv_listings = scrape_futebolnatv_fixtures_and_channels()
 
     scraped_today = fetch_matches_for_date(now, day_label="Today", diagnostics=diagnostics)

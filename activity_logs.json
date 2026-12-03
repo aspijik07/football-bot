@@ -1,5 +1,13 @@
 [
   {
+    "id": "log_1796327326840_r53f",
+    "timestamp": "2026-12-03T19:48:46.840Z",
+    "user": "ysf",
+    "ip": "127.0.0.1",
+    "action": "START_UPDATE",
+    "details": "Synced 10 real fixtures via 11 working endpoints. Failures: Sofascore (tomorrow) (HTTP 403), Sofascore (today) (HTTP 403), Fotmob (tomorrow) (HTTP 401), Fotmob (today) (HTTP 401), LiveSoccerTV (Argentina /match/) (HTTP 403)"
+  },
+  {
     "id": "log_1796319392963_gn8n",
     "timestamp": "2026-12-03T17:36:32.963Z",
     "user": "ysf",

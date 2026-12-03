@@ -22,22 +22,64 @@ const ESPN_LEAGUES = [
   { slug: 'uefa.nations', league: 'UEFA Nations League', country: 'Europe', badgeClass: 'badge-nationsleague' }
 ];
 
+const TEAM_CANON_MAP = {
+  'athleticopr': 'athleticoparanaense',
+  'atleticopr': 'athleticoparanaense',
+  'atleticomg': 'atleticomineiro',
+  'atleticogo': 'atleticogoianiense',
+  'rbbragantino': 'redbullbragantino',
+  'bragantino': 'redbullbragantino',
+  'vasco': 'vascodagama',
+  'inter': 'internacional',
+  'boca': 'bocajuniors',
+  'cabj': 'bocajuniors',
+  'river': 'riverplate',
+  'carp': 'riverplate',
+  'rosario': 'rosariocentral',
+  'centralcordobasde': 'centralcordoba',
+  'centralcordobadesantiago': 'centralcordoba',
+  'gimnasialp': 'gimnasialaplata',
+  'gimnasiayesgrimalaplata': 'gimnasialaplata',
+  'estudianteslp': 'estudiantesdelaplata',
+  'estudiantes': 'estudiantesdelaplata',
+  'independienteriv': 'independienterivadavia',
+  'newells': 'newellsoldboys',
+  'newellsoldboys': 'newellsoldboys',
+  'racing': 'racingclub',
+  'velez': 'velezsarsfield',
+  'sanlorenzo': 'sanlorenzodealmagro',
+  'tallerescordoba': 'talleres',
+  'talleresdecordoba': 'talleres',
+  'argentinos': 'argentinosjuniors',
+  'defensa': 'defensayjusticia',
+  'atltucuman': 'atleticotucuman',
+  'barracas': 'barracascentral',
+  'deportivorietra': 'deportivoriestra',
+  'penarol': 'penarol',
+  'athleticoparanaense': 'athleticoparanaense'
+};
+
 export function normalizeTeam(name) {
   if (!name) return '';
-  let n = name.toLowerCase().trim();
-  const prefixes = ['club atlético ', 'club atletico ', 'ca ', 'cd ', 'cf ', 'fc ', 'ad ', 'sc '];
+  let n = String(name)
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+  const prefixes = ['club atletico ', 'ca ', 'cd ', 'cf ', 'fc ', 'ad ', 'sc ', 'ec ', 'se ', 'cr '];
   for (const prefix of prefixes) {
     if (n.startsWith(prefix)) {
       n = n.slice(prefix.length);
       break;
     }
   }
-  return n.replace(/[^a-z0-9]/gi, '');
+  const stripped = n.replace(/[^a-z0-9]/gi, '');
+  return TEAM_CANON_MAP[stripped] || stripped;
 }
 
 export function cleanNameForMatching(text) {
   if (!text) return '';
-  return text
+  return String(text)
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -56,15 +98,24 @@ export function extractTeamTokens(teamName) {
   return { tokens, clean };
 }
 
+function singleTeamMatches(teamA, teamB) {
+  const nA = normalizeTeam(teamA);
+  const nB = normalizeTeam(teamB);
+  if (!nA || !nB) return false;
+  if (nA === nB) return true;
+  if (nA.length >= 4 && nB.length >= 4 && (nA.includes(nB) || nB.includes(nA))) return true;
+  const { tokens: tA } = extractTeamTokens(teamA);
+  const { tokens: tB } = extractTeamTokens(teamB);
+  if (tA.length > 0 && tB.length > 0) {
+    const setB = new Set(tB);
+    const shared = tA.filter(t => setB.has(t));
+    if (shared.length > 0 && shared.some(t => t.length >= 4)) return true;
+  }
+  return false;
+}
+
 export function matchFixtureTeams(homeA, awayA, homeB, awayB) {
-  const hA = normalizeTeam(homeA);
-  const aA = normalizeTeam(awayA);
-  const hB = normalizeTeam(homeB);
-  const aB = normalizeTeam(awayB);
-  if (!hA || !aA || !hB || !aB) return false;
-  const hMatch = hA.includes(hB) || hB.includes(hA);
-  const aMatch = aA.includes(aB) || aB.includes(aA);
-  return hMatch && aMatch;
+  return singleTeamMatches(homeA, homeB) && singleTeamMatches(awayA, awayB);
 }
 
 export function getLeagueBadgeInfo(leagueName, countryName) {
@@ -151,44 +202,29 @@ export function getCategorizedChannels(leagueName, countryName, existingArg = nu
   const cc = (countryName || '').toLowerCase();
   const full = `${cc} ${lg}`;
 
-  let channels_arg = [];
-  let channels_bra = [];
+  const cleanExistingArg = Array.isArray(existingArg) ? [...new Set(existingArg.filter(Boolean))] : [];
+  const cleanExistingBra = Array.isArray(existingBra) ? [...new Set(existingBra.filter(Boolean))] : [];
 
   if (shared) {
-    channels_arg = (Array.isArray(existingArg) && existingArg.length > 0)
-      ? [...existingArg]
-      : ['ESPN Premium', 'Fox Sports', 'Star+', 'Disney+', 'DSports', 'TyC Sports'];
-    channels_bra = (Array.isArray(existingBra) && existingBra.length > 0)
-      ? [...existingBra]
-      : ['Globo', 'SporTV', 'Premiere', 'CazéTV', 'Paramount+'];
-
     return {
       is_shared_league: true,
-      channels_arg,
-      channels_bra
+      channels_arg: cleanExistingArg,
+      channels_bra: cleanExistingBra
     };
   }
 
   const isBra = full.includes('brazil') || full.includes('brasil') || cc.includes('bra') || lg.includes('série a') || lg.includes('serie a') || lg.includes('copa do brasil') || lg.includes('paulistão');
-
   if (isBra) {
-    channels_bra = (Array.isArray(existingBra) && existingBra.length > 0)
-      ? [...existingBra]
-      : ['Premiere', 'Globo', 'SporTV', 'CazéTV'];
     return {
       is_shared_league: false,
       channels_arg: [],
-      channels_bra
+      channels_bra: cleanExistingBra
     };
   }
 
-  channels_arg = (Array.isArray(existingArg) && existingArg.length > 0)
-    ? [...existingArg]
-    : ['ESPN Premium', 'TNT Sports', 'TyC Sports', 'Disney+'];
-
   return {
     is_shared_league: false,
-    channels_arg,
+    channels_arg: cleanExistingArg,
     channels_bra: []
   };
 }
@@ -597,6 +633,49 @@ function getUtcDateStr(d) {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+function normalizeBrazilChannelName(raw) {
+  const c = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!c) return '';
+  const up = c.toUpperCase();
+  if (up === 'PREMIERE' || up === 'PREMIERE 1') return 'Premiere';
+  if (/^PREMIERE\s+(\d)$/.test(up)) return `Premiere ${up.match(/\d/)[0]}`;
+  if (up === 'GLOBO' || up === 'TV GLOBO') return 'Globo';
+  if (up === 'SPORTV') return 'SporTV';
+  if (/^SPORTV\s*(\d)$/.test(up)) return `SporTV ${up.match(/\d/)[0]}`;
+  if (up.includes('CAZÉTV') || up.includes('CAZETV')) return 'CazéTV';
+  if (up === 'DISNEY+' || up.includes('DISNEY')) return 'Disney+';
+  if (up.includes('PRIME VIDEO') || up.includes('AMAZON PRIME')) return 'Prime Video';
+  if (up === 'ESPN') return 'ESPN Brasil';
+  if (/^ESPN\s*(\d)$/.test(up)) return `ESPN ${up.match(/\d/)[0]}`;
+  if (up === 'TNT' || up === 'TNT BRASIL') return 'TNT Brasil';
+  if (up === 'MAX' || up === 'HBO MAX') return 'Max';
+  if (up === 'PARAMOUNT+') return 'Paramount+';
+  if (up === 'RECORD') return 'Record';
+  if (up === 'BAND') return 'Band';
+  if (up === 'YOUTUBE') return 'YouTube';
+  return c;
+}
+
+function normalizeArgentinaChannelName(raw) {
+  const c = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!c) return '';
+  const up = c.toUpperCase();
+  if (up.includes('TNT SPORTS')) return 'TNT Sports Argentina';
+  if (up.includes('ESPN PREMIUM')) return 'ESPN Premium';
+  if (up === 'HBO MAX' || up === 'MAX' || up.includes('MAX ARGENTINA')) return 'Max Argentina';
+  if (up.includes('TYC SPORTS PLAY')) return 'TyC Sports Play';
+  if (up.includes('TYC SPORTS')) return 'TyC Sports';
+  if (up.includes('DISNEY')) return 'Disney+';
+  if (up.includes('DIRECTV') || up.includes('DSPORTS 2')) return up.includes('2') ? 'DSports 2' : 'DSports';
+  if (up.includes('FOX SPORTS 2')) return 'Fox Sports 2';
+  if (up.includes('FOX SPORTS')) return 'Fox Sports Argentina';
+  if (up === 'TV PUBLICA' || up === 'TV PÚBLICA') return 'TV Pública';
+  if (up === 'TELEFE') return 'Telefe';
+  if (up === 'ESPN') return 'ESPN Argentina';
+  if (/^ESPN\s*(\d)$/.test(up)) return `ESPN ${up.match(/\d/)[0]}`;
+  return c;
+}
+
 export async function fetchFutebolNaTvChannels(diagnostics = []) {
   const listings = [];
   const urls = [
@@ -609,7 +688,7 @@ export async function fetchFutebolNaTvChannels(diagnostics = []) {
     try {
       const res = await fetch(entry.url, {
         headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
           'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8'
         },
         signal: AbortSignal.timeout(9000)
@@ -637,14 +716,192 @@ export async function fetchFutebolNaTvChannels(diagnostics = []) {
         const teams = [...block.matchAll(/class="m-name">([^<]+)</gi)].map(m => m[1].trim());
         if (teams.length < 2) continue;
         const chans = [...block.matchAll(/<div class="m-channels">([\s\S]*?)<\/div>/gi)]
-          .flatMap(m => [...m[1].matchAll(/<b>([^<]+)<\/b>/gi)].map(b => b[1].trim()))
+          .flatMap(m => [...m[1].matchAll(/<b>([^<]+)<\/b>/gi)].map(b => normalizeBrazilChannelName(b[1])))
           .filter(Boolean);
         listings.push({
           home_team: teams[0],
           away_team: teams[1],
-          channels: [...new Set(chans)]
+          channels: [...new Set(chans)],
+          source: 'futebolnatv.com.br'
         });
         pageCount++;
+      }
+
+      diagnostics.push({
+        provider: entry.label,
+        url: entry.url,
+        status: 'OK',
+        httpStatus: res.status,
+        count: pageCount,
+        durationMs,
+        error: null,
+        timestamp: new Date().toISOString()
+      });
+    } catch (err) {
+      diagnostics.push({
+        provider: entry.label,
+        url: entry.url,
+        status: 'ERROR',
+        httpStatus: 0,
+        count: 0,
+        durationMs: Date.now() - t0,
+        error: err.message,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  return listings;
+}
+
+function parseLiveSoccerTvInternationalTable(html) {
+  // Extracts International Coverage table Argentina row (e.g. "Argentina | TNT Sports Argentina, Max Argentina")
+  const channels = [];
+  const rows = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+  for (const r of rows) {
+    const rowHtml = r[1];
+    if (!/\bArgentina\b/i.test(rowHtml)) continue;
+    const tds = [...rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(td => td[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+    if (tds.length >= 2 && /argentina/i.test(tds[0])) {
+      const parts = tds[1].split(',').map(x => normalizeArgentinaChannelName(x)).filter(Boolean);
+      channels.push(...parts);
+    }
+  }
+  return [...new Set(channels)];
+}
+
+export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnostics = []) {
+  const listings = [];
+  const seedUrls = [
+    'https://www.livesoccertv.com/competitions/argentina/primera-division/',
+    'https://www.livesoccertv.com/competitions/argentina/copa-argentina/',
+    'https://www.livesoccertv.com/schedules/'
+  ];
+
+  const headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9,es;q=0.8',
+    'Referer': 'https://www.google.com/'
+  };
+
+  let lastStatus = 0;
+  let lastError = null;
+  let workingPages = 0;
+  const t0 = Date.now();
+  const matchPageLinks = new Set();
+
+  for (const url of seedUrls) {
+    try {
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(7000) });
+      lastStatus = res.status;
+      if (!res.ok) {
+        lastError = res.status === 403
+          ? 'HTTP 403 - Blocked by Cloudflare challenge on LiveSoccerTV'
+          : `HTTP ${res.status} ${res.statusText || ''}`.trim();
+        continue;
+      }
+      workingPages++;
+      const html = await res.text();
+      // Collect /match/... links for Argentine fixtures
+      for (const lm of html.matchAll(/href="(\/match\/[^"]+)"[^>]*>([^<]+)<\/a>/gi)) {
+        const href = `https://www.livesoccertv.com${lm[1]}`;
+        const label = lm[2].replace(/\s+/g, ' ').trim();
+        const parts = label.split(/\s+(?:vs|-)\s+/i);
+        if (parts.length === 2) {
+          const isTargetArg = targetMatches.some(m => matchFixtureTeams(m.home_team, m.away_team, parts[0], parts[1]));
+          if (isTargetArg) {
+            matchPageLinks.add(JSON.stringify({ href, home: parts[0], away: parts[1] }));
+          }
+        }
+      }
+    } catch (err) {
+      lastError = err.message;
+    }
+  }
+
+  for (const raw of matchPageLinks) {
+    try {
+      const { href, home, away } = JSON.parse(raw);
+      const r = await fetch(href, { headers, signal: AbortSignal.timeout(7000) });
+      if (!r.ok) continue;
+      const html = await r.text();
+      const argChans = parseLiveSoccerTvInternationalTable(html);
+      if (argChans.length > 0) {
+        listings.push({ home_team: home, away_team: away, channels: argChans, source: 'livesoccertv.com', match_url: href });
+      }
+    } catch {}
+  }
+
+  diagnostics.push({
+    provider: 'LiveSoccerTV (Argentina /match/)',
+    url: 'https://www.livesoccertv.com/competitions/argentina/primera-division/',
+    status: workingPages > 0 ? 'OK' : 'ERROR',
+    httpStatus: lastStatus || 0,
+    count: listings.length,
+    durationMs: Date.now() - t0,
+    error: workingPages > 0 ? null : (lastError || 'Blocked or unreachable'),
+    timestamp: new Date().toISOString()
+  });
+
+  return listings;
+}
+
+export async function fetchTycSportsArgChannels(diagnostics = []) {
+  const listings = [];
+  const urls = [
+    { url: 'https://www.tycsports.com/agenda-deportiva-hoy.html', label: 'TyC Sports Agenda (ARG Hoje)' }
+  ];
+
+  for (const entry of urls) {
+    const t0 = Date.now();
+    try {
+      const res = await fetch(entry.url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+          'Accept-Language': 'es-AR,es;q=0.9,en;q=0.8'
+        },
+        signal: AbortSignal.timeout(9000)
+      });
+      const durationMs = Date.now() - t0;
+      if (!res.ok) {
+        diagnostics.push({
+          provider: entry.label,
+          url: entry.url,
+          status: 'ERROR',
+          httpStatus: res.status,
+          count: 0,
+          durationMs,
+          error: `HTTP ${res.status}`,
+          timestamp: new Date().toISOString()
+        });
+        continue;
+      }
+
+      const html = await res.text();
+      const blocks = [...html.matchAll(/<div class="item_agenda[\s\S]*?(?=<div class="item_agenda|<\/section>|$)/gi)];
+      let pageCount = 0;
+      for (const b of blocks) {
+        const blockHtml = b[0];
+        const titleM = blockHtml.match(/<h3>([\s\S]*?)<\/h3>/i);
+        if (!titleM) continue;
+        const cleanTitle = titleM[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const vsParts = cleanTitle.split(/\s+(?:vs|VS|v)\s+/);
+        if (vsParts.length !== 2) continue;
+
+        const chans = [...blockHtml.matchAll(/<div class="text-channels-agenda">([\s\S]*?)<\/div>/gi)]
+          .flatMap(m => [...m[1].matchAll(/<span>([^<]+)<\/span>/gi)].map(s => normalizeArgentinaChannelName(s[1])))
+          .filter(Boolean);
+
+        if (chans.length > 0) {
+          listings.push({
+            home_team: vsParts[0].trim(),
+            away_team: vsParts[1].trim(),
+            channels: [...new Set(chans)],
+            source: 'tycsports.com'
+          });
+          pageCount++;
+        }
       }
 
       diagnostics.push({
@@ -1272,28 +1529,56 @@ export async function fetchAllMatches() {
     ssToday,
     ssTomorrow,
     espnMatches,
-    futebolNaTvListings
+    futebolNaTvListings,
+    tycArgListings
   ] = await Promise.all([
     fetchFotmobMatches(now, 'today', diagnostics),
     fetchFotmobMatches(tomorrow, 'tomorrow', diagnostics),
     fetchSofascoreMatches(now, 'today', diagnostics),
     fetchSofascoreMatches(tomorrow, 'tomorrow', diagnostics),
     fetchEspnMatches(now, diagnostics),
-    fetchFutebolNaTvChannels(diagnostics)
+    fetchFutebolNaTvChannels(diagnostics),
+    fetchTycSportsArgChannels(diagnostics)
   ]);
 
   const combinedMatches = [...fmToday, ...fmTomorrow, ...ssToday, ...ssTomorrow, ...espnMatches];
 
-  // Enrich Brazilian/shared matches with real scraped channels from FutebolNaTV if matched
+  // Probe LiveSoccerTV specifically for Argentina & South American target matches
+  const liveSoccerTvListings = await fetchLiveSoccerTvArgChannels(combinedMatches, diagnostics);
+
+  // Enrich with strictly real scraped channels:
+  // - Brazil (channels_bra): strictly from FutebolNaTV (jogos-hoje / jogos-amanha)
+  // - Argentina (channels_arg): strictly from LiveSoccerTV (/match/ International Coverage) with TyC Sports Agenda backup
   for (const m of combinedMatches) {
     for (const tv of futebolNaTvListings) {
       if (matchFixtureTeams(m.home_team, m.away_team, tv.home_team, tv.away_team) && tv.channels.length > 0) {
-        const merged = [...new Set([...(m.channels_bra || []), ...tv.channels])];
-        m.channels_bra = merged;
-        m.channels = [...new Set([...(m.channels_arg || []), ...merged])];
+        m.channels_bra = [...new Set(tv.channels)];
+        m.bra_channel_source = tv.source || 'futebolnatv.com.br';
         break;
       }
     }
+
+    let argMatched = false;
+    for (const lstv of liveSoccerTvListings) {
+      if (matchFixtureTeams(m.home_team, m.away_team, lstv.home_team, lstv.away_team) && lstv.channels.length > 0) {
+        m.channels_arg = [...new Set(lstv.channels)];
+        m.arg_channel_source = lstv.source || 'livesoccertv.com';
+        argMatched = true;
+        break;
+      }
+    }
+
+    if (!argMatched) {
+      for (const tyc of tycArgListings) {
+        if (matchFixtureTeams(m.home_team, m.away_team, tyc.home_team, tyc.away_team) && tyc.channels.length > 0) {
+          m.channels_arg = [...new Set(tyc.channels)];
+          m.arg_channel_source = tyc.source || 'tycsports.com';
+          break;
+        }
+      }
+    }
+
+    m.channels = [...new Set([...(m.channels_arg || []), ...(m.channels_bra || [])])];
   }
 
   // Deduplicate matches & validate strictly (ZERO fake matches ever invented)

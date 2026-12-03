@@ -58,8 +58,89 @@ const ALLOWED_CREST_HOSTS = new Set([
   'images.fotmob.com',
   'api.sofascore.app',
   'media.api-sports.io',
-  'www.thesportsdb.com'
+  'www.thesportsdb.com',
+  'r2.thesportsdb.com',
+  'upload.wikimedia.org',
+  'crests.football-data.org',
+  'flagcdn.com',
+  'cdn.sportmonks.com',
+  'statics-files.tycsports.com'
 ]);
+
+let TEAMS_CATALOG_CACHE = null;
+function getTeamsCatalog() {
+  if (Array.isArray(TEAMS_CATALOG_CACHE) && TEAMS_CATALOG_CACHE.length > 0) {
+    return TEAMS_CATALOG_CACHE;
+  }
+  const candidates = [
+    path.join(__dirname, 'teams_catalog.json'),
+    path.join(__dirname, 'dist', 'teams_catalog.json')
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+        if (Array.isArray(parsed)) {
+          TEAMS_CATALOG_CACHE = parsed;
+          return TEAMS_CATALOG_CACHE;
+        }
+      } catch (e) {
+        console.warn('Failed reading teams_catalog.json:', e.message);
+      }
+    }
+  }
+  return [];
+}
+
+function searchCatalogTeams(query, rawQuery = '') {
+  const catalog = getTeamsCatalog();
+  if (!catalog.length) return [];
+  const qLower = String(query || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const rLower = String(rawQuery || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const qNorm = normalizeTeamKey(query);
+  const rNorm = normalizeTeamKey(rawQuery);
+  const matches = [];
+
+  for (const item of catalog) {
+    const nameClean = String(item.name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const nameNorm = normalizeTeamKey(item.name);
+    const abbrClean = String(item.abbr || '').toLowerCase().trim();
+    const aliases = (item.aliases || []).map(a => String(a || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim());
+
+    let score = 0;
+    if (nameClean === qLower || nameClean === rLower || nameNorm === qNorm || (rNorm && nameNorm === rNorm)) {
+      score = 220;
+    } else if (abbrClean && (abbrClean === qLower || abbrClean === rLower)) {
+      score = 195;
+    } else if (aliases.some(a => a === qLower || a === rLower)) {
+      score = 205;
+    } else if (nameClean.startsWith(qLower) || (rLower && nameClean.startsWith(rLower))) {
+      score = 170;
+    } else if (aliases.some(a => a.startsWith(qLower) || (rLower && a.startsWith(rLower)))) {
+      score = 155;
+    } else if (qLower.length >= 3 && (nameClean.includes(qLower) || (rLower.length >= 3 && nameClean.includes(rLower)))) {
+      score = 130;
+    } else if (qLower.length >= 3 && aliases.some(a => a.includes(qLower) || (rLower.length >= 3 && a.includes(rLower)))) {
+      score = 115;
+    }
+
+    if (score > 0) {
+      if (item.isNational) score += 12;
+      if (String(item.logo || '').includes('/countries/')) score += 8;
+      matches.push({
+        name: item.name,
+        league: item.league || (item.isNational ? 'National Team' : 'Club'),
+        logo: item.logo,
+        proxyLogo: item.logo.startsWith('./') || item.logo.startsWith('/') ? item.logo : `/api/crest-proxy?url=${encodeURIComponent(item.logo)}`,
+        isNational: Boolean(item.isNational),
+        score
+      });
+    }
+  }
+
+  matches.sort((a, b) => b.score - a.score);
+  return matches.slice(0, 15);
+}
 
 function normalizeTeamKey(name) {
   if (!name) return '';
@@ -297,8 +378,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Direct route for matches.json & diagnostics_log.json
-  if (reqPath === '/matches.json' || reqPath === '/diagnostics_log.json') {
+  // Direct route for matches.json, diagnostics_log.json & teams_catalog.json
+  if (reqPath === '/matches.json' || reqPath === '/diagnostics_log.json' || reqPath === '/teams_catalog.json') {
     const jsonPath = path.join(__dirname, reqPath.slice(1));
     if (fs.existsSync(jsonPath)) {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
@@ -319,52 +400,101 @@ const server = http.createServer(async (req, res) => {
     try {
       const normalizedAlias = TEAM_ALIASES[rawQ.toLowerCase()] || rawQ;
       const results = [];
-      const seenLogos = new Set();
+      const seenKeys = new Set();
 
+      const pushUnique = (entry) => {
+        if (!entry || !entry.logo) return;
+        const k = `${normalizeTeamKey(entry.name)}|${entry.logo}`;
+        if (seenKeys.has(entry.logo) || seenKeys.has(k)) return;
+        seenKeys.add(entry.logo);
+        seenKeys.add(k);
+        results.push(entry);
+      };
+
+      // 1. Instant Worldwide Catalog Lookup (216 National Teams + 840+ Global Clubs)
+      for (const hit of searchCatalogTeams(normalizedAlias, rawQ)) {
+        pushUnique(hit);
+      }
+
+      // 2. Local ./assets/crests/ check
       const localCrest = findLocalCrestFile(normalizedAlias) || findLocalCrestFile(rawQ);
       if (localCrest) {
-        seenLogos.add(localCrest);
-        results.push({
-          name: rawQ,
+        pushUnique({
+          name: normalizedAlias || rawQ,
           league: 'Local Cache',
           logo: localCrest,
           proxyLogo: localCrest,
           isNational: false,
-          score: 140
+          score: 145
         });
       }
 
+      // 3. Live ESPN & TheSportsDB lookups for any unlisted teams
       const queries = normalizedAlias.toLowerCase() !== rawQ.toLowerCase()
         ? [normalizedAlias, rawQ]
         : [rawQ];
 
+      const liveFetches = [];
       for (const qStr of queries) {
-        const searchUrl = `https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(qStr)}&limit=12&type=team`;
-        const espnRes = await fetch(searchUrl, {
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
-          signal: AbortSignal.timeout(7000)
-        });
-        if (!espnRes.ok) continue;
-        const data = await espnRes.json();
-        const soccerItems = (data.items || []).filter(item => item.sport === 'soccer');
-        for (const item of soccerItems) {
-          const logo = item.logos?.[0]?.href || item.logo || '';
-          if (!logo || seenLogos.has(logo)) continue;
-          seenLogos.add(logo);
-          results.push({
-            name: item.displayName || item.name || qStr,
-            league: item.league || 'soccer',
-            logo,
-            proxyLogo: `/api/crest-proxy?url=${encodeURIComponent(logo)}`,
-            isNational: logo.includes('/countries/'),
-            score: scoreTeamCandidate(item, qStr)
-          });
-        }
+        liveFetches.push((async () => {
+          try {
+            const searchUrl = `https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(qStr)}&limit=12&type=team`;
+            const espnRes = await fetch(searchUrl, {
+              headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+              signal: AbortSignal.timeout(5000)
+            });
+            if (!espnRes.ok) return;
+            const data = await espnRes.json();
+            const soccerItems = (data.items || []).filter(item => item.sport === 'soccer');
+            for (const item of soccerItems) {
+              const logo = item.logos?.[0]?.href || item.logo || '';
+              if (!logo) continue;
+              pushUnique({
+                name: item.displayName || item.name || qStr,
+                league: item.league || 'soccer',
+                logo,
+                proxyLogo: `/api/crest-proxy?url=${encodeURIComponent(logo)}`,
+                isNational: logo.includes('/countries/'),
+                score: scoreTeamCandidate(item, qStr)
+              });
+            }
+          } catch {}
+        })());
       }
+
+      // Query TheSportsDB (key 123) if catalog + ESPN has fewer than 5 matches
+      if (results.length < 5) {
+        liveFetches.push((async () => {
+          try {
+            const tsdbUrl = `https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=${encodeURIComponent(normalizedAlias)}`;
+            const tsRes = await fetch(tsdbUrl, {
+              headers: { 'User-Agent': 'Mozilla/5.0' },
+              signal: AbortSignal.timeout(5000)
+            });
+            if (!tsRes.ok) return;
+            const data = await tsRes.json();
+            for (const t of (data.teams || [])) {
+              if (t.strSport !== 'Soccer') continue;
+              const logo = t.strBadge || t.strLogo || '';
+              if (!logo) continue;
+              pushUnique({
+                name: t.strTeam,
+                league: t.strLeague || t.strCountry || 'Club',
+                logo,
+                proxyLogo: `/api/crest-proxy?url=${encodeURIComponent(logo)}`,
+                isNational: String(t.strLeague || '').toLowerCase().includes('international'),
+                score: scoreTeamCandidate({ displayName: t.strTeam, league: t.strLeague || '', logos: [{ href: logo }] }, normalizedAlias)
+              });
+            }
+          } catch {}
+        })());
+      }
+
+      await Promise.all(liveFetches);
 
       results.sort((a, b) => b.score - a.score);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
-      res.end(JSON.stringify({ success: true, query: rawQ, results: results.slice(0, 8) }));
+      res.end(JSON.stringify({ success: true, query: rawQ, results: results.slice(0, 12) }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ success: false, error: err.message, results: [] }));
@@ -514,6 +644,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath.startsWith('/api/')) {
+    res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ success: false, error: 'API endpoint not found' }));
+    return;
+  }
+
   let staticPath = reqPath;
   if (staticPath === '/' || staticPath === '') {
     staticPath = '/index.html';
@@ -526,6 +662,10 @@ const server = http.createServer(async (req, res) => {
     const distPath = path.join(__dirname, 'dist', safePath);
     if (fs.existsSync(distPath)) {
       filePath = distPath;
+    } else if (/\.(png|jpg|jpeg|webp|gif|svg|json|js|css|ico)$/i.test(safePath)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('404 File Not Found');
+      return;
     } else {
       filePath = path.join(__dirname, 'index.html');
     }

@@ -4714,13 +4714,13 @@
                     const full = `${cc} ${lg}`;
 
                     if (isShared) {
-                        channelsArg = ['ESPN Premium', 'Fox Sports', 'Star+', 'Disney+', 'DSports', 'TyC Sports'];
-                        channelsBra = ['Globo', 'SporTV', 'Premiere', 'CazéTV', 'Paramount+'];
+                        channelsArg = rawList.length > 0 ? rawList : [];
+                        channelsBra = [];
                     } else if (full.includes('brazil') || full.includes('brasil') || lg.includes('série a') || lg.includes('serie a') || lg.includes('copa do brasil') || lg.includes('paulistão')) {
-                        channelsBra = rawList.length > 0 ? rawList : ['Premiere', 'Globo', 'SporTV', 'CazéTV'];
+                        channelsBra = rawList.length > 0 ? rawList : [];
                         channelsArg = [];
                     } else {
-                        channelsArg = rawList.length > 0 ? rawList : ['ESPN Premium', 'TNT Sports', 'TyC Sports', 'Disney+'];
+                        channelsArg = rawList.length > 0 ? rawList : [];
                         channelsBra = [];
                     }
                 } else if (!isShared) {
@@ -4739,8 +4739,8 @@
 
                 let channelsHtml = '';
                 if (isShared) {
-                    const leftCol = `<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">${argSpans || '<span class="channel-tag">TBD</span>'}</div></div>`;
-                    const rightCol = `<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">${braSpans || '<span class="channel-tag">TBD</span>'}</div></div>`;
+                    const leftCol = `<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">${argSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
+                    const rightCol = `<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">${braSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
                     channelsHtml = `<div style="display:flex; gap:14px; align-items:flex-start;">${leftCol}${rightCol}</div>`;
                 } else {
                     if (channelsArg.length > 0) {
@@ -4748,7 +4748,7 @@
                     } else if (channelsBra.length > 0) {
                         channelsHtml = `<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">${braSpans}</div></div>`;
                     } else {
-                        channelsHtml = '<span class="channel-tag">TBD</span>';
+                        channelsHtml = '<span class="channel-tag" style="color:#94a3b8;">TBD</span>';
                     }
                 }
 
@@ -5170,6 +5170,109 @@
         let studioSearchResults = { home: [], away: [] };
         let lastSavedBannerUrl = '';
         let studioImageCache = {};
+        let studioTeamsCatalog = null;
+        let studioCatalogPromise = null;
+
+        const CLIENT_TEAM_ALIASES = {
+            'maroc': 'Morocco', 'maghrib': 'Morocco', 'al maghrib': 'Morocco',
+            'bresil': 'Brazil', 'brasil': 'Brazil',
+            'espagne': 'Spain', 'espana': 'Spain',
+            'allemagne': 'Germany', 'deutschland': 'Germany',
+            'italie': 'Italy', 'italia': 'Italy',
+            'angleterre': 'England',
+            'algerie': 'Algeria', 'dzair': 'Algeria',
+            'tunisie': 'Tunisia', 'tounes': 'Tunisia',
+            'egypte': 'Egypt', 'masr': 'Egypt',
+            'pays bas': 'Netherlands', 'pays-bas': 'Netherlands', 'hollande': 'Netherlands',
+            'belgique': 'Belgium', 'suisse': 'Switzerland',
+            'etats unis': 'United States', 'usa': 'United States',
+            'coree du sud': 'South Korea', 'arabie saoudite': 'Saudi Arabia',
+            'cote divoire': 'Ivory Coast', "cote d'ivoire": 'Ivory Coast',
+            'cameroun': 'Cameroon', 'argentine': 'Argentina',
+            'wac': 'Wydad', 'raja': 'Raja', 'far': 'AS FAR', 'rsb': 'RS Berkane'
+        };
+
+        function normStudioKey(str) {
+            return String(str || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        async function ensureTeamsCatalogLoaded() {
+            if (Array.isArray(studioTeamsCatalog) && studioTeamsCatalog.length > 0) {
+                return studioTeamsCatalog;
+            }
+            if (!studioCatalogPromise) {
+                studioCatalogPromise = (async () => {
+                    try {
+                        const res = await fetch('./teams_catalog.json?v=1', { cache: 'force-cache' });
+                        if (res.ok) {
+                            const ct = res.headers.get('content-type') || '';
+                            if (ct.includes('json')) {
+                                const data = await res.json();
+                                if (Array.isArray(data)) {
+                                    studioTeamsCatalog = data;
+                                    return studioTeamsCatalog;
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('Catalog preload notice:', e);
+                    }
+                    studioTeamsCatalog = [];
+                    return studioTeamsCatalog;
+                })();
+            }
+            return studioCatalogPromise;
+        }
+
+        function searchLocalCatalog(query) {
+            if (!Array.isArray(studioTeamsCatalog) || !studioTeamsCatalog.length) return [];
+            const rawTrim = String(query || '').trim();
+            const aliased = CLIENT_TEAM_ALIASES[rawTrim.toLowerCase()] || rawTrim;
+            const qLower = aliased.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            const rLower = rawTrim.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            const qNorm = normStudioKey(aliased);
+            const rNorm = normStudioKey(rawTrim);
+            if (!qLower || qLower.length < 2) return [];
+
+            const hits = [];
+            for (const item of studioTeamsCatalog) {
+                const nameClean = String(item.name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+                const nameNorm = normStudioKey(item.name);
+                const abbrClean = String(item.abbr || '').toLowerCase().trim();
+                const aliases = (item.aliases || []).map(a => String(a || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim());
+
+                let score = 0;
+                if (nameClean === qLower || nameClean === rLower || nameNorm === qNorm || (rNorm && nameNorm === rNorm)) {
+                    score = 220;
+                } else if (abbrClean && (abbrClean === qLower || abbrClean === rLower)) {
+                    score = 195;
+                } else if (aliases.some(a => a === qLower || a === rLower)) {
+                    score = 205;
+                } else if (nameClean.startsWith(qLower) || (rLower && nameClean.startsWith(rLower))) {
+                    score = 170;
+                } else if (aliases.some(a => a.startsWith(qLower) || (rLower && a.startsWith(rLower)))) {
+                    score = 155;
+                } else if (qLower.length >= 3 && (nameClean.includes(qLower) || (rLower.length >= 3 && nameClean.includes(rLower)))) {
+                    score = 130;
+                } else if (qLower.length >= 3 && aliases.some(a => a.includes(qLower) || (rLower.length >= 3 && a.includes(rLower)))) {
+                    score = 115;
+                }
+
+                if (score > 0 && item.logo) {
+                    if (item.isNational) score += 12;
+                    hits.push({
+                        name: item.name,
+                        league: item.league || (item.isNational ? 'National Team' : 'Club'),
+                        logo: item.logo,
+                        proxyLogo: toCanvasSafeUrl(item.logo),
+                        isNational: Boolean(item.isNational),
+                        score
+                    });
+                }
+            }
+            hits.sort((a, b) => b.score - a.score);
+            return hits.slice(0, 12);
+        }
 
         function hexToRgbTuple(hex) {
             let h = String(hex || '#000000').replace('#', '').trim();
@@ -5189,25 +5292,45 @@
                 return clean;
             }
             if (clean.startsWith('http://') || clean.startsWith('https://')) {
+                if (clean.includes('wsrv.nl/')) return clean;
                 return `/api/crest-proxy?url=${encodeURIComponent(clean)}`;
             }
             return clean;
         }
 
-        function loadCanvasImage(url) {
+        function loadSingleImageUrl(src) {
             return new Promise((resolve) => {
-                const safe = toCanvasSafeUrl(url);
-                if (!safe) return resolve(null);
-                if (studioImageCache[safe]) return resolve(studioImageCache[safe]);
+                if (!src) return resolve(null);
+                if (studioImageCache[src]) return resolve(studioImageCache[src]);
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
                 img.onload = () => {
-                    studioImageCache[safe] = img;
-                    resolve(img);
+                    if (img.naturalWidth > 0) {
+                        studioImageCache[src] = img;
+                        resolve(img);
+                    } else {
+                        resolve(null);
+                    }
                 };
                 img.onerror = () => resolve(null);
-                img.src = safe;
+                img.src = src;
             });
+        }
+
+        async function loadCanvasImage(url) {
+            const clean = String(url || '').trim();
+            if (!clean) return null;
+            const primary = toCanvasSafeUrl(clean);
+            const img1 = await loadSingleImageUrl(primary);
+            if (img1) return img1;
+
+            // CORS fallback via wsrv.nl if local proxy is unavailable or host not cached
+            if (clean.startsWith('http://') || clean.startsWith('https://')) {
+                const wsrv = `https://wsrv.nl/?url=${encodeURIComponent(clean)}&output=png`;
+                const img2 = await loadSingleImageUrl(wsrv);
+                if (img2) return img2;
+            }
+            return null;
         }
 
         async function openBannerStudio() {
@@ -5215,10 +5338,11 @@
             if (!modal) return;
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
+            ensureTeamsCatalogLoaded();
             loadSavedBannersGallery();
             const homeUrl = (document.getElementById('studio-home-url')?.value || '').trim();
             const awayUrl = (document.getElementById('studio-away-url')?.value || '').trim();
-            if (!homeUrl && !awayUrl) {
+            if (!homeUrl || !awayUrl) {
                 await generateCustomBannerNow(true);
             } else {
                 await renderCustomBannerCanvas();
@@ -5261,21 +5385,88 @@
 
             [hName.value, aName.value] = [aName.value, hName.value];
             [hUrl.value, aUrl.value] = [aUrl.value, hUrl.value];
+            const hAuto = hUrl.dataset.autoResolved || '';
+            hUrl.dataset.autoResolved = aUrl.dataset.autoResolved || '';
+            aUrl.dataset.autoResolved = hAuto;
             if (hThumb && aThumb) {
                 [hThumb.src, aThumb.src] = [aThumb.src, hThumb.src];
             }
             scheduleStudioRender();
         }
 
-        function onStudioTeamInput(side) {
+        function renderSuggestionsDropdown(side, items, note = '') {
             const sugBox = document.getElementById(`studio-${side}-suggestions`);
-            if (sugBox) sugBox.classList.remove('open');
+            if (!sugBox) return;
+            studioSearchResults[side] = items;
+            if (!items.length) {
+                const msg = note || 'No matching club or national team found. Paste a PNG URL below.';
+                sugBox.innerHTML = `<div class="studio-suggestion-item" style="color:#94a3b8; cursor:default;">${msg}</div>`;
+                sugBox.classList.add('open');
+                return;
+            }
+            sugBox.innerHTML = items.map((item, idx) => {
+                const rawLogo = item.logo || item.proxyLogo || '';
+                const safeImg = toCanvasSafeUrl(rawLogo);
+                const fallbackWsrv = rawLogo.startsWith('http') ? `https://wsrv.nl/?url=${encodeURIComponent(rawLogo)}&output=png` : '';
+                const kind = item.isNational ? 'NATIONAL TEAM' : (item.league || 'CLUB');
+                const safeLabel = String(item.name || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return `
+                    <div class="studio-suggestion-item" onclick="pickStudioSuggestionByIndex('${side}', ${idx})">
+                        <img src="${safeImg}" alt="" onerror="if(this.dataset.fb)return;this.dataset.fb='1';if('${fallbackWsrv}')this.src='${fallbackWsrv}';">
+                        <span>${safeLabel}</span>
+                        <span class="studio-suggestion-meta">${kind}</span>
+                    </div>
+                `;
+            }).join('');
+            sugBox.classList.add('open');
+        }
+
+        function applyResolvedTeamChoice(side, item) {
+            if (!item) return;
+            const urlInput = document.getElementById(`studio-${side}-url`);
+            const thumb = document.getElementById(`studio-${side}-thumb`);
+            const logoUrl = item.logo || item.proxyLogo || '';
+            if (urlInput && logoUrl) {
+                urlInput.value = logoUrl;
+                urlInput.dataset.autoResolved = '1';
+            }
+            if (thumb && logoUrl) {
+                const primaryThumb = toCanvasSafeUrl(logoUrl);
+                thumb.onerror = () => {
+                    if (!thumb.dataset.fb && logoUrl.startsWith('http')) {
+                        thumb.dataset.fb = '1';
+                        thumb.src = `https://wsrv.nl/?url=${encodeURIComponent(logoUrl)}&output=png`;
+                    }
+                };
+                delete thumb.dataset.fb;
+                thumb.src = primaryThumb;
+            }
+        }
+
+        async function onStudioTeamInput(side) {
+            const urlInput = document.getElementById(`studio-${side}-url`);
+            if (urlInput && urlInput.dataset.autoResolved === '1') {
+                urlInput.value = '';
+            }
             clearTimeout(studioTimers[side]);
             const val = (document.getElementById(`studio-${side}-name`)?.value || '').trim();
-            if (val.length >= 2) {
-                studioTimers[side] = setTimeout(() => searchAndResolveTeam(side, false), 420);
+            if (val.length < 2) {
+                const sugBox = document.getElementById(`studio-${side}-suggestions`);
+                if (sugBox) sugBox.classList.remove('open');
+                scheduleStudioRender();
+                return;
             }
-            scheduleStudioRender();
+
+            // Instant offline catalog suggestions while user types
+            await ensureTeamsCatalogLoaded();
+            const instantHits = searchLocalCatalog(val);
+            if (instantHits.length > 0) {
+                renderSuggestionsDropdown(side, instantHits);
+                applyResolvedTeamChoice(side, instantHits[0]);
+                scheduleStudioRender();
+            }
+
+            studioTimers[side] = setTimeout(() => searchAndResolveTeam(side, false), 320);
         }
 
         function scheduleStudioRender() {
@@ -5288,65 +5479,109 @@
         async function searchAndResolveTeam(side, showDropdown = true) {
             const input = document.getElementById(`studio-${side}-name`);
             const urlInput = document.getElementById(`studio-${side}-url`);
-            const thumb = document.getElementById(`studio-${side}-thumb`);
+            const statusEl = document.getElementById('studio-status-msg');
             const sugBox = document.getElementById(`studio-${side}-suggestions`);
             const query = (input?.value || '').trim();
-            if (query.length < 2) return null;
 
-            try {
-                const res = await fetch(`/api/team-search?q=${encodeURIComponent(query)}&t=${Date.now()}`, { cache: 'no-cache' });
-                if (!res.ok) return null;
-                const data = await res.json();
-                const items = data.results || [];
-                studioSearchResults[side] = items;
-
-                if (items.length > 0) {
-                    const top = items[0];
-                    if (urlInput && (!showDropdown || !urlInput.value.trim())) {
-                        urlInput.value = top.logo || top.proxyLogo || '';
-                    }
-                    const safeThumb = toCanvasSafeUrl(urlInput?.value || top.logo);
-                    if (thumb && safeThumb) thumb.src = safeThumb;
-                    scheduleStudioRender();
-                }
-
+            if (query.length < 2) {
                 if (showDropdown && sugBox) {
-                    if (items.length === 0) {
-                        sugBox.innerHTML = `<div class="studio-suggestion-item" style="color:#94a3b8;">No crest match found. You can paste any PNG logo URL below.</div>`;
-                    } else {
-                        sugBox.innerHTML = items.map((item, idx) => {
-                            const safeImg = toCanvasSafeUrl(item.logo || item.proxyLogo);
-                            const kind = item.isNational ? 'NATIONAL' : (item.league || 'CLUB');
-                            const safeLabel = String(item.name || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                            return `
-                                <div class="studio-suggestion-item" onclick="pickStudioSuggestionByIndex('${side}', ${idx})">
-                                    <img src="${safeImg}" alt="" onerror="this.style.visibility='hidden'">
-                                    <span>${safeLabel}</span>
-                                    <span class="studio-suggestion-meta">${kind}</span>
-                                </div>
-                            `;
-                        }).join('');
-                    }
-                    sugBox.classList.add('open');
+                    renderSuggestionsDropdown(side, [], 'Type at least 2 characters to search clubs or national teams.');
                 }
-                return items;
-            } catch (err) {
-                console.warn('Team search error:', err);
                 return null;
             }
+
+            if (showDropdown && sugBox) {
+                renderSuggestionsDropdown(side, [], 'Searching worldwide clubs & national teams...');
+            }
+
+            await ensureTeamsCatalogLoaded();
+            const catalogHits = searchLocalCatalog(query);
+            if (catalogHits.length > 0 && showDropdown) {
+                renderSuggestionsDropdown(side, catalogHits);
+            }
+
+            let merged = [...catalogHits];
+            const seen = new Set(merged.map(x => `${normStudioKey(x.name)}|${x.logo}`));
+
+            const addHit = (entry) => {
+                if (!entry || !entry.logo) return;
+                const k = `${normStudioKey(entry.name)}|${entry.logo}`;
+                if (seen.has(entry.logo) || seen.has(k)) return;
+                seen.add(entry.logo);
+                seen.add(k);
+                merged.push(entry);
+            };
+
+            // 1. Query server /api/team-search
+            try {
+                const res = await fetch(`/api/team-search?q=${encodeURIComponent(query)}&t=${Date.now()}`, { cache: 'no-cache' });
+                const ct = res.headers.get('content-type') || '';
+                if (res.ok && ct.includes('json')) {
+                    const data = await res.json();
+                    for (const item of (data.results || [])) {
+                        addHit(item);
+                    }
+                }
+            } catch (err) {
+                console.warn('Server team search fallback notice:', err);
+            }
+
+            // 2. Direct client ESPN Search fallback if still empty or < 3 hits
+            if (merged.length < 3) {
+                try {
+                    const aliased = CLIENT_TEAM_ALIASES[query.toLowerCase()] || query;
+                    const rEspn = await fetch(`https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(aliased)}&limit=10&type=team`);
+                    if (rEspn.ok) {
+                        const j = await rEspn.json();
+                        for (const item of (j.items || [])) {
+                            if (item.sport !== 'soccer') continue;
+                            const logo = item.logos?.[0]?.href || item.logo || '';
+                            if (!logo) continue;
+                            addHit({
+                                name: item.displayName || item.name || aliased,
+                                league: item.league || 'Club',
+                                logo,
+                                proxyLogo: toCanvasSafeUrl(logo),
+                                isNational: logo.includes('/countries/'),
+                                score: 90
+                            });
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            merged.sort((a, b) => (b.score || 0) - (a.score || 0));
+            studioSearchResults[side] = merged;
+
+            if (merged.length > 0) {
+                const top = merged[0];
+                const shouldAutoFill = !urlInput?.value.trim() || urlInput.dataset.autoResolved === '1' || !showDropdown;
+                if (shouldAutoFill) {
+                    applyResolvedTeamChoice(side, top);
+                }
+                if (statusEl && showDropdown) {
+                    statusEl.textContent = `Found ${merged.length} crest match(es) for "${query}" — top: ${top.name}`;
+                }
+                await renderCustomBannerCanvas();
+            } else if (statusEl && showDropdown) {
+                statusEl.textContent = `No crest match found for "${query}". You can paste a direct PNG URL below.`;
+            }
+
+            if (showDropdown) {
+                renderSuggestionsDropdown(side, merged);
+            }
+            return merged;
         }
 
         function pickStudioSuggestionByIndex(side, idx) {
             const item = (studioSearchResults[side] || [])[idx];
             if (!item) return;
             const nameEl = document.getElementById(`studio-${side}-name`);
-            const urlEl = document.getElementById(`studio-${side}-url`);
-            const thumb = document.getElementById(`studio-${side}-thumb`);
             const sugBox = document.getElementById(`studio-${side}-suggestions`);
-            const chosenLogo = item.logo || item.proxyLogo || '';
-            if (nameEl && item.league !== 'Local Cache') nameEl.value = item.name;
-            if (urlEl) urlEl.value = chosenLogo;
-            if (thumb) thumb.src = toCanvasSafeUrl(chosenLogo);
+            if (nameEl && item.league !== 'Local Cache') {
+                nameEl.value = item.name;
+            }
+            applyResolvedTeamChoice(side, item);
             if (sugBox) sugBox.classList.remove('open');
             renderCustomBannerCanvas();
         }
@@ -5551,11 +5786,11 @@
 
             if (homeImg) {
                 const thumb = document.getElementById('studio-home-thumb');
-                if (thumb) thumb.src = toCanvasSafeUrl(homeUrl);
+                if (thumb) thumb.src = homeImg.src;
             }
             if (awayImg) {
                 const thumb = document.getElementById('studio-away-thumb');
-                if (thumb) thumb.src = toCanvasSafeUrl(awayUrl);
+                if (thumb) thumb.src = awayImg.src;
             }
 
             // 5. Top-Right Official Trophy (60x60 box at 565, 25)
@@ -5669,6 +5904,11 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ homeTeam, awayTeam, dataUrl })
                 });
+                const ct = res.headers.get('content-type') || '';
+                if (!ct.includes('json')) {
+                    showToast('Server API unavailable here; use Download JPG.');
+                    return;
+                }
                 const data = await res.json();
                 if (res.ok && data.success) {
                     lastSavedBannerUrl = data.url;
@@ -5701,9 +5941,14 @@
         async function loadSavedBannersGallery() {
             const strip = document.getElementById('studio-saved-strip');
             if (!strip) return;
+            strip.innerHTML = '<div style="font-size:0.76em; color:#64748b; padding:10px 4px;">Loading saved banners...</div>';
             try {
                 const res = await fetch('/api/banners/list?t=' + Date.now(), { cache: 'no-cache' });
-                if (!res.ok) return;
+                const ct = res.headers.get('content-type') || '';
+                if (!res.ok || !ct.includes('json')) {
+                    strip.innerHTML = '<div style="font-size:0.76em; color:#64748b; padding:10px 4px;">Server banner gallery unavailable (use Download JPG).</div>';
+                    return;
+                }
                 const data = await res.json();
                 const list = data.banners || [];
                 if (!list.length) {
