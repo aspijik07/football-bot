@@ -83,7 +83,19 @@ logger = logging.getLogger(__name__)
 # Constants & Paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MATCHES_JSON_PATH = os.path.join(BASE_DIR, "matches.json")
+DIAGNOSTICS_JSON_PATH = os.path.join(BASE_DIR, "diagnostics_log.json")
 INDEX_HTML_PATH = os.path.join(BASE_DIR, "index.html")
+
+ESPN_LEAGUES = [
+    {"slug": "arg.1", "league": "Liga Profesional", "country": "Argentina", "badge_class": "badge-argentina"},
+    {"slug": "arg.copa", "league": "Copa Argentina", "country": "Argentina", "badge_class": "badge-argentina"},
+    {"slug": "bra.1", "league": "Série A", "country": "Brazil", "badge_class": "badge-brazil"},
+    {"slug": "bra.copa_do_brazil", "league": "Copa do Brasil", "country": "Brazil", "badge_class": "badge-brazil"},
+    {"slug": "conmebol.libertadores", "league": "Copa Libertadores", "country": "South America", "badge_class": "badge-libertadores"},
+    {"slug": "conmebol.sudamericana", "league": "Copa Sudamericana", "country": "South America", "badge_class": "badge-sudamericana"},
+    {"slug": "conmebol.recopa", "league": "Recopa Sudamericana", "country": "South America", "badge_class": "badge-libertadores"},
+    {"slug": "uefa.nations", "league": "UEFA Nations League", "country": "Europe", "badge_class": "badge-nationsleague"},
+]
 
 BANNERS_DIR = os.path.join(BASE_DIR, "banners")
 ASSETS_DIR = os.path.join(BASE_DIR, "assets")
@@ -1164,6 +1176,11 @@ def evaluate_match_state(
     if current_utc is None:
         current_utc = datetime.now(timezone.utc)
 
+    diff_sec: Optional[float] = None
+    if match_dt is not None:
+        match_utc = match_dt if match_dt.tzinfo else match_dt.replace(tzinfo=timezone.utc)
+        diff_sec = (current_utc - match_utc).total_seconds()
+
     # RULE 3 (CANCELLED / POSTPONED)
     if cancelled:
         return {
@@ -1174,8 +1191,14 @@ def evaluate_match_state(
             "score": clean_score
         }
 
-    # RULE 1 (FINISHED PRIORITY) - DO NOT let timestamp math override
-    if finished or (clean_score and not started):
+    # RULE 1 (FINISHED PRIORITY) - Never let pre-match 0-0 or future kickoff trigger FINISHED
+    score_implies_finished = bool(
+        clean_score
+        and not started
+        and clean_score.replace(" ", "") != "0-0"
+        and (diff_sec is None or diff_sec >= 0)
+    )
+    if finished or score_implies_finished:
         text = f"FINISHED ({clean_score})" if clean_score else "FINISHED"
         return {
             "status_text": text,
@@ -1186,9 +1209,9 @@ def evaluate_match_state(
         }
 
     # RULE 2 (LIVE PRIORITY)
-    if started or live_time:
+    if started or (live_time and str(live_time).strip() not in ["", "0'"]):
         min_disp = str(live_time).strip() if live_time else "LIVE"
-        text = f"LIVE 🔴 {min_disp}" if min_disp != "LIVE" else "LIVE 🔴"
+        text = f"LIVE {min_disp}" if min_disp != "LIVE" else "LIVE"
         if clean_score:
             text = f"{text} ({clean_score})"
         return {
@@ -1200,7 +1223,7 @@ def evaluate_match_state(
         }
 
     # RULE 4 (FUTURE / SCHEDULED FALLBACK ONLY)
-    if not match_dt:
+    if not match_dt or diff_sec is None:
         return {
             "status_text": "SCHEDULED",
             "status_class": "status-scheduled",
@@ -1208,9 +1231,6 @@ def evaluate_match_state(
             "live_minute": None,
             "score": clean_score
         }
-
-    match_utc = match_dt if match_dt.tzinfo else match_dt.replace(tzinfo=timezone.utc)
-    diff_sec = (current_utc - match_utc).total_seconds()
 
     if diff_sec > 7200:  # > 2 hours past kickoff -> Finished
         text = f"FINISHED ({clean_score})" if clean_score else "FINISHED"
@@ -1232,7 +1252,7 @@ def evaluate_match_state(
         else:
             min_disp = "90+'"
 
-        text = f"LIVE 🔴 {min_disp}"
+        text = f"LIVE {min_disp}"
         if clean_score:
             text = f"{text} ({clean_score})"
         return {
@@ -1834,7 +1854,29 @@ def scrape_futebolnatv_fixtures_and_channels() -> List[Dict[str, Any]]:
             if resp.status_code != 200:
                 continue
 
+            if BeautifulSoup is None:
+                continue
+
             soup = BeautifulSoup(resp.text, "html.parser")
+            modern_articles = soup.select("article.match")
+            if modern_articles:
+                for art in modern_articles:
+                    teams = [sp.get_text(strip=True) for sp in art.select(".m-name") if sp.get_text(strip=True)]
+                    if len(teams) < 2:
+                        continue
+                    chans = [b.get_text(strip=True) for b in art.select(".m-channels b") if b.get_text(strip=True)]
+                    time_elem = art.select_one(".m-time strong")
+                    time_val = time_elem.get_text(strip=True) if time_elem else "16:00"
+                    listings.append({
+                        "home_team": teams[0],
+                        "away_team": teams[1],
+                        "time_val": time_val,
+                        "day": day_tag,
+                        "channels": list(dict.fromkeys(chans)),
+                        "source": "futebolnatv.com.br"
+                    })
+                continue
+
             match_elements = soup.select("tr.linha-jogo, div.jogo, div.card-jogo, div.match, tr[class*='jogo']")
             if not match_elements:
                 match_elements = [tr for tr in soup.select("table tr") if " x " in tr.get_text() or " vs " in tr.get_text()]
@@ -2432,9 +2474,9 @@ def fetch_fotmob_matches(target_date: datetime, day_label: str) -> List[Dict[str
                     reason = st.get("reason", {})
                     reason_short = reason.get("short") if isinstance(reason, dict) else str(reason)
                     started = bool(st.get("started", False))
-                    finished = bool(st.get("finished", False)) or (reason_short == "FT") or (bool(st.get("scoreStr")) and not started)
+                    finished = bool(st.get("finished", False)) or (reason_short == "FT")
                     cancelled = bool(st.get("cancelled", False)) or ("postpon" in str(st.get("statusStr", "")).lower())
-                    score_str = st.get("scoreStr")
+                    score_str = st.get("scoreStr") if (started or finished) else None
                     live_time = st.get("liveTime", {}).get("short") if isinstance(st.get("liveTime"), dict) else None
 
                     status_text, status_class = calculate_status(
@@ -2532,7 +2574,7 @@ def fetch_sofascore_matches(target_date: datetime, day_label: str) -> List[Dict[
                 cancelled = (st_type == "canceled")
                 h_score = ev.get("homeScore", {}).get("current")
                 a_score = ev.get("awayScore", {}).get("current")
-                score_str = f"{h_score} - {a_score}" if (h_score is not None and a_score is not None) else None
+                score_str = f"{h_score} - {a_score}" if ((started or finished) and h_score is not None and a_score is not None) else None
 
                 status_text, status_class = calculate_status(
                     match_dt, started, finished, cancelled, score_str, current_utc=now_utc
@@ -2586,17 +2628,142 @@ def fetch_sofascore_matches(target_date: datetime, day_label: str) -> List[Dict[
     return matches
 
 
-def fetch_matches_for_date(target_date: datetime, day_label: str) -> List[Dict[str, Any]]:
+def fetch_espn_matches(target_date: datetime, day_label: str, diagnostics: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    """Fetches real verified fixtures from ESPN Scoreboard API for target leagues."""
+    matches: List[Dict[str, Any]] = []
+    now_utc = datetime.now(timezone.utc)
+    target_iso = target_date.strftime("%Y-%m-%d")
+    prev_iso = (target_date - timedelta(days=1)).strftime("%Y%m%d")
+    curr_compact = target_date.strftime("%Y%m%d")
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+
+    for cfg in ESPN_LEAGUES:
+        slug = cfg["slug"]
+        base_url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard"
+        seen_ids = set()
+        events: List[Dict[str, Any]] = []
+        last_status = 200
+        err_msg = None
+
+        for q in ["", f"?dates={prev_iso}", f"?dates={curr_compact}"]:
+            try:
+                resp = requests.get(f"{base_url}{q}", headers=headers, timeout=10)
+                if resp.status_code != 200:
+                    last_status = resp.status_code
+                    err_msg = f"HTTP {resp.status_code}"
+                    continue
+                data = resp.json()
+                for ev in data.get("events", []):
+                    eid = ev.get("id")
+                    if eid and eid not in seen_ids:
+                        seen_ids.add(eid)
+                        events.append(ev)
+            except Exception as exc:
+                last_status = 0
+                err_msg = str(exc)
+
+        matched_cnt = 0
+        for ev in events:
+            raw_date = ev.get("date")
+            if not raw_date:
+                continue
+            try:
+                match_dt = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+            except Exception:
+                continue
+            if match_dt.astimezone(timezone.utc).strftime("%Y-%m-%d") != target_iso:
+                continue
+
+            comp = (ev.get("competitions") or [{}])[0]
+            competitors = comp.get("competitors") or []
+            home_comp = next((c for c in competitors if c.get("homeAway") == "home"), competitors[0] if competitors else {})
+            away_comp = next((c for c in competitors if c.get("homeAway") == "away"), competitors[1] if len(competitors) > 1 else {})
+
+            home_name = (home_comp.get("team") or {}).get("displayName") or (home_comp.get("team") or {}).get("name") or ""
+            away_name = (away_comp.get("team") or {}).get("displayName") or (away_comp.get("team") or {}).get("name") or ""
+            if not home_name or not away_name:
+                continue
+
+            home_logo = (home_comp.get("team") or {}).get("logo") or DEFAULT_CREST
+            away_logo = (away_comp.get("team") or {}).get("logo") or DEFAULT_CREST
+
+            st = comp.get("status") or {}
+            st_type = st.get("type") or {}
+            state = str(st_type.get("state") or "").lower()
+            type_name = str(st_type.get("name") or "").lower()
+
+            cancelled = ("postpon" in type_name) or ("cancel" in type_name)
+            finished = (state == "post") or bool(st_type.get("completed", False))
+            started = (state == "in")
+
+            h_sc = home_comp.get("score")
+            a_sc = away_comp.get("score")
+            score_str = f"{h_sc} - {a_sc}" if ((started or finished) and h_sc is not None and a_sc is not None) else None
+            live_time = (st.get("displayClock") or st_type.get("shortDetail") or "LIVE") if started else None
+
+            status_text, status_class = calculate_status(
+                match_dt, started, finished, cancelled, score_str, live_time, current_utc=now_utc
+            )
+            local_time, m_time = format_match_times(match_dt)
+            badge_info = get_league_badge_info(cfg["league"], cfg["country"])
+
+            fixture_obj = {
+                "day": day_label.lower(),
+                "day_label": day_label.capitalize(),
+                "match_date": target_iso,
+                "league": badge_info["clean_league"],
+                "country": badge_info["clean_country"],
+                "badge_class": badge_info["badge_class"],
+                "home_team": home_name,
+                "away_team": away_name,
+                "home_logo": home_logo,
+                "away_logo": away_logo,
+                "local_time": local_time,
+                "morocco_time": m_time,
+                "status": status_text,
+                "status_text": status_text,
+                "status_class": status_class,
+                "is_live": started,
+                "live_minute": live_time or ("FT" if finished else None),
+                "score": score_str,
+                "kickoff_utc": match_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "banner_url": f"./banners/{normalize_team(home_name)}_{normalize_team(away_name)}.jpg",
+                "banner_title": f"{home_name} vs {away_name}",
+                "banner_source_site": "github.io",
+                "has_scraped_banner": True,
+                "source": f"espn:{slug}",
+                "match_dt": match_dt.isoformat()
+            }
+            if is_valid_fixture(fixture_obj, now_utc):
+                matches.append(fixture_obj)
+                matched_cnt += 1
+
+        if diagnostics is not None:
+            diagnostics.append({
+                "provider": f"ESPN: {cfg['league']} ({day_label})",
+                "url": base_url,
+                "status": "OK" if 200 <= last_status < 300 else "ERROR",
+                "httpStatus": last_status,
+                "count": matched_cnt,
+                "rawEvents": len(events),
+                "error": err_msg if not (200 <= last_status < 300) else None,
+                "timestamp": datetime.now(timezone.utc).isoformat()
+            })
+
+    return matches
+
+
+def fetch_matches_for_date(target_date: datetime, day_label: str, diagnostics: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """
-    Combines and deduplicates match scraping from Fotmob, Sofascore, and broadcast sites for target date.
-    Enriches with news banners for the target date exclusively from zerozero.com.ar and ogol.com.br.
-    Validates fixture integrity strictly.
+    Combines and deduplicates match scraping from Fotmob, Sofascore, and ESPN Scoreboard APIs for target date.
+    Validates fixture integrity strictly and NEVER fabricates fake matches.
     """
     logger.info("Dynamically fetching matches for %s (%s)...", day_label, target_date.strftime("%Y-%m-%d"))
     fm_matches = fetch_fotmob_matches(target_date, day_label)
     ss_matches = fetch_sofascore_matches(target_date, day_label)
+    espn_matches = fetch_espn_matches(target_date, day_label, diagnostics=diagnostics)
 
-    combined = fm_matches + ss_matches
+    combined = fm_matches + ss_matches + espn_matches
     unique_matches: List[Dict[str, Any]] = []
     seen = set()
 
@@ -3312,8 +3479,10 @@ def render_match_row_html(m: Dict[str, Any], idx: int, day_tag: str) -> str:
     display_banner_url = wrap_wsrv_proxy(banner_url) if banner_url else fixture_svg
 
     banner_actions = (
-        f'<a href="{banner_url}" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">🔗 Banner URL</a>'
-        f'<button type="button" class="btn-copy-crest" onclick="copyDirectUrl(\'{banner_url}\', this, event)" title="Copy direct banner URL to clipboard">📋 Copy URL</button>'
+        f'<a href="{banner_url}" target="_blank" rel="noopener noreferrer" class="direct-img-chip" title="Open direct banner image in new tab">Banner URL</a>'
+        f'<button type="button" class="btn-copy-crest" onclick="copyDirectUrl(\'{banner_url}\', this, event)" title="Copy direct banner URL to clipboard">Copy URL</button>'
+        f'<button type="button" class="btn-action-delete" onclick="deleteMatch(\'{match_id}\', event)" title="Hide match to Deleted Vault">'
+        f'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>'
     )
 
     banner_cell = f"""
@@ -3322,7 +3491,7 @@ def render_match_row_html(m: Dict[str, Any], idx: int, day_tag: str) -> str:
                     <div class="banner-image-container" onclick="openMatchBanner('{match_id}')" title="Click to open full 16:9 match preview banner in modal">
                         <img src="{display_banner_url}" alt="{banner_title}" class="match-banner-full-img" loading="eager" onerror="handleBannerError(this, '{home_team_esc}', '{away_team_esc}', '{home_logo_esc}', '{away_logo_esc}', '{match_id}')">
                         <div class="banner-hover-overlay">
-                            <span class="banner-overlay-zoom">🔍 Zoom Banner</span>
+                            <span class="banner-overlay-zoom">Zoom Banner</span>
                             <span class="banner-source-pill">{banner_site}</span>
                         </div>
                     </div>
@@ -3343,9 +3512,9 @@ def render_match_row_html(m: Dict[str, Any], idx: int, day_tag: str) -> str:
 
     if is_live:
         status_class = "status-live"
-        min_str = f" {live_minute}" if live_minute else ""
+        min_str = f" {live_minute}" if live_minute and live_minute != "LIVE" else ""
         sc_str = f" ({score_val})" if score_val else ""
-        status_badge_html = f'<span class="status-badge status-live"><span class="pulse-dot-red" style="background:#fff; box-shadow:0 0 6px #fff; width:6px; height:6px; margin-right:4px;"></span>LIVE 🔴{min_str}{sc_str}</span>'
+        status_badge_html = f'<span class="status-badge status-live"><span class="pulse-dot-red" style="background:#fff; box-shadow:0 0 6px #fff; width:6px; height:6px; margin-right:4px;"></span>LIVE{min_str}{sc_str}</span>'
     else:
         status_badge_html = f'<span class="status-badge {status_class}">{status_text}</span>'
 
@@ -3464,12 +3633,12 @@ def update_dashboard_html(today_matches: List[Dict[str, Any]], tomorrow_matches:
         tomorrow_rows.append(render_match_row_html(m, i, "tomorrow"))
 
     tbody_content = f"""                            <!-- Today Section Header -->
-                            <tr id="hdr-today"><td colspan="6" class="section-hdr">📅 TODAY'S MATCHES — {today_display_date} (<span id="hdr-today-count">{today_count}</span>)</td></tr>
-                            <tr id="empty-today-row" style="display:none;"><td colspan="6" style="text-align:center; color:#64748b; padding:18px; font-style:italic;">🚫 No matches match the selected league filters for today.</td></tr>
+                            <tr id="hdr-today"><td colspan="6" class="section-hdr">TODAY'S MATCHES — {today_display_date} (<span id="hdr-today-count">{today_count}</span>)</td></tr>
+                            <tr id="empty-today-row" style="display:none;"><td colspan="6" style="text-align:center; color:#64748b; padding:18px; font-style:italic;">No real matches scheduled or active for today.</td></tr>
 {chr(10).join(today_rows)}
                             <!-- Tomorrow Section Header -->
-                            <tr id="hdr-tomorrow"><td colspan="6" class="section-hdr tomorrow">📅 TOMORROW'S MATCHES — {tomorrow_display_date} (<span id="hdr-tomorrow-count">{tomorrow_count}</span>)</td></tr>
-                            <tr id="empty-tomorrow-row" style="display:none;"><td colspan="6" style="text-align:center; color:#64748b; padding:18px; font-style:italic;">🚫 No matches match the selected league filters for tomorrow.</td></tr>
+                            <tr id="hdr-tomorrow"><td colspan="6" class="section-hdr tomorrow">TOMORROW'S MATCHES — {tomorrow_display_date} (<span id="hdr-tomorrow-count">{tomorrow_count}</span>)</td></tr>
+                            <tr id="empty-tomorrow-row" style="display:none;"><td colspan="6" style="text-align:center; color:#64748b; padding:18px; font-style:italic;">No real matches scheduled for tomorrow.</td></tr>
 {chr(10).join(tomorrow_rows)}"""
 
     tbody_regex = r'(<table id="matches-table">[\s\S]*?<tbody>)[\s\S]*?(<\/tbody>)'
@@ -3480,7 +3649,7 @@ def update_dashboard_html(today_matches: List[Dict[str, Any]], tomorrow_matches:
     )
 
     # 5. Update Footer Timestamp
-    footer_text = f"Last Updated: {now_utc.strftime('%Y-%m-%d %H:%M:%S')} UTC • Fotmob & Sofascore Synced"
+    footer_text = f"Last Updated: {now_utc.strftime('%Y-%m-%d %H:%M:%S')} UTC • Live APIs Verified (Zero Fake Data)"
     html_content = re.sub(
         r'<div class="footer">[\s\S]*?<\/div>',
         f'<div class="footer">\n                    {footer_text}\n                </div>',
@@ -3525,74 +3694,77 @@ def update_dashboard_html(today_matches: List[Dict[str, Any]], tomorrow_matches:
                 INDEX_HTML_PATH, today_display_date, tomorrow_display_date, total_count)
 
 
+def save_diagnostics_report(providers: List[Dict[str, Any]], total_matches: int) -> None:
+    """Persists real-time provider diagnostic health report to diagnostics_log.json."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    working = sum(1 for p in providers if p.get("status") == "OK")
+    failing_items = [p for p in providers if p.get("status") != "OK"]
+    failing = len(failing_items)
+    health = "DOWN" if working == 0 else ("DEGRADED" if failing > 0 else "HEALTHY")
+    fail_str = ", ".join(f"{f.get('provider')} (HTTP {f.get('httpStatus')})" for f in failing_items)
+    summary = (
+        f"Synced {total_matches} real fixtures via {working} healthy endpoints. Failures: {fail_str}"
+        if failing > 0 else f"All {working} data sources healthy. Synced {total_matches} real fixtures."
+    )
+
+    history = []
+    if os.path.exists(DIAGNOSTICS_JSON_PATH):
+        try:
+            with open(DIAGNOSTICS_JSON_PATH, "r", encoding="utf-8") as f:
+                old = json.load(f)
+                history = old.get("history", []) if isinstance(old, dict) else []
+        except Exception:
+            history = []
+
+    history.insert(0, {
+        "timestamp": now_iso,
+        "overall_health": health,
+        "total_matches": total_matches,
+        "working_sources": working,
+        "failing_sources": failing,
+        "summary": summary
+    })
+
+    payload = {
+        "last_run": now_iso,
+        "overall_health": health,
+        "total_matches": total_matches,
+        "working_sources": working,
+        "failing_sources": failing,
+        "summary": summary,
+        "providers": providers,
+        "history": history[:40]
+    }
+    try:
+        with open(DIAGNOSTICS_JSON_PATH, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+    except Exception as exc:
+        logger.warning("Could not write diagnostics_log.json: %s", exc)
+
+
 def main():
     """
-    Main entry point for execution.
-    1. Strict Real-Time Date Anchor: Uses datetime.now(timezone.utc) to get current UTC date dynamically (YYYY-MM-DD).
-       Strictly compares and drops any match whose date is outside exact today or tomorrow.
-    2. Match Integrity Verification: Validates non-empty teams, league, kickoff time, and eliminates placeholder fixtures.
-    3. Multi-Source Double-Check: Cross-verifies fixtures and kick-off times against primary and broadcast sources.
-    4. Output Schema: Ensures matches.json and index.html contain strictly verified 'today' and 'tomorrow' arrays.
+    Main entry point for execution (ZERO Fake Data Policy):
+    1. Strictly anchored to datetime.now(timezone.utc) for Today and Tomorrow.
+    2. Never invents hardcoded fallback matches if APIs return 0 fixtures.
+    3. Saves diagnostic telemetry to diagnostics_log.json.
     """
-    logger.info("Initializing football broadcast scraper with strict real-time date validation...")
+    logger.info("Initializing football broadcast scraper with ZERO fake data policy...")
     now, tomorrow, today_str, tomorrow_str = get_current_dates()
+    diagnostics: List[Dict[str, Any]] = []
 
-    # 1. Load and auto-clean matches from disk (strictly purges any match older than current date)
-    cached_today, cached_tomorrow = load_and_clean_matches_from_disk(now)
-
-    # 2. Fresh Scraping Trigger:
-    # Check if cached matches for today or tomorrow are empty or outdated
-    is_today_outdated = (
-        not cached_today or
-        all(is_past_match(m, now) or m.get("match_date", "") != today_str for m in cached_today)
-    )
-    is_tomorrow_outdated = (
-        not cached_tomorrow or
-        all(is_past_match(m, now) or m.get("match_date", "") != tomorrow_str for m in cached_tomorrow)
-    )
-
-    today_matches: List[Dict[str, Any]] = []
-    tomorrow_matches: List[Dict[str, Any]] = []
-
-    # Dynamic Broadcast Sourcing: Scrape broadcast fixture listings for live channels
     livesoccertv_listings = scrape_livesoccertv_fixtures_and_channels()
     futebolnatv_listings = scrape_futebolnatv_fixtures_and_channels()
 
-    # 3. Dynamic Date Scraping for today if empty or outdated
-    if is_today_outdated:
-        logger.info("Today matches empty or outdated. Triggering live dynamic scraping for today (%s)...", today_str)
-        scraped_today = fetch_matches_for_date(now, day_label="Today")
-        valid_scraped_today, _ = filter_and_split_matches_by_date(scraped_today, now)
-        if valid_scraped_today:
-            today_matches = valid_scraped_today
-        elif cached_today:
-            today_matches = cached_today
-        else:
-            logger.info("Fallback to live dynamic target league fixtures for today (%s)...", today_str)
-            raw_fallback = get_fallback_target_matches_for_date(now, day_label="Today")
-            today_matches, _ = filter_and_split_matches_by_date(raw_fallback, now)
-    else:
-        today_matches = cached_today
+    scraped_today = fetch_matches_for_date(now, day_label="Today", diagnostics=diagnostics)
+    today_matches, _ = filter_and_split_matches_by_date(scraped_today, now)
 
-    # Dynamic Date Scraping for tomorrow if empty or outdated
-    if is_tomorrow_outdated:
-        logger.info("Tomorrow matches empty or outdated. Triggering live dynamic scraping for tomorrow (%s)...", tomorrow_str)
-        scraped_tomorrow = fetch_matches_for_date(tomorrow, day_label="Tomorrow")
-        _, valid_scraped_tomorrow = filter_and_split_matches_by_date(scraped_tomorrow, now)
-        if valid_scraped_tomorrow:
-            tomorrow_matches = valid_scraped_tomorrow
-        elif cached_tomorrow:
-            tomorrow_matches = cached_tomorrow
-        else:
-            logger.info("Fallback to live dynamic target league fixtures for tomorrow (%s)...", tomorrow_str)
-            raw_fallback = get_fallback_target_matches_for_date(tomorrow, day_label="Tomorrow")
-            _, tomorrow_matches = filter_and_split_matches_by_date(raw_fallback, now)
-    else:
-        tomorrow_matches = cached_tomorrow
+    scraped_tomorrow = fetch_matches_for_date(tomorrow, day_label="Tomorrow", diagnostics=diagnostics)
+    _, tomorrow_matches = filter_and_split_matches_by_date(scraped_tomorrow, now)
 
-    # 4. Multi-Source Double-Check & Validation: Cross-verify fixture listings with broadcast sources
     today_matches = cross_verify_matches_with_sources(today_matches, livesoccertv_listings, futebolnatv_listings)
     tomorrow_matches = cross_verify_matches_with_sources(tomorrow_matches, livesoccertv_listings, futebolnatv_listings)
+    save_diagnostics_report(diagnostics, len(today_matches) + len(tomorrow_matches))
 
     # Enforce Pillow banner generation, status guarantees, and active banner retention
     active_banners = set()

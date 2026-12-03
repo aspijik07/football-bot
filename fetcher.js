@@ -11,6 +11,17 @@ const MATCH_STOP_WORDS = new Set([
   'deportivo', 'deportiva', 'sport', 'social', 'asociacion', 'asociación'
 ]);
 
+const ESPN_LEAGUES = [
+  { slug: 'arg.1', league: 'Liga Profesional', country: 'Argentina', badgeClass: 'badge-argentina' },
+  { slug: 'arg.copa', league: 'Copa Argentina', country: 'Argentina', badgeClass: 'badge-argentina' },
+  { slug: 'bra.1', league: 'Série A', country: 'Brazil', badgeClass: 'badge-brazil' },
+  { slug: 'bra.copa_do_brazil', league: 'Copa do Brasil', country: 'Brazil', badgeClass: 'badge-brazil' },
+  { slug: 'conmebol.libertadores', league: 'Copa Libertadores', country: 'South America', badgeClass: 'badge-libertadores' },
+  { slug: 'conmebol.sudamericana', league: 'Copa Sudamericana', country: 'South America', badgeClass: 'badge-sudamericana' },
+  { slug: 'conmebol.recopa', league: 'Recopa Sudamericana', country: 'South America', badgeClass: 'badge-libertadores' },
+  { slug: 'uefa.nations', league: 'UEFA Nations League', country: 'Europe', badgeClass: 'badge-nationsleague' }
+];
+
 export function normalizeTeam(name) {
   if (!name) return '';
   let n = name.toLowerCase().trim();
@@ -45,6 +56,17 @@ export function extractTeamTokens(teamName) {
   return { tokens, clean };
 }
 
+export function matchFixtureTeams(homeA, awayA, homeB, awayB) {
+  const hA = normalizeTeam(homeA);
+  const aA = normalizeTeam(awayA);
+  const hB = normalizeTeam(homeB);
+  const aB = normalizeTeam(awayB);
+  if (!hA || !aA || !hB || !aB) return false;
+  const hMatch = hA.includes(hB) || hB.includes(hA);
+  const aMatch = aA.includes(aB) || aB.includes(aA);
+  return hMatch && aMatch;
+}
+
 export function getLeagueBadgeInfo(leagueName, countryName) {
   const lg = (leagueName || '').toLowerCase();
   const cc = (countryName || '').toLowerCase();
@@ -53,20 +75,24 @@ export function getLeagueBadgeInfo(leagueName, countryName) {
   if (lg.includes('nations league') || lg.includes('uefa nations league') || full.includes('nations league')) {
     return { badgeClass: 'badge-nationsleague', cleanLeague: 'UEFA Nations League', cleanCountry: 'Europe' };
   }
+  if (lg.includes('recopa')) {
+    return { badgeClass: 'badge-libertadores', cleanLeague: 'Recopa Sudamericana', cleanCountry: 'South America' };
+  }
   if (lg.includes('libertadores') || full.includes('libertadores')) {
     return { badgeClass: 'badge-libertadores', cleanLeague: 'Copa Libertadores', cleanCountry: 'South America' };
   }
   if (lg.includes('sudamericana') || full.includes('sudamericana')) {
     return { badgeClass: 'badge-sudamericana', cleanLeague: 'Copa Sudamericana', cleanCountry: 'South America' };
   }
-  if (lg.includes('copa do brasil') || lg.includes('copa brasil') || full.includes('copa do brasil')) {
+  if (lg.includes('copa do brasil') || lg.includes('copa brasil') || lg.includes('copa do brazil') || full.includes('copa do brasil')) {
     return { badgeClass: 'badge-brazil', cleanLeague: 'Copa do Brasil', cleanCountry: 'Brazil' };
   }
   if (lg.includes('copa argentina') || full.includes('copa argentina')) {
     return { badgeClass: 'badge-argentina', cleanLeague: 'Copa Argentina', cleanCountry: 'Argentina' };
   }
   if (['argentina', 'arg', 'clausura', 'apertura', 'liga profesional'].some(k => full.includes(k))) {
-    return { badgeClass: 'badge-argentina', cleanLeague: leagueName, cleanCountry: 'Argentina' };
+    const cleanLg = lg.includes('clausura') ? 'Liga Profesional Clausura' : (lg.includes('apertura') ? 'Liga Profesional Apertura' : (leagueName || 'Liga Profesional'));
+    return { badgeClass: 'badge-argentina', cleanLeague: cleanLg, cleanCountry: 'Argentina' };
   }
 
   const isBrazil = ['bra', 'brazil', 'brasil'].some(k => cc.includes(k)) || ['brazil', 'brasil', 'brasileir'].some(k => lg.includes(k));
@@ -82,22 +108,20 @@ export function isTargetMatch(leagueName, countryName) {
   const cc = (countryName || '').toLowerCase();
   const full = `${cc} ${lg}`;
 
-  // Explicitly exclude Copa Paulista
   if (lg.includes('copa paulista') || full.includes('copa paulista')) return false;
 
-  // UEFA Nations League matches (e.g. Germany vs Netherlands, France vs Italy, etc.)
   if (lg.includes('nations league') || lg.includes('uefa nations league') || full.includes('nations league')) {
     return true;
   }
 
-  // Reject European and non-target countries
   const nonTargetCountries = ['ita', 'italy', 'italia', 'esp', 'spain', 'españa', 'eng', 'england', 'ger', 'germany', 'fra', 'france', 'por', 'portugal', 'ned', 'saudi', 'mex'];
   if (nonTargetCountries.some(k => cc.includes(k))) return false;
 
   if (lg.includes('libertadores') || full.includes('libertadores')) return true;
   if (lg.includes('sudamericana') || full.includes('sudamericana')) return true;
+  if (lg.includes('recopa')) return true;
   if (lg.includes('copa argentina') || full.includes('copa argentina')) return true;
-  if (lg.includes('copa do brasil') || lg.includes('copa brasil') || full.includes('copa do brasil')) return true;
+  if (lg.includes('copa do brasil') || lg.includes('copa brasil') || lg.includes('copa do brazil') || full.includes('copa do brasil')) return true;
 
   if (cc.includes('arg') || full.includes('argentina')) {
     if (['liga profesional', 'copa argentina', 'clausura', 'apertura', 'supercopa', 'trofeo de campeones', 'copa de la liga'].some(k => lg.includes(k))) {
@@ -131,17 +155,12 @@ export function getCategorizedChannels(leagueName, countryName, existingArg = nu
   let channels_bra = [];
 
   if (shared) {
-    if (Array.isArray(existingArg) && existingArg.length > 0) {
-      channels_arg = [...existingArg];
-    } else {
-      channels_arg = ['ESPN Premium', 'Fox Sports', 'Star+', 'Disney+', 'DSports', 'TyC Sports'];
-    }
-
-    if (Array.isArray(existingBra) && existingBra.length > 0) {
-      channels_bra = [...existingBra];
-    } else {
-      channels_bra = ['Globo', 'SporTV', 'Premiere', 'CazéTV', 'Paramount+'];
-    }
+    channels_arg = (Array.isArray(existingArg) && existingArg.length > 0)
+      ? [...existingArg]
+      : ['ESPN Premium', 'Fox Sports', 'Star+', 'Disney+', 'DSports', 'TyC Sports'];
+    channels_bra = (Array.isArray(existingBra) && existingBra.length > 0)
+      ? [...existingBra]
+      : ['Globo', 'SporTV', 'Premiere', 'CazéTV', 'Paramount+'];
 
     return {
       is_shared_league: true,
@@ -150,16 +169,12 @@ export function getCategorizedChannels(leagueName, countryName, existingArg = nu
     };
   }
 
-  // Domestic Leagues: Show ONLY single relevant country channels
   const isBra = full.includes('brazil') || full.includes('brasil') || cc.includes('bra') || lg.includes('série a') || lg.includes('serie a') || lg.includes('copa do brasil') || lg.includes('paulistão');
 
   if (isBra) {
-    if (Array.isArray(existingBra) && existingBra.length > 0) {
-      channels_bra = [...existingBra];
-    } else {
-      channels_bra = ['Premiere', 'Globo', 'SporTV', 'CazéTV'];
-    }
-    channels_arg = [];
+    channels_bra = (Array.isArray(existingBra) && existingBra.length > 0)
+      ? [...existingBra]
+      : ['Premiere', 'Globo', 'SporTV', 'CazéTV'];
     return {
       is_shared_league: false,
       channels_arg: [],
@@ -167,13 +182,9 @@ export function getCategorizedChannels(leagueName, countryName, existingArg = nu
     };
   }
 
-  // Domestic Argentina
-  if (Array.isArray(existingArg) && existingArg.length > 0) {
-    channels_arg = [...existingArg];
-  } else {
-    channels_arg = ['ESPN Premium', 'TNT Sports', 'TyC Sports', 'Disney+'];
-  }
-  channels_bra = [];
+  channels_arg = (Array.isArray(existingArg) && existingArg.length > 0)
+    ? [...existingArg]
+    : ['ESPN Premium', 'TNT Sports', 'TyC Sports', 'Disney+'];
 
   return {
     is_shared_league: false,
@@ -273,7 +284,6 @@ export function getPanelChannelInfo(channelName, countryCode = '') {
     return XUI_PANEL_CHANNELS[norm];
   }
 
-  // Regex & alias heuristics
   if (norm.includes('tnt sports') || (norm.includes('tnt') && isArg)) {
     return XUI_PANEL_CHANNELS['tnt sports'];
   }
@@ -333,36 +343,6 @@ export function formatChannelPill(chanName, countryCode = '') {
   return `<span class="channel-tag ${tagCls}">${chanName}</span>`;
 }
 
-export function renderChannelsHtml(m) {
-  const isShared = (m.is_shared_league !== undefined) ? Boolean(m.is_shared_league) : isSharedTournament(m.league, m.country);
-  let channelsArg = Array.isArray(m.channels_arg) ? m.channels_arg : [];
-  let channelsBra = Array.isArray(m.channels_bra) ? m.channels_bra : [];
-
-  if (channelsArg.length === 0 && channelsBra.length === 0) {
-    const cat = getCategorizedChannels(m.league, m.country);
-    channelsArg = cat.channels_arg;
-    channelsBra = cat.channels_bra;
-  }
-
-  const argSpans = channelsArg.map(c => formatChannelPill(c, 'arg')).join(' ');
-  const braSpans = channelsBra.map(c => formatChannelPill(c, 'bra')).join(' ');
-
-  if (isShared) {
-    const leftCol = `<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">${argSpans || '<span class="channel-tag">TBD</span>'}</div></div>`;
-    const rightCol = `<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">${braSpans || '<span class="channel-tag">TBD</span>'}</div></div>`;
-    return `<div style="display:flex; gap:14px; align-items:flex-start;">${leftCol}${rightCol}</div>`;
-  }
-
-  // Domestic League
-  if (channelsArg.length > 0) {
-    return `<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">${argSpans}</div></div>`;
-  } else if (channelsBra.length > 0) {
-    return `<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">${braSpans}</div></div>`;
-  }
-
-  return '<span class="channel-tag">TBD</span>';
-}
-
 export function getChannelsForMatch(leagueName, countryName) {
   const lg = (leagueName || '').toLowerCase();
   const cc = (countryName || '').toLowerCase();
@@ -382,48 +362,64 @@ export function getChannelsForMatch(leagueName, countryName) {
   return ['TNT Sports', 'ESPN Premium'];
 }
 
-export function calculateStatus(matchDt, started = false, finished = false, cancelled = false, scoreStr = null, liveTime = null) {
-  const cleanScore = (scoreStr && String(scoreStr).trim() && !['-', 'vs', 'undefined', 'null', 'None'].includes(String(scoreStr).trim())) ? String(scoreStr).trim() : null;
+export function calculateStatus(
+  matchDt,
+  started = false,
+  finished = false,
+  cancelled = false,
+  scoreStr = null,
+  liveTime = null,
+  nowOverride = null
+) {
+  const cleanScore = (scoreStr && String(scoreStr).trim() && !['-', 'vs', 'undefined', 'null', 'None'].includes(String(scoreStr).trim()))
+    ? String(scoreStr).trim()
+    : null;
+
+  const now = nowOverride instanceof Date ? nowOverride : new Date();
+  const dt = matchDt ? ((matchDt instanceof Date) ? matchDt : new Date(matchDt)) : null;
+  const hasValidDt = Boolean(dt && !isNaN(dt.getTime()));
+  const diffSec = hasValidDt ? ((now.getTime() - dt.getTime()) / 1000) : null;
 
   // RULE 3 (CANCELLED / POSTPONED)
-  if (cancelled) return { text: 'CANCELLED', statusClass: 'status-cancelled' };
+  if (cancelled) {
+    return { text: 'CANCELLED', statusClass: 'status-cancelled', isLive: false, isSoon: false, isFinished: false };
+  }
 
   // RULE 1 (FINISHED PRIORITY):
-  // If finished flag is True OR cleanScore exists on a non-live match:
-  // DO NOT let timestamp math override an officially finished match!
-  if (finished || (cleanScore && !started)) {
+  // Never let a pre-match "0 - 0" or a match before kickoff falsely trigger FINISHED.
+  const scoreImpliesFinished = Boolean(
+    cleanScore &&
+    !started &&
+    cleanScore.replace(/\s+/g, '') !== '0-0' &&
+    (diffSec === null || diffSec >= 0)
+  );
+
+  if (finished || scoreImpliesFinished) {
     const text = cleanScore ? `FINISHED (${cleanScore})` : 'FINISHED';
-    return { text, statusClass: 'status-finished' };
+    return { text, statusClass: 'status-finished', isLive: false, isSoon: false, isFinished: true };
   }
 
   // RULE 2 (LIVE PRIORITY):
-  // If started is True OR liveTime exists:
-  if (started || liveTime) {
+  if (started || (liveTime && String(liveTime).trim() && String(liveTime).trim() !== "0'")) {
     const minDisp = liveTime ? String(liveTime).trim() : 'LIVE';
-    let text = (minDisp !== 'LIVE') ? `LIVE 🔴 ${minDisp}` : 'LIVE 🔴';
+    let text = (minDisp !== 'LIVE') ? `LIVE ${minDisp}` : 'LIVE';
     if (cleanScore) text += ` (${cleanScore})`;
-    return { text, statusClass: 'status-live' };
+    return { text, statusClass: 'status-live', isLive: true, isSoon: false, isFinished: false };
   }
 
-  // RULE 4 (FUTURE / SCHEDULED FALLBACK ONLY):
-  if (!matchDt) return { text: 'SCHEDULED', statusClass: 'status-scheduled' };
-
-  const now = new Date();
-  const dt = (matchDt instanceof Date) ? matchDt : new Date(matchDt);
-  if (isNaN(dt.getTime())) return { text: 'SCHEDULED', statusClass: 'status-scheduled' };
-
-  const diffSec = (now.getTime() - dt.getTime()) / 1000;
+  // RULE 4 (TIME-BASED FALLBACK):
+  if (!hasValidDt) {
+    return { text: 'SCHEDULED', statusClass: 'status-scheduled', isLive: false, isSoon: false, isFinished: false };
+  }
 
   if (diffSec > 7200) {
-    // Over 2 hours since kickoff -> Finished
     const text = cleanScore ? `FINISHED (${cleanScore})` : 'FINISHED';
-    return { text, statusClass: 'status-finished' };
+    return { text, statusClass: 'status-finished', isLive: false, isSoon: false, isFinished: true };
   } else if (diffSec >= 0) {
-    // 0 to 120 minutes since kickoff -> Live
     const elapsedMins = Math.max(1, Math.floor(diffSec / 60));
     let minDisp = `${elapsedMins}'`;
-    if (liveTime) {
-      minDisp = liveTime;
+    if (liveTime && String(liveTime).trim() !== "0'") {
+      minDisp = String(liveTime).trim();
     } else if (elapsedMins <= 45) {
       minDisp = `${elapsedMins}'`;
     } else if (elapsedMins <= 60) {
@@ -433,66 +429,34 @@ export function calculateStatus(matchDt, started = false, finished = false, canc
     } else {
       minDisp = "90+'";
     }
-    let text = `LIVE 🔴 ${minDisp}`;
+    let text = `LIVE ${minDisp}`;
     if (cleanScore) text += ` (${cleanScore})`;
-    return { text, statusClass: 'status-live' };
+    return { text, statusClass: 'status-live', isLive: true, isSoon: false, isFinished: false };
   } else if (-diffSec <= 3600) {
-    // Starts within next 60 minutes -> Soon
     const mins = Math.max(1, Math.floor(-diffSec / 60));
-    return { text: `SOON (${mins}m)`, statusClass: 'status-soon' };
+    return { text: `SOON (${mins}m)`, statusClass: 'status-soon', isLive: false, isSoon: true, isFinished: false };
   } else {
-    return { text: 'SCHEDULED', statusClass: 'status-scheduled' };
+    return { text: 'SCHEDULED', statusClass: 'status-scheduled', isLive: false, isSoon: false, isFinished: false };
   }
 }
 
-export function getMatchKickoffDate(m, fallbackDateStr) {
-  if (!m || typeof m !== 'object') return null;
-
-  if (m.kickoff_utc) {
-    const d = new Date(m.kickoff_utc);
-    if (!isNaN(d.getTime())) return d;
+export function formatMatchTimes(matchDt) {
+  if (!matchDt || isNaN(matchDt.getTime())) {
+    return { localTime: 'TBD', moroccoTime: 'TBD' };
   }
-  if (m.match_dt) {
-    const d = (m.match_dt instanceof Date) ? m.match_dt : new Date(m.match_dt);
-    if (!isNaN(d.getTime())) return d;
-  }
-  if (m.status && typeof m.status === 'object' && m.status.utcTime) {
-    const d = new Date(m.status.utcTime);
-    if (!isNaN(d.getTime())) return d;
-  }
-
-  const dateStr = m.match_date || fallbackDateStr;
-  if (!dateStr || typeof dateStr !== 'string') return null;
-
-  const mTime = m.morocco_time;
-  const lTime = m.local_time;
-
-  if (mTime && mTime !== 'TBD' && mTime.includes(':')) {
-    const [mh, mm] = mTime.split(':').map(Number);
-    const [y, mo, d] = dateStr.split('-').map(Number);
-    if (!isNaN(mh) && !isNaN(mm) && !isNaN(y) && !isNaN(mo) && !isNaN(d)) {
-      let dtUtc = new Date(Date.UTC(y, mo - 1, d, mh, mm, 0));
-      if (lTime && lTime !== 'TBD' && lTime.includes(':')) {
-        const lh = parseInt(lTime.split(':')[0], 10);
-        if (!isNaN(lh) && mh < lh) {
-          // Crosses midnight UTC
-          dtUtc = new Date(dtUtc.getTime() + 86400000);
-        }
-      }
-      return dtUtc;
-    }
-  }
-
-  if (lTime && lTime !== 'TBD' && lTime.includes(':')) {
-    const [lh, lm] = lTime.split(':').map(Number);
-    const [y, mo, d] = dateStr.split('-').map(Number);
-    if (!isNaN(lh) && !isNaN(lm) && !isNaN(y) && !isNaN(mo) && !isNaN(d)) {
-      // Local time is GMT-3 -> add 3 hours for UTC
-      return new Date(Date.UTC(y, mo - 1, d, lh + 3, lm, 0));
-    }
-  }
-
-  return null;
+  const moroccoTime = matchDt.toLocaleTimeString('en-GB', {
+    timeZone: 'UTC',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+  const localTime = matchDt.toLocaleTimeString('en-GB', {
+    timeZone: 'America/Argentina/Buenos_Aires',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+  return { localTime, moroccoTime };
 }
 
 export function rewriteCdnImageUrl(url) {
@@ -524,39 +488,16 @@ export function calculateMoroccoTime(localTimeStr) {
   const h = parseInt(match[1], 10);
   const m = parseInt(match[2], 10);
   if (isNaN(h) || isNaN(m)) return 'TBD';
-  // Latam local time is GMT-3. GMT-3 to GMT 0 is strictly +3 Hours.
   const moroccoH = (h + 3) % 24;
   return `${String(moroccoH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
-export function formatMatchTimes(matchDt) {
-  if (!matchDt || isNaN(matchDt.getTime())) {
-    return { localTime: 'TBD', moroccoTime: 'TBD' };
-  }
-  // Morocco timezone is strictly GMT 0 (UTC+0 without unwanted +1h offset)
-  const moroccoTime = matchDt.toLocaleTimeString('en-GB', {
-    timeZone: 'UTC',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  });
-  // Latam local time is strictly GMT-3
-  const localTime = matchDt.toLocaleTimeString('en-GB', {
-    timeZone: 'America/Argentina/Buenos_Aires',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  });
-  return { localTime, moroccoTime };
-}
-
-export function isValidFixture(m, targetDate = null) {
+export function isValidFixture(m, nowRef = new Date()) {
   if (!m || typeof m !== 'object') return false;
 
   const home = (m.home_team || '').trim();
   const away = (m.away_team || '').trim();
   const league = (m.league || m.league_name || '').trim();
-
   if (!home || !away || !league) return false;
 
   const invalidPlaceholders = new Set([
@@ -579,19 +520,12 @@ export function isValidFixture(m, targetDate = null) {
   if (invalidPlaceholders.has(homeLower) || invalidPlaceholders.has(awayLower) || invalidPlaceholders.has(leagueLower)) {
     return false;
   }
-  if (homeLower === 'tbd vs tbd' || awayLower === 'tbd vs tbd') {
-    return false;
-  }
 
-  // Reject identical teams
   const hNorm = normalizeTeam(home);
   const aNorm = normalizeTeam(away);
   if (hNorm && aNorm && hNorm === aNorm) return false;
-
-  // Strictly exclude Copa Paulista
   if (leagueLower.includes('copa paulista')) return false;
 
-  // Reject postponed/cancelled/unconfirmed statuses
   const statusText = (m.status_text || m.status || '').toLowerCase();
   const statusClass = (m.status_class || '').toLowerCase();
   for (const kw of unconfirmedKeywords) {
@@ -601,33 +535,14 @@ export function isValidFixture(m, targetDate = null) {
   }
   if (m.cancelled || m.postponed) return false;
 
-  // Kickoff time check: must have confirmed HH:MM
   const timeCandidates = [m.local_time, m.morocco_time, m.start_time, m.time_str, m.time_val]
     .filter(t => typeof t === 'string' && t.trim().length > 0)
     .map(t => t.trim());
 
   if (!timeCandidates.length) return false;
-  for (const t of timeCandidates) {
-    const tLow = t.toLowerCase();
-    if (invalidPlaceholders.has(tLow) || unconfirmedKeywords.some(kw => tLow.includes(kw))) {
-      return false;
-    }
-  }
+  if (!timeCandidates.some(t => /^\d{1,2}:\d{2}$/.test(t))) return false;
 
-  const hasConfirmedTime = timeCandidates.some(t => /^\d{1,2}:\d{2}$/.test(t));
-  if (!hasConfirmedTime) return false;
-
-  // Reject 00:00 midnight placeholder in local time when not live/finished
-  const localTime = (m.local_time || '').trim();
-  const isLive = Boolean(m.is_live) || statusText.includes('live');
-  const isFinished = statusText.includes('finished') || statusClass === 'status-finished';
-  if (localTime === '00:00' && !isLive && !isFinished) {
-    return false;
-  }
-
-  // Cross-check UTC timestamps to ensure matches belong strictly to today's and tomorrow's official 24-hour windows
-  const now = new Date();
-  const todayStartUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0));
+  const todayStartUtc = new Date(Date.UTC(nowRef.getUTCFullYear(), nowRef.getUTCMonth(), nowRef.getUTCDate(), 0, 0, 0));
   const tomorrowEndUtc = new Date(todayStartUtc.getTime() + 2 * 86400000);
   const pad = n => String(n).padStart(2, '0');
   const todayStr = `${todayStartUtc.getUTCFullYear()}-${pad(todayStartUtc.getUTCMonth() + 1)}-${pad(todayStartUtc.getUTCDate())}`;
@@ -635,30 +550,28 @@ export function isValidFixture(m, targetDate = null) {
   const tomorrowStr = `${tomorrowDate.getUTCFullYear()}-${pad(tomorrowDate.getUTCMonth() + 1)}-${pad(tomorrowDate.getUTCDate())}`;
 
   let matchDt = null;
-  if (m.match_dt instanceof Date) {
+  if (m.kickoff_utc) {
+    const parsed = Date.parse(m.kickoff_utc);
+    if (!isNaN(parsed)) matchDt = new Date(parsed);
+  } else if (m.match_dt instanceof Date) {
     matchDt = m.match_dt;
+  } else if (m.match_dt) {
+    const parsed = Date.parse(m.match_dt);
+    if (!isNaN(parsed)) matchDt = new Date(parsed);
   } else if (m.startTimestamp) {
     matchDt = new Date(Number(m.startTimestamp) * 1000);
   } else if (m.timestamp) {
     const ts = Number(m.timestamp);
     matchDt = new Date(ts > 1e11 ? ts : ts * 1000);
-  } else if (m.utcTime || m.utc_time) {
-    const rawUtc = m.utcTime || m.utc_time;
-    const parsed = Date.parse(rawUtc);
-    if (!isNaN(parsed)) matchDt = new Date(parsed);
   }
 
   if (matchDt && !isNaN(matchDt.getTime())) {
-    // Check if strictly within [todayStartUtc - 3.5h, tomorrowEndUtc)
-    if (matchDt.getTime() < (todayStartUtc.getTime() - 3.5 * 3600000) || matchDt.getTime() >= tomorrowEndUtc.getTime()) {
+    if (matchDt.getTime() < todayStartUtc.getTime() || matchDt.getTime() >= tomorrowEndUtc.getTime()) {
       return false;
     }
-  }
-
-  // Check match_date string if present
-  const matchDate = (m.match_date || m.date || '').trim();
-  if (matchDate && /^\d{4}-\d{2}-\d{2}$/.test(matchDate)) {
-    if (matchDate !== todayStr && matchDate !== tomorrowStr) {
+  } else {
+    const matchDate = (m.match_date || m.date || '').trim();
+    if (!matchDate || (matchDate !== todayStr && matchDate !== tomorrowStr)) {
       return false;
     }
   }
@@ -677,13 +590,269 @@ export function generateBannerUrl(homeName, awayName) {
   return `./banners/${hNorm}_${aNorm}.jpg`;
 }
 
-export async function fetchFotmobMatches(targetDate, dayLabel) {
+function getUtcDateStr(d) {
+  const yyyy = d.getUTCFullYear();
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+export async function fetchFutebolNaTvChannels(diagnostics = []) {
+  const listings = [];
+  const urls = [
+    { url: 'https://www.futebolnatv.com.br/jogos-hoje/', label: 'FutebolNaTV (Hoje)' },
+    { url: 'https://www.futebolnatv.com.br/jogos-amanha/', label: 'FutebolNaTV (Amanha)' }
+  ];
+
+  for (const entry of urls) {
+    const t0 = Date.now();
+    try {
+      const res = await fetch(entry.url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8'
+        },
+        signal: AbortSignal.timeout(9000)
+      });
+      const durationMs = Date.now() - t0;
+      if (!res.ok) {
+        diagnostics.push({
+          provider: entry.label,
+          url: entry.url,
+          status: 'ERROR',
+          httpStatus: res.status,
+          count: 0,
+          durationMs,
+          error: `HTTP ${res.status} ${res.statusText || ''}`.trim(),
+          timestamp: new Date().toISOString()
+        });
+        continue;
+      }
+
+      const html = await res.text();
+      const articles = [...html.matchAll(/<article class="match"([\s\S]*?)<\/article>/gi)];
+      let pageCount = 0;
+      for (const a of articles) {
+        const block = a[1];
+        const teams = [...block.matchAll(/class="m-name">([^<]+)</gi)].map(m => m[1].trim());
+        if (teams.length < 2) continue;
+        const chans = [...block.matchAll(/<div class="m-channels">([\s\S]*?)<\/div>/gi)]
+          .flatMap(m => [...m[1].matchAll(/<b>([^<]+)<\/b>/gi)].map(b => b[1].trim()))
+          .filter(Boolean);
+        listings.push({
+          home_team: teams[0],
+          away_team: teams[1],
+          channels: [...new Set(chans)]
+        });
+        pageCount++;
+      }
+
+      diagnostics.push({
+        provider: entry.label,
+        url: entry.url,
+        status: 'OK',
+        httpStatus: res.status,
+        count: pageCount,
+        durationMs,
+        error: null,
+        timestamp: new Date().toISOString()
+      });
+    } catch (err) {
+      diagnostics.push({
+        provider: entry.label,
+        url: entry.url,
+        status: 'ERROR',
+        httpStatus: 0,
+        count: 0,
+        durationMs: Date.now() - t0,
+        error: err.message,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  return listings;
+}
+
+export async function fetchEspnMatches(nowRef, diagnostics = []) {
+  const matches = [];
+  const todayStr = getUtcDateStr(nowRef);
+  const tomorrowDate = new Date(nowRef.getTime() + 86400000);
+  const tomorrowStr = getUtcDateStr(tomorrowDate);
+  const yesterdayDate = new Date(nowRef.getTime() - 86400000);
+
+  const dateQueries = [
+    yesterdayDate,
+    nowRef,
+    tomorrowDate
+  ].map(d => {
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    return `${yyyy}${mm}${dd}`;
+  });
+
+  for (const cfg of ESPN_LEAGUES) {
+    const t0 = Date.now();
+    const seenEventIds = new Set();
+    const allEvents = [];
+    let lastHttpStatus = 200;
+    let errorMsg = null;
+    const baseEndpoint = `https://site.api.espn.com/apis/site/v2/sports/soccer/${cfg.slug}/scoreboard`;
+
+    try {
+      const urlsToFetch = [baseEndpoint, ...dateQueries.map(dq => `${baseEndpoint}?dates=${dq}`)];
+      const responses = await Promise.all(
+        urlsToFetch.map(async u => {
+          const r = await fetch(u, {
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+            signal: AbortSignal.timeout(9000)
+          });
+          return { url: u, res: r };
+        })
+      );
+
+      for (const { res } of responses) {
+        if (!res.ok) {
+          lastHttpStatus = res.status;
+          errorMsg = `HTTP ${res.status} from ESPN (${cfg.slug})`;
+          continue;
+        }
+        const data = await res.json();
+        for (const ev of (data.events || [])) {
+          if (ev.id && !seenEventIds.has(ev.id)) {
+            seenEventIds.add(ev.id);
+            allEvents.push(ev);
+          }
+        }
+      }
+
+      let matchedCount = 0;
+      for (const ev of allEvents) {
+        const matchDt = ev.date ? new Date(ev.date) : null;
+        if (!matchDt || isNaN(matchDt.getTime())) continue;
+
+        const matchUtcDate = getUtcDateStr(matchDt);
+        if (matchUtcDate !== todayStr && matchUtcDate !== tomorrowStr) continue;
+
+        const dayLabel = matchUtcDate === todayStr ? 'today' : 'tomorrow';
+        const comp = (ev.competitions && ev.competitions[0]) || {};
+        const competitors = comp.competitors || [];
+        const homeComp = competitors.find(c => c.homeAway === 'home') || competitors[0] || {};
+        const awayComp = competitors.find(c => c.homeAway === 'away') || competitors[1] || {};
+
+        const homeName = homeComp.team?.displayName || homeComp.team?.shortDisplayName || homeComp.team?.name || '';
+        const awayName = awayComp.team?.displayName || awayComp.team?.shortDisplayName || awayComp.team?.name || '';
+        if (!homeName || !awayName) continue;
+
+        const homeLogo = homeComp.team?.logo || '';
+        const awayLogo = awayComp.team?.logo || '';
+
+        const st = comp.status || {};
+        const stType = st.type || {};
+        const state = String(stType.state || '').toLowerCase();
+        const typeName = String(stType.name || '').toLowerCase();
+
+        const cancelled = typeName.includes('postponed') || typeName.includes('canceled') || typeName.includes('cancelled');
+        const finished = state === 'post' || Boolean(stType.completed);
+        const started = state === 'in';
+
+        // CRITICAL: ESPN sends score="0" before kickoff (state === 'pre').
+        // Only populate scoreStr when match is in progress or finished!
+        const hasRealScore = (started || finished) && homeComp.score != null && awayComp.score != null;
+        const scoreStr = hasRealScore ? `${homeComp.score} - ${awayComp.score}` : null;
+        const liveTime = started ? (st.displayClock || stType.shortDetail || 'LIVE') : null;
+
+        const calc = calculateStatus(matchDt, started, finished, cancelled, scoreStr, liveTime, nowRef);
+        const { localTime, moroccoTime } = formatMatchTimes(matchDt);
+
+        const espnBroadcasts = (comp.broadcasts || [])
+          .flatMap(b => Array.isArray(b.names) ? b.names : [])
+          .filter(Boolean);
+
+        const { badgeClass, cleanLeague, cleanCountry } = getLeagueBadgeInfo(cfg.league, cfg.country);
+        const cat = getCategorizedChannels(
+          cleanLeague,
+          cleanCountry,
+          cleanCountry === 'Argentina' && espnBroadcasts.length ? espnBroadcasts : null,
+          cleanCountry === 'Brazil' && espnBroadcasts.length ? espnBroadcasts : null
+        );
+
+        const fixtureItem = {
+          day: dayLabel,
+          day_label: dayLabel === 'today' ? 'Today' : 'Tomorrow',
+          match_date: matchUtcDate,
+          league: cleanLeague,
+          country: cleanCountry,
+          badge_class: badgeClass,
+          home_team: homeName,
+          away_team: awayName,
+          home_logo: homeLogo,
+          away_logo: awayLogo,
+          local_time: localTime,
+          morocco_time: moroccoTime,
+          status: calc.text,
+          status_text: calc.text,
+          status_class: calc.statusClass,
+          is_live: calc.isLive,
+          live_minute: liveTime || (calc.isFinished ? 'FT' : null),
+          score: scoreStr,
+          kickoff_utc: matchDt.toISOString(),
+          is_shared_league: cat.is_shared_league,
+          channels_arg: cat.channels_arg,
+          channels_bra: cat.channels_bra,
+          channels: [...cat.channels_arg, ...cat.channels_bra],
+          banner_url: generateBannerUrl(homeName, awayName),
+          banner_title: `${homeName} vs ${awayName}`,
+          banner_source_site: 'github.io',
+          has_scraped_banner: true,
+          source: `espn:${cfg.slug}`,
+          match_dt: matchDt
+        };
+
+        if (isValidFixture(fixtureItem, nowRef)) {
+          matches.push(fixtureItem);
+          matchedCount++;
+        }
+      }
+
+      diagnostics.push({
+        provider: `ESPN: ${cfg.league}`,
+        url: baseEndpoint,
+        status: lastHttpStatus >= 200 && lastHttpStatus < 300 ? 'OK' : 'ERROR',
+        httpStatus: lastHttpStatus,
+        count: matchedCount,
+        rawEvents: allEvents.length,
+        durationMs: Date.now() - t0,
+        error: lastHttpStatus >= 200 && lastHttpStatus < 300 ? null : errorMsg,
+        timestamp: new Date().toISOString()
+      });
+    } catch (err) {
+      diagnostics.push({
+        provider: `ESPN: ${cfg.league}`,
+        url: baseEndpoint,
+        status: 'ERROR',
+        httpStatus: 0,
+        count: 0,
+        rawEvents: 0,
+        durationMs: Date.now() - t0,
+        error: err.message,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  return matches;
+}
+
+export async function fetchFotmobMatches(targetDate, dayLabel, diagnostics = null) {
   const matches = [];
   const yyyy = targetDate.getUTCFullYear();
   const mm = String(targetDate.getUTCMonth() + 1).padStart(2, '0');
   const dd = String(targetDate.getUTCDate()).padStart(2, '0');
   const dateFotmob = `${yyyy}${mm}${dd}`;
   const url = `https://www.fotmob.com/api/data/matches?date=${dateFotmob}`;
+  const t0 = Date.now();
 
   try {
     const res = await fetch(url, {
@@ -694,9 +863,40 @@ export async function fetchFotmobMatches(targetDate, dayLabel) {
       },
       signal: AbortSignal.timeout(8000)
     });
-    if (!res.ok) return matches;
+    const durationMs = Date.now() - t0;
+
+    if (!res.ok) {
+      if (diagnostics) {
+        diagnostics.push({
+          provider: `Fotmob (${dayLabel})`,
+          url,
+          status: 'ERROR',
+          httpStatus: res.status,
+          count: 0,
+          durationMs,
+          error: `HTTP ${res.status} - API auth/turnstile required`,
+          timestamp: new Date().toISOString()
+        });
+      }
+      return matches;
+    }
+
     const data = await res.json();
-    if (!data || !Array.isArray(data.leagues)) return matches;
+    if (!data || !Array.isArray(data.leagues)) {
+      if (diagnostics) {
+        diagnostics.push({
+          provider: `Fotmob (${dayLabel})`,
+          url,
+          status: 'ERROR',
+          httpStatus: res.status,
+          count: 0,
+          durationMs,
+          error: 'Invalid JSON schema (missing leagues array)',
+          timestamp: new Date().toISOString()
+        });
+      }
+      return matches;
+    }
 
     for (const lg of data.leagues) {
       const lgName = lg.name || '';
@@ -714,12 +914,12 @@ export async function fetchFotmobMatches(targetDate, dayLabel) {
 
           const started = Boolean(st.started);
           const reasonShort = (st.reason && typeof st.reason === 'object') ? st.reason.short : (st.reason || '');
-          const finished = Boolean(st.finished) || (reasonShort === 'FT') || (Boolean(st.scoreStr) && !started);
+          const finished = Boolean(st.finished) || (reasonShort === 'FT');
           const cancelled = Boolean(st.cancelled) || (typeof st.statusStr === 'string' && st.statusStr.toLowerCase().includes('postpon'));
-          const scoreStr = st.scoreStr || null;
+          const scoreStr = (started || finished) ? (st.scoreStr || null) : null;
           const liveTime = typeof st.liveTime === 'object' && st.liveTime ? st.liveTime.short : null;
 
-          const { text: statusText, statusClass } = calculateStatus(matchDt, started, finished, cancelled, scoreStr, liveTime);
+          const calc = calculateStatus(matchDt, started, finished, cancelled, scoreStr, liveTime);
 
           const home = m.home || {};
           const away = m.away || {};
@@ -731,29 +931,32 @@ export async function fetchFotmobMatches(targetDate, dayLabel) {
           const homeLogo = homeId ? `https://images.fotmob.com/image_resources/logo/teamlogo/${homeId}.png` : '';
           const awayLogo = awayId ? `https://images.fotmob.com/image_resources/logo/teamlogo/${awayId}.png` : '';
 
-          const bannerUrl = generateBannerUrl(homeName, awayName);
-
-            const cat = getCategorizedChannels(cleanLeague, cleanCountry);
-            const fixtureItem = {
-              day: dayLabel,
-              match_date: `${yyyy}-${mm}-${dd}`,
-              league: cleanLeague,
-              country: cleanCountry,
-              badge_class: badgeClass,
-              home_team: homeName,
-              away_team: awayName,
-              home_logo: homeLogo,
-              away_logo: awayLogo,
-              local_time: localTime,
-              morocco_time: mTime,
-              status_text: statusText,
-              status_class: statusClass,
-              kickoff_utc: matchDt ? matchDt.toISOString() : null,
-              is_shared_league: cat.is_shared_league,
-              channels_arg: cat.channels_arg,
-              channels_bra: cat.channels_bra,
-              channels: (cat.channels_arg.length > 0 || cat.channels_bra.length > 0) ? [...cat.channels_arg, ...cat.channels_bra] : getChannelsForMatch(cleanLeague, cleanCountry),
-              banner_url: bannerUrl,
+          const cat = getCategorizedChannels(cleanLeague, cleanCountry);
+          const fixtureItem = {
+            day: dayLabel,
+            day_label: dayLabel === 'today' ? 'Today' : 'Tomorrow',
+            match_date: `${yyyy}-${mm}-${dd}`,
+            league: cleanLeague,
+            country: cleanCountry,
+            badge_class: badgeClass,
+            home_team: homeName,
+            away_team: awayName,
+            home_logo: homeLogo,
+            away_logo: awayLogo,
+            local_time: localTime,
+            morocco_time: mTime,
+            status: calc.text,
+            status_text: calc.text,
+            status_class: calc.statusClass,
+            is_live: calc.isLive,
+            live_minute: liveTime || (calc.isFinished ? 'FT' : null),
+            score: scoreStr,
+            kickoff_utc: matchDt ? matchDt.toISOString() : null,
+            is_shared_league: cat.is_shared_league,
+            channels_arg: cat.channels_arg,
+            channels_bra: cat.channels_bra,
+            channels: (cat.channels_arg.length > 0 || cat.channels_bra.length > 0) ? [...cat.channels_arg, ...cat.channels_bra] : getChannelsForMatch(cleanLeague, cleanCountry),
+            banner_url: generateBannerUrl(homeName, awayName),
             banner_title: `${homeName} vs ${awayName}`,
             banner_source_site: 'github.io',
             has_scraped_banner: true,
@@ -761,26 +964,51 @@ export async function fetchFotmobMatches(targetDate, dayLabel) {
             match_dt: matchDt
           };
 
-          if (isValidFixture(fixtureItem, targetDate)) {
+          if (isValidFixture(fixtureItem)) {
             matches.push(fixtureItem);
           }
         }
       }
     }
+
+    if (diagnostics) {
+      diagnostics.push({
+        provider: `Fotmob (${dayLabel})`,
+        url,
+        status: 'OK',
+        httpStatus: res.status,
+        count: matches.length,
+        durationMs,
+        error: null,
+        timestamp: new Date().toISOString()
+      });
+    }
   } catch (err) {
-    console.warn('Fotmob fetch notice:', err.message);
+    if (diagnostics) {
+      diagnostics.push({
+        provider: `Fotmob (${dayLabel})`,
+        url,
+        status: 'ERROR',
+        httpStatus: 0,
+        count: 0,
+        durationMs: Date.now() - t0,
+        error: err.message,
+        timestamp: new Date().toISOString()
+      });
+    }
   }
 
   return matches;
 }
 
-export async function fetchSofascoreMatches(targetDate, dayLabel) {
+export async function fetchSofascoreMatches(targetDate, dayLabel, diagnostics = null) {
   const matches = [];
   const yyyy = targetDate.getUTCFullYear();
   const mm = String(targetDate.getUTCMonth() + 1).padStart(2, '0');
   const dd = String(targetDate.getUTCDate()).padStart(2, '0');
   const dateIso = `${yyyy}-${mm}-${dd}`;
   const url = `https://api.sofascore.com/api/v1/sport/football/scheduled-events/${dateIso}`;
+  const t0 = Date.now();
 
   try {
     const res = await fetch(url, {
@@ -791,9 +1019,40 @@ export async function fetchSofascoreMatches(targetDate, dayLabel) {
       },
       signal: AbortSignal.timeout(8000)
     });
-    if (!res.ok) return matches;
+    const durationMs = Date.now() - t0;
+
+    if (!res.ok) {
+      if (diagnostics) {
+        diagnostics.push({
+          provider: `Sofascore (${dayLabel})`,
+          url,
+          status: 'ERROR',
+          httpStatus: res.status,
+          count: 0,
+          durationMs,
+          error: `HTTP ${res.status} - Blocked by Cloudflare/WAF`,
+          timestamp: new Date().toISOString()
+        });
+      }
+      return matches;
+    }
+
     const data = await res.json();
-    if (!data || !Array.isArray(data.events)) return matches;
+    if (!data || !Array.isArray(data.events)) {
+      if (diagnostics) {
+        diagnostics.push({
+          provider: `Sofascore (${dayLabel})`,
+          url,
+          status: 'ERROR',
+          httpStatus: res.status,
+          count: 0,
+          durationMs,
+          error: 'Invalid JSON schema (missing events array)',
+          timestamp: new Date().toISOString()
+        });
+      }
+      return matches;
+    }
 
     for (const ev of data.events) {
       const tournament = ev.tournament || {};
@@ -804,7 +1063,6 @@ export async function fetchSofascoreMatches(targetDate, dayLabel) {
         const { badgeClass, cleanLeague, cleanCountry } = getLeagueBadgeInfo(tName, catName);
         const ts = ev.startTimestamp;
         const matchDt = ts ? new Date(ts * 1000) : null;
-
         const { localTime, moroccoTime: mTime } = formatMatchTimes(matchDt);
 
         const stObj = ev.status || {};
@@ -815,9 +1073,9 @@ export async function fetchSofascoreMatches(targetDate, dayLabel) {
 
         const hScore = ev.homeScore ? ev.homeScore.current : null;
         const aScore = ev.awayScore ? ev.awayScore.current : null;
-        const scoreStr = (hScore != null && aScore != null) ? `${hScore} - ${aScore}` : null;
+        const scoreStr = ((started || finished) && hScore != null && aScore != null) ? `${hScore} - ${aScore}` : null;
 
-        const { text: statusText, statusClass } = calculateStatus(matchDt, started, finished, cancelled, scoreStr);
+        const calc = calculateStatus(matchDt, started, finished, cancelled, scoreStr);
 
         const homeTeam = ev.homeTeam || {};
         const awayTeam = ev.awayTeam || {};
@@ -829,11 +1087,10 @@ export async function fetchSofascoreMatches(targetDate, dayLabel) {
         const homeLogo = homeId ? `https://api.sofascore.app/api/v1/team/${homeId}/image` : '';
         const awayLogo = awayId ? `https://api.sofascore.app/api/v1/team/${awayId}/image` : '';
 
-        const bannerUrl = generateBannerUrl(homeName, awayName);
-
         const cat = getCategorizedChannels(cleanLeague, cleanCountry);
         const fixtureItem = {
           day: dayLabel,
+          day_label: dayLabel === 'today' ? 'Today' : 'Tomorrow',
           match_date: `${yyyy}-${mm}-${dd}`,
           league: cleanLeague,
           country: cleanCountry,
@@ -844,14 +1101,18 @@ export async function fetchSofascoreMatches(targetDate, dayLabel) {
           away_logo: awayLogo,
           local_time: localTime,
           morocco_time: mTime,
-          status_text: statusText,
-          status_class: statusClass,
+          status: calc.text,
+          status_text: calc.text,
+          status_class: calc.statusClass,
+          is_live: calc.isLive,
+          live_minute: calc.isFinished ? 'FT' : null,
+          score: scoreStr,
           kickoff_utc: matchDt ? matchDt.toISOString() : null,
           is_shared_league: cat.is_shared_league,
           channels_arg: cat.channels_arg,
           channels_bra: cat.channels_bra,
           channels: (cat.channels_arg.length > 0 || cat.channels_bra.length > 0) ? [...cat.channels_arg, ...cat.channels_bra] : getChannelsForMatch(cleanLeague, cleanCountry),
-          banner_url: bannerUrl,
+          banner_url: generateBannerUrl(homeName, awayName),
           banner_title: `${homeName} vs ${awayName}`,
           banner_source_site: 'github.io',
           has_scraped_banner: true,
@@ -859,16 +1120,88 @@ export async function fetchSofascoreMatches(targetDate, dayLabel) {
           match_dt: matchDt
         };
 
-        if (isValidFixture(fixtureItem, targetDate)) {
+        if (isValidFixture(fixtureItem)) {
           matches.push(fixtureItem);
         }
       }
     }
+
+    if (diagnostics) {
+      diagnostics.push({
+        provider: `Sofascore (${dayLabel})`,
+        url,
+        status: 'OK',
+        httpStatus: res.status,
+        count: matches.length,
+        durationMs,
+        error: null,
+        timestamp: new Date().toISOString()
+      });
+    }
   } catch (err) {
-    console.warn('Sofascore fetch notice:', err.message);
+    if (diagnostics) {
+      diagnostics.push({
+        provider: `Sofascore (${dayLabel})`,
+        url,
+        status: 'ERROR',
+        httpStatus: 0,
+        count: 0,
+        durationMs: Date.now() - t0,
+        error: err.message,
+        timestamp: new Date().toISOString()
+      });
+    }
   }
 
   return matches;
+}
+
+export function loadDiagnostics() {
+  const diagPath = path.join(__dirname, 'diagnostics_log.json');
+  if (fs.existsSync(diagPath)) {
+    try {
+      return JSON.parse(fs.readFileSync(diagPath, 'utf8'));
+    } catch (e) {
+      return { last_run: null, overall_health: 'UNKNOWN', providers: [], history: [] };
+    }
+  }
+  return { last_run: null, overall_health: 'UNKNOWN', providers: [], history: [] };
+}
+
+function saveDiagnostics(runReport) {
+  const diagPath = path.join(__dirname, 'diagnostics_log.json');
+  let existing = loadDiagnostics();
+  const history = Array.isArray(existing.history) ? existing.history : [];
+  history.unshift({
+    timestamp: runReport.last_run,
+    overall_health: runReport.overall_health,
+    total_matches: runReport.total_matches,
+    working_sources: runReport.working_sources,
+    failing_sources: runReport.failing_sources,
+    summary: runReport.summary
+  });
+
+  const payload = {
+    last_run: runReport.last_run,
+    overall_health: runReport.overall_health,
+    total_matches: runReport.total_matches,
+    working_sources: runReport.working_sources,
+    failing_sources: runReport.failing_sources,
+    summary: runReport.summary,
+    providers: runReport.providers,
+    history: history.slice(0, 40)
+  };
+
+  try {
+    fs.writeFileSync(diagPath, JSON.stringify(payload, null, 2), 'utf8');
+    const distDiagPath = path.join(__dirname, 'dist', 'diagnostics_log.json');
+    if (fs.existsSync(path.dirname(distDiagPath))) {
+      fs.writeFileSync(distDiagPath, JSON.stringify(payload, null, 2), 'utf8');
+    }
+  } catch (err) {
+    console.warn('Could not save diagnostics_log.json:', err.message);
+  }
+  return payload;
 }
 
 export function loadCachedMatches() {
@@ -878,6 +1211,7 @@ export function loadCachedMatches() {
       const raw = fs.readFileSync(matchesPath, 'utf8');
       const parsed = JSON.parse(raw);
       const list = parsed.matches || [...(parsed.today || []), ...(parsed.tomorrow || [])];
+      const nowRef = new Date();
       return list.map(item => {
         const rawDay = String(item.day || item.day_label || 'Today').toLowerCase();
         const day = (rawDay === 'tomorrow' || rawDay === 'amanha' || rawDay === 'mañana') ? 'tomorrow' : 'today';
@@ -885,14 +1219,15 @@ export function loadCachedMatches() {
         const cleanStText = (stText.toUpperCase() === 'UNDEFINED' || !stText) ? 'SCHEDULED' : stText;
         const stClass = item.status_class || (cleanStText.includes('LIVE') ? 'status-live' : (cleanStText.includes('SOON') ? 'status-soon' : (cleanStText.includes('FINISHED') ? 'status-finished' : 'status-scheduled')));
 
-        const localTime = item.local_time || '20:00';
-        const moroccoTime = item.morocco_time ? calculateMoroccoTime(localTime) : '23:00';
+        const localTime = item.local_time || 'TBD';
+        const moroccoTime = item.morocco_time || calculateMoroccoTime(localTime);
         const cat = getCategorizedChannels(item.league, item.country, item.channels_arg, item.channels_bra);
 
         return {
-          day: day,
+          day,
           day_label: day === 'tomorrow' ? 'Tomorrow' : 'Today',
           match_date: item.match_date,
+          kickoff_utc: item.kickoff_utc || null,
           league: item.league || 'Liga Profesional',
           country: item.country || 'Argentina',
           badge_class: item.badge_class || getLeagueBadgeInfo(item.league, item.country).badgeClass,
@@ -905,6 +1240,9 @@ export function loadCachedMatches() {
           status: cleanStText,
           status_text: cleanStText,
           status_class: stClass,
+          is_live: Boolean(item.is_live),
+          live_minute: item.live_minute || null,
+          score: item.score || null,
           is_shared_league: cat.is_shared_league,
           channels_arg: cat.channels_arg,
           channels_bra: cat.channels_bra,
@@ -913,9 +1251,9 @@ export function loadCachedMatches() {
           banner_title: item.banner_title || `${item.home_team} vs ${item.away_team}`,
           banner_source_site: item.banner_source_site || 'github.io',
           has_scraped_banner: item.has_scraped_banner ?? true,
-          source: 'cache'
+          source: item.source || 'cache'
         };
-      }).filter(m => isValidFixture(m));
+      }).filter(m => isValidFixture(m, nowRef));
     } catch (e) {
       console.warn('Error reading matches.json:', e);
     }
@@ -925,25 +1263,44 @@ export function loadCachedMatches() {
 
 export async function fetchAllMatches() {
   const now = new Date();
-  const combinedMatches = [];
+  const tomorrow = new Date(now.getTime() + 86400000);
+  const diagnostics = [];
 
-  for (const dayOffset of [0, 1]) {
-    const dayLabel = dayOffset === 0 ? 'today' : 'tomorrow';
-    const targetDate = new Date(now.getTime() + dayOffset * 86400000);
+  const [
+    fmToday,
+    fmTomorrow,
+    ssToday,
+    ssTomorrow,
+    espnMatches,
+    futebolNaTvListings
+  ] = await Promise.all([
+    fetchFotmobMatches(now, 'today', diagnostics),
+    fetchFotmobMatches(tomorrow, 'tomorrow', diagnostics),
+    fetchSofascoreMatches(now, 'today', diagnostics),
+    fetchSofascoreMatches(tomorrow, 'tomorrow', diagnostics),
+    fetchEspnMatches(now, diagnostics),
+    fetchFutebolNaTvChannels(diagnostics)
+  ]);
 
-    const [fmMatches, ssMatches] = await Promise.all([
-      fetchFotmobMatches(targetDate, dayLabel),
-      fetchSofascoreMatches(targetDate, dayLabel)
-    ]);
+  const combinedMatches = [...fmToday, ...fmTomorrow, ...ssToday, ...ssTomorrow, ...espnMatches];
 
-    combinedMatches.push(...fmMatches, ...ssMatches);
+  // Enrich Brazilian/shared matches with real scraped channels from FutebolNaTV if matched
+  for (const m of combinedMatches) {
+    for (const tv of futebolNaTvListings) {
+      if (matchFixtureTeams(m.home_team, m.away_team, tv.home_team, tv.away_team) && tv.channels.length > 0) {
+        const merged = [...new Set([...(m.channels_bra || []), ...tv.channels])];
+        m.channels_bra = merged;
+        m.channels = [...new Set([...(m.channels_arg || []), ...merged])];
+        break;
+      }
+    }
   }
 
-  // Deduplicate matches & validate
+  // Deduplicate matches & validate strictly (ZERO fake matches ever invented)
   const uniqueMatches = [];
   const seen = new Set();
   for (const m of combinedMatches) {
-    if (!isValidFixture(m)) continue;
+    if (!isValidFixture(m, now)) continue;
     const h = normalizeTeam(m.home_team).slice(0, 8);
     const a = normalizeTeam(m.away_team).slice(0, 8);
     const id = `${m.day}_${h}_${a}`;
@@ -953,38 +1310,86 @@ export async function fetchAllMatches() {
     }
   }
 
-  if (uniqueMatches.length === 0) {
-    console.log('No live matches found over network or rate limited, falling back to cache');
-    return loadCachedMatches();
+  const workingCount = diagnostics.filter(d => d.status === 'OK').length;
+  const failingEntries = diagnostics.filter(d => d.status !== 'OK');
+  const failingCount = failingEntries.length;
+
+  let overallHealth = 'HEALTHY';
+  if (workingCount === 0) {
+    overallHealth = 'DOWN';
+  } else if (failingCount > 0) {
+    overallHealth = 'DEGRADED';
   }
 
-  // Persist updated matches.json
+  const failingSummary = failingEntries.map(f => `${f.provider} (HTTP ${f.httpStatus || 'ERR'})`).join(', ');
+  const summary = failingCount > 0
+    ? `Synced ${uniqueMatches.length} real fixtures via ${workingCount} working endpoints. Failures: ${failingSummary}`
+    : `All ${workingCount} data sources healthy. Synced ${uniqueMatches.length} real fixtures.`;
+
+  const savedDiag = saveDiagnostics({
+    last_run: new Date().toISOString(),
+    overall_health: overallHealth,
+    total_matches: uniqueMatches.length,
+    working_sources: workingCount,
+    failing_sources: failingCount,
+    summary,
+    providers: diagnostics
+  });
+
+  // Only keep cached data if ALL network providers failed completely;
+  // NEVER invent fake matches, and ALWAYS overwrite matches.json when at least 1 live source answered HTTP 200 (even if 0 matches today/tomorrow).
+  if (workingCount === 0) {
+    console.warn('All live network sources failed! Returning strictly date-validated cache (never fake data).');
+    return { matches: loadCachedMatches(), diagnostics: savedDiag };
+  }
+
+  const serializedMatches = uniqueMatches.map((m, idx) => {
+    const hNorm = normalizeTeam(m.home_team).slice(0, 8);
+    const aNorm = normalizeTeam(m.away_team).slice(0, 8);
+    return {
+      match_id: `${m.day}_${hNorm}_${aNorm}_${idx}`,
+      day: m.day,
+      day_label: m.day === 'tomorrow' ? 'Tomorrow' : 'Today',
+      match_date: m.match_date,
+      league: m.league,
+      country: m.country,
+      badge_class: m.badge_class,
+      home_team: m.home_team,
+      away_team: m.away_team,
+      home_logo: m.home_logo,
+      away_logo: m.away_logo,
+      local_time: m.local_time,
+      morocco_time: m.morocco_time,
+      status: m.status_text,
+      status_text: m.status_text,
+      status_class: m.status_class,
+      is_live: Boolean(m.is_live),
+      live_minute: m.live_minute || null,
+      score: m.score || null,
+      kickoff_utc: m.kickoff_utc,
+      banner_url: m.banner_url,
+      banner_title: m.banner_title || `${m.home_team} vs ${m.away_team}`,
+      banner_source_site: m.banner_source_site || 'github.io',
+      has_scraped_banner: m.has_scraped_banner ?? false,
+      is_shared_league: (m.is_shared_league !== undefined) ? Boolean(m.is_shared_league) : isSharedTournament(m.league, m.country),
+      channels_arg: m.channels_arg || [],
+      channels_bra: m.channels_bra || [],
+      channels: m.channels || [],
+      all_unique_channels: m.channels || [],
+      source: m.source || 'live'
+    };
+  });
+
+  const todayArr = serializedMatches.filter(m => m.day === 'today');
+  const tomorrowArr = serializedMatches.filter(m => m.day === 'tomorrow');
+
   try {
     const payload = {
-      total_matches: uniqueMatches.length,
+      total_matches: serializedMatches.length,
       last_updated: new Date().toISOString(),
-      matches: uniqueMatches.map(m => ({
-        day_label: m.day.charAt(0).toUpperCase() + m.day.slice(1),
-        league: m.league,
-        country: m.country,
-        badge_class: m.badge_class,
-        home_team: m.home_team,
-        away_team: m.away_team,
-        home_logo: m.home_logo,
-        away_logo: m.away_logo,
-        local_time: m.local_time,
-        morocco_time: m.morocco_time,
-        status: m.status_text,
-        banner_url: m.banner_url,
-        banner_title: m.banner_title || `${m.home_team} vs ${m.away_team}`,
-        banner_source_site: m.banner_source_site || 'github.io',
-        has_scraped_banner: m.has_scraped_banner ?? false,
-        is_shared_league: (m.is_shared_league !== undefined) ? Boolean(m.is_shared_league) : isSharedTournament(m.league, m.country),
-        channels_arg: m.channels_arg || [],
-        channels_bra: m.channels_bra || [],
-        channels: m.channels,
-        all_unique_channels: m.channels
-      }))
+      today: todayArr,
+      tomorrow: tomorrowArr,
+      matches: serializedMatches
     };
 
     const matchesPath = path.join(__dirname, 'matches.json');
@@ -998,5 +1403,5 @@ export async function fetchAllMatches() {
     console.warn('Could not persist updated matches.json:', err);
   }
 
-  return uniqueMatches;
+  return { matches: serializedMatches, diagnostics: savedDiag };
 }

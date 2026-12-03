@@ -1,0 +1,176 @@
+{
+  "last_run": "2026-12-03T17:36:32.961Z",
+  "overall_health": "DEGRADED",
+  "total_matches": 10,
+  "working_sources": 10,
+  "failing_sources": 4,
+  "summary": "Synced 10 real fixtures via 10 working endpoints. Failures: Sofascore (today) (HTTP 403), Sofascore (tomorrow) (HTTP 403), Fotmob (today) (HTTP 401), Fotmob (tomorrow) (HTTP 401)",
+  "providers": [
+    {
+      "provider": "Sofascore (today)",
+      "url": "https://api.sofascore.com/api/v1/sport/football/scheduled-events/2026-12-03",
+      "status": "ERROR",
+      "httpStatus": 403,
+      "count": 0,
+      "durationMs": 49,
+      "error": "HTTP 403 - Blocked by Cloudflare/WAF",
+      "timestamp": "2026-12-03T17:36:32.296Z"
+    },
+    {
+      "provider": "Sofascore (tomorrow)",
+      "url": "https://api.sofascore.com/api/v1/sport/football/scheduled-events/2026-12-04",
+      "status": "ERROR",
+      "httpStatus": 403,
+      "count": 0,
+      "durationMs": 65,
+      "error": "HTTP 403 - Blocked by Cloudflare/WAF",
+      "timestamp": "2026-12-03T17:36:32.314Z"
+    },
+    {
+      "provider": "Fotmob (today)",
+      "url": "https://www.fotmob.com/api/data/matches?date=20261203",
+      "status": "ERROR",
+      "httpStatus": 401,
+      "count": 0,
+      "durationMs": 88,
+      "error": "HTTP 401 - API auth/turnstile required",
+      "timestamp": "2026-12-03T17:36:32.315Z"
+    },
+    {
+      "provider": "Fotmob (tomorrow)",
+      "url": "https://www.fotmob.com/api/data/matches?date=20261204",
+      "status": "ERROR",
+      "httpStatus": 401,
+      "count": 0,
+      "durationMs": 74,
+      "error": "HTTP 401 - API auth/turnstile required",
+      "timestamp": "2026-12-03T17:36:32.318Z"
+    },
+    {
+      "provider": "FutebolNaTV (Hoje)",
+      "url": "https://www.futebolnatv.com.br/jogos-hoje/",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 5,
+      "durationMs": 91,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.357Z"
+    },
+    {
+      "provider": "ESPN: Liga Profesional",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1/scoreboard",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 0,
+      "rawEvents": 2,
+      "durationMs": 150,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.401Z"
+    },
+    {
+      "provider": "FutebolNaTV (Amanha)",
+      "url": "https://www.futebolnatv.com.br/jogos-amanha/",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 21,
+      "durationMs": 62,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.429Z"
+    },
+    {
+      "provider": "ESPN: Copa Argentina",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/arg.copa/scoreboard",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 0,
+      "rawEvents": 1,
+      "durationMs": 103,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.504Z"
+    },
+    {
+      "provider": "ESPN: Série A",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 10,
+      "rawEvents": 10,
+      "durationMs": 132,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.636Z"
+    },
+    {
+      "provider": "ESPN: Copa do Brasil",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.copa_do_brazil/scoreboard",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 0,
+      "rawEvents": 1,
+      "durationMs": 100,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.736Z"
+    },
+    {
+      "provider": "ESPN: Copa Libertadores",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.libertadores/scoreboard",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 0,
+      "rawEvents": 1,
+      "durationMs": 44,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.780Z"
+    },
+    {
+      "provider": "ESPN: Copa Sudamericana",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.sudamericana/scoreboard",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 0,
+      "rawEvents": 1,
+      "durationMs": 107,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.887Z"
+    },
+    {
+      "provider": "ESPN: Recopa Sudamericana",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.recopa/scoreboard",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 0,
+      "rawEvents": 1,
+      "durationMs": 31,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.918Z"
+    },
+    {
+      "provider": "ESPN: UEFA Nations League",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 0,
+      "rawEvents": 8,
+      "durationMs": 39,
+      "error": null,
+      "timestamp": "2026-12-03T17:36:32.957Z"
+    }
+  ],
+  "history": [
+    {
+      "timestamp": "2026-12-03T17:36:32.961Z",
+      "overall_health": "DEGRADED",
+      "total_matches": 10,
+      "working_sources": 10,
+      "failing_sources": 4,
+      "summary": "Synced 10 real fixtures via 10 working endpoints. Failures: Sofascore (today) (HTTP 403), Sofascore (tomorrow) (HTTP 403), Fotmob (today) (HTTP 401), Fotmob (tomorrow) (HTTP 401)"
+    },
+    {
+      "timestamp": "2026-12-03T17:36:18.170Z",
+      "overall_health": "DEGRADED",
+      "total_matches": 10,
+      "working_sources": 10,
+      "failing_sources": 4,
+      "summary": "Synced 10 real fixtures via 10 working endpoints. Failures: Sofascore (tomorrow) (HTTP 403), Sofascore (today) (HTTP 403), Fotmob (today) (HTTP 401), Fotmob (tomorrow) (HTTP 401)"
+    }
+  ]
+}

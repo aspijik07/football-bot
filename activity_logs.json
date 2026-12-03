@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "log_1796319392963_gn8n",
+    "timestamp": "2026-12-03T17:36:32.963Z",
+    "user": "ysf",
+    "ip": "127.0.0.1",
+    "action": "DIAG_PROBE",
+    "details": "Synced 10 real fixtures via 10 working endpoints. Failures: Sofascore (today) (HTTP 403), Sofascore (tomorrow) (HTTP 403), Fotmob (today) (HTTP 401), Fotmob (tomorrow) (HTTP 401)"
+  }
+]
