@@ -1,10 +1,10 @@
 {
-  "last_run": "2026-12-04T20:31:32.348125+00:00",
+  "last_run": "2026-12-05T02:49:07.255644+00:00",
   "overall_health": "HEALTHY",
-  "total_matches": 0,
+  "total_matches": 2,
   "working_sources": 16,
   "failing_sources": 0,
-  "summary": "All 16 data sources healthy. Synced 0 real fixtures.",
+  "summary": "All 16 data sources healthy. Synced 2 real fixtures.",
   "providers": [
     {
       "provider": "ESPN: Liga Profesional (Today)",
@@ -14,7 +14,7 @@
       "count": 0,
       "rawEvents": 2,
       "error": null,
-      "timestamp": "2026-12-04T20:31:27.790165+00:00"
+      "timestamp": "2026-12-05T02:49:03.601310+00:00"
     },
     {
       "provider": "ESPN: Copa Argentina (Today)",
@@ -24,7 +24,7 @@
       "count": 0,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:28.053142+00:00"
+      "timestamp": "2026-12-05T02:49:03.792299+00:00"
     },
     {
       "provider": "ESPN: Série A (Today)",
@@ -34,7 +34,7 @@
       "count": 0,
       "rawEvents": 10,
       "error": null,
-      "timestamp": "2026-12-04T20:31:28.217536+00:00"
+      "timestamp": "2026-12-05T02:49:03.906013+00:00"
     },
     {
       "provider": "ESPN: Copa do Brasil (Today)",
@@ -44,7 +44,7 @@
       "count": 0,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:28.404812+00:00"
+      "timestamp": "2026-12-05T02:49:04.147555+00:00"
     },
     {
       "provider": "ESPN: Copa Libertadores (Today)",
@@ -54,7 +54,7 @@
       "count": 0,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:28.588861+00:00"
+      "timestamp": "2026-12-05T02:49:04.303759+00:00"
     },
     {
       "provider": "ESPN: Copa Sudamericana (Today)",
@@ -64,7 +64,7 @@
       "count": 0,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:28.878086+00:00"
+      "timestamp": "2026-12-05T02:49:04.543911+00:00"
     },
     {
       "provider": "ESPN: Recopa Sudamericana (Today)",
@@ -74,7 +74,7 @@
       "count": 0,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:29.137000+00:00"
+      "timestamp": "2026-12-05T02:49:04.746239+00:00"
     },
     {
       "provider": "ESPN: UEFA Nations League (Today)",
@@ -84,17 +84,17 @@
       "count": 0,
       "rawEvents": 8,
       "error": null,
-      "timestamp": "2026-12-04T20:31:29.285546+00:00"
+      "timestamp": "2026-12-05T02:49:04.943361+00:00"
     },
     {
       "provider": "ESPN: Liga Profesional (Tomorrow)",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1/scoreboard",
       "status": "OK",
       "httpStatus": 200,
-      "count": 0,
+      "count": 1,
       "rawEvents": 2,
       "error": null,
-      "timestamp": "2026-12-04T20:31:30.625611+00:00"
+      "timestamp": "2026-12-05T02:49:05.821881+00:00"
     },
     {
       "provider": "ESPN: Copa Argentina (Tomorrow)",
@@ -104,7 +104,7 @@
       "count": 0,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:30.795223+00:00"
+      "timestamp": "2026-12-05T02:49:05.997812+00:00"
     },
     {
       "provider": "ESPN: Série A (Tomorrow)",
@@ -114,17 +114,17 @@
       "count": 0,
       "rawEvents": 10,
       "error": null,
-      "timestamp": "2026-12-04T20:31:30.946188+00:00"
+      "timestamp": "2026-12-05T02:49:06.120386+00:00"
     },
     {
       "provider": "ESPN: Copa do Brasil (Tomorrow)",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.copa_do_brazil/scoreboard",
       "status": "OK",
       "httpStatus": 200,
-      "count": 0,
+      "count": 1,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:31.158070+00:00"
+      "timestamp": "2026-12-05T02:49:06.334291+00:00"
     },
     {
       "provider": "ESPN: Copa Libertadores (Tomorrow)",
@@ -134,7 +134,7 @@
       "count": 0,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:31.287809+00:00"
+      "timestamp": "2026-12-05T02:49:06.479915+00:00"
     },
     {
       "provider": "ESPN: Copa Sudamericana (Tomorrow)",
@@ -144,7 +144,7 @@
       "count": 0,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:31.472112+00:00"
+      "timestamp": "2026-12-05T02:49:06.673418+00:00"
     },
     {
       "provider": "ESPN: Recopa Sudamericana (Tomorrow)",
@@ -154,7 +154,7 @@
       "count": 0,
       "rawEvents": 1,
       "error": null,
-      "timestamp": "2026-12-04T20:31:31.822243+00:00"
+      "timestamp": "2026-12-05T02:49:06.886840+00:00"
     },
     {
       "provider": "ESPN: UEFA Nations League (Tomorrow)",
@@ -164,10 +164,18 @@
       "count": 0,
       "rawEvents": 8,
       "error": null,
-      "timestamp": "2026-12-04T20:31:31.980265+00:00"
+      "timestamp": "2026-12-05T02:49:06.999099+00:00"
     }
   ],
   "history": [
+    {
+      "timestamp": "2026-12-05T02:49:07.255644+00:00",
+      "overall_health": "HEALTHY",
+      "total_matches": 2,
+      "working_sources": 16,
+      "failing_sources": 0,
+      "summary": "All 16 data sources healthy. Synced 2 real fixtures."
+    },
     {
       "timestamp": "2026-12-04T20:31:32.348125+00:00",
       "overall_health": "HEALTHY",
