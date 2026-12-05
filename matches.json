@@ -71,9 +71,34 @@
             "match_dt": "2026-12-06T19:00:00+00:00",
             "is_shared_league": false,
             "channels_arg": [],
-            "channels_bra": [],
-            "channels": [],
-            "all_unique_channels": []
+            "channels_bra": [
+                "GLOBO",
+                "SPORTV",
+                "PREMIERE",
+                "PREMIERE 2",
+                "PREMIERE FC",
+                "GE TV",
+                "PRIME VIDEO"
+            ],
+            "channels": [
+                "GLOBO",
+                "SPORTV",
+                "PREMIERE",
+                "PREMIERE 2",
+                "PREMIERE FC",
+                "GE TV",
+                "PRIME VIDEO"
+            ],
+            "all_unique_channels": [
+                "GLOBO",
+                "SPORTV",
+                "PREMIERE",
+                "PREMIERE 2",
+                "PREMIERE FC",
+                "GE TV",
+                "PRIME VIDEO"
+            ],
+            "verified_broadcast_source": true
         }
     ]
 }
