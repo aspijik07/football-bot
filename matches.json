@@ -73,8 +73,6 @@
             "channels_bra": [
                 "GLOBO",
                 "SPORTV",
-                "PREMIERE",
-                "PREMIERE 2",
                 "PREMIERE FC",
                 "GE TV",
                 "PRIME VIDEO"
@@ -82,8 +80,6 @@
             "channels": [
                 "GLOBO",
                 "SPORTV",
-                "PREMIERE",
-                "PREMIERE 2",
                 "PREMIERE FC",
                 "GE TV",
                 "PRIME VIDEO"
@@ -91,8 +87,6 @@
             "all_unique_channels": [
                 "GLOBO",
                 "SPORTV",
-                "PREMIERE",
-                "PREMIERE 2",
                 "PREMIERE FC",
                 "GE TV",
                 "PRIME VIDEO"
