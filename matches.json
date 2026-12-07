@@ -3,101 +3,6 @@
         {
             "day": "today",
             "day_label": "Today",
-            "match_date": "2026-12-06",
-            "league": "Liga Profesional Clausura",
-            "country": "Argentina",
-            "badge_class": "badge-argentina",
-            "home_team": "River Plate",
-            "away_team": "Independiente",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11.png",
-            "local_time": "19:00",
-            "morocco_time": "22:00",
-            "status": "SCHEDULED",
-            "status_text": "SCHEDULED",
-            "status_class": "status-scheduled",
-            "is_live": false,
-            "live_minute": null,
-            "score": null,
-            "kickoff_utc": "2026-12-06T22:00:00Z",
-            "banner_url": "./banners/riverplate_independiente.jpg",
-            "banner_title": "River Plate vs Independiente",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "source": "espn:arg.1",
-            "match_dt": "2026-12-06T22:00:00+00:00",
-            "is_shared_league": false,
-            "channels_arg": [
-                "ESPN Premium",
-                "TNT Sports"
-            ],
-            "channels_bra": [],
-            "channels": [
-                "ESPN Premium",
-                "TNT Sports"
-            ],
-            "all_unique_channels": [
-                "ESPN Premium",
-                "TNT Sports"
-            ],
-            "verified_broadcast_source": true
-        },
-        {
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-06",
-            "league": "Copa do Brasil",
-            "country": "Brazil",
-            "badge_class": "badge-brazil",
-            "home_team": "Grêmio",
-            "away_team": "Palmeiras",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6273.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2029.png",
-            "local_time": "16:00",
-            "morocco_time": "19:00",
-            "status": "LIVE 45'+7' (0 - 2)",
-            "status_text": "LIVE 45'+7' (0 - 2)",
-            "status_class": "status-live",
-            "is_live": true,
-            "live_minute": "45'+7'",
-            "score": "0 - 2",
-            "kickoff_utc": "2026-12-06T19:00:00Z",
-            "banner_url": "./banners/gremio_palmeiras.jpg",
-            "banner_title": "Grêmio vs Palmeiras",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "source": "espn:bra.copa_do_brazil",
-            "match_dt": "2026-12-06T19:00:00+00:00",
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [
-                "GLOBO",
-                "SPORTV",
-                "PREMIERE FC",
-                "GE TV",
-                "PRIME VIDEO"
-            ],
-            "channels": [
-                "GLOBO",
-                "SPORTV",
-                "PREMIERE FC",
-                "GE TV",
-                "PRIME VIDEO"
-            ],
-            "all_unique_channels": [
-                "GLOBO",
-                "SPORTV",
-                "PREMIERE FC",
-                "GE TV",
-                "PRIME VIDEO"
-            ],
-            "verified_broadcast_source": true
-        }
-    ],
-    "tomorrow": [
-        {
-            "day": "tomorrow",
-            "day_label": "Tomorrow",
             "match_date": "2026-12-07",
             "league": "Liga Profesional Clausura",
             "country": "Argentina",
@@ -108,12 +13,12 @@
             "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
             "local_time": "22:00",
             "morocco_time": "01:00",
-            "status": "SCHEDULED",
-            "status_text": "SCHEDULED",
-            "status_class": "status-scheduled",
-            "is_live": false,
-            "live_minute": null,
-            "score": null,
+            "status": "LIVE 54' (2 - 0)",
+            "status_text": "LIVE 54' (2 - 0)",
+            "status_class": "status-live",
+            "is_live": true,
+            "live_minute": "54'",
+            "score": "2 - 0",
             "kickoff_utc": "2026-12-07T01:00:00Z",
             "banner_url": "./banners/rosariocentral_bocajuniors.jpg",
             "banner_title": "Rosario Central vs Boca Juniors",
@@ -137,5 +42,6 @@
             ],
             "verified_broadcast_source": true
         }
-    ]
+    ],
+    "tomorrow": []
 }
