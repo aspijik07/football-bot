@@ -1,37 +1,4 @@
 {
-    "today": [
-        {
-            "day": "today",
-            "day_label": "Today",
-            "match_date": "2026-12-07",
-            "league": "Liga Profesional Clausura",
-            "country": "Argentina",
-            "badge_class": "badge-argentina",
-            "home_team": "Rosario Central",
-            "away_team": "Boca Juniors",
-            "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
-            "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
-            "local_time": "22:00",
-            "morocco_time": "01:00",
-            "status": "FINISHED (2 - 0)",
-            "status_text": "FINISHED (2 - 0)",
-            "status_class": "status-finished",
-            "is_live": false,
-            "live_minute": "FT",
-            "score": "2 - 0",
-            "kickoff_utc": "2026-12-07T01:00:00Z",
-            "banner_url": "./banners/rosariocentral_bocajuniors.jpg",
-            "banner_title": "Rosario Central vs Boca Juniors",
-            "banner_source_site": "github.io",
-            "has_scraped_banner": true,
-            "source": "espn:arg.1",
-            "match_dt": "2026-12-07T01:00:00+00:00",
-            "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
-            "channels": [],
-            "all_unique_channels": []
-        }
-    ],
+    "today": [],
     "tomorrow": []
 }
