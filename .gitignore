@@ -1,4 +1,5 @@
 .env
 auth_config.json
+gh_pages_dist/
 node_modules/
 __pycache__/

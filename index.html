@@ -5648,6 +5648,10 @@
         });
 
         async function logoutDashboard() {
+            if (window.__VAULT_MODE__) {
+                window.location.replace('./');
+                return;
+            }
             try {
                 await fetch('/api/auth/logout', {
                     method: 'POST',

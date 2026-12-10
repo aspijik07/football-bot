@@ -26,6 +26,11 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -35,14 +40,21 @@ jobs:
         run: |
           python main.py
 
-      - name: Commit and push updated banners, matches.json and index.html
+      - name: Encrypt Dashboard Vault (PBKDF2 + AES-256-GCM)
+        env:
+          DASHBOARD_USER: ${{ secrets.DASHBOARD_USER }}
+          DASHBOARD_PASS: ${{ secrets.DASHBOARD_PASS }}
+        run: |
+          node encrypt_vault.mjs
+
+      - name: Deploy Encrypted Gate + Public Banners to gh-pages branch
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cd gh_pages_dist
+          git init
+          git checkout -b gh-pages
           git add -A
-          if git diff --staged --quiet; then
-            echo "No changes detected."
-          else
-            git commit -m "Auto-generate HD match banners and update data [skip ci]"
-            git push origin main
-          fi
+          git commit -m "Deploy AES-256-GCM encrypted dashboard & public banners [skip ci]"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin gh-pages
