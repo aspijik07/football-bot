@@ -182,6 +182,22 @@
         .btn-update:active {
             transform: translateY(0);
         }
+        .btn-logout {
+            background: #1e293b;
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 9px 14px;
+            font-weight: 700;
+            font-size: 0.85em;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: rgba(239, 68, 68, 0.6);
+            color: #ffffff;
+        }
 
         /* Metrics Bar */
         .stats-bar {
@@ -2429,6 +2445,7 @@
                     <span class="log-header-count-pill" id="header-log-count">ysf</span>
                 </button>
                 <button class="btn-update" onclick="triggerWorkflow()">START UPDATE</button>
+                <button class="btn-logout" onclick="logoutDashboard()" title="Sign Out of Dashboard">Logout</button>
             </div>
         </div>
 
@@ -3164,8 +3181,16 @@
             if (cachedClientIp && cachedClientIp !== '127.0.0.1') return cachedClientIp;
             try {
                 const res = await fetch('/api/my-ip', { cache: 'no-cache' });
+                if (res.status === 401) {
+                    window.location.replace('/login');
+                    return '127.0.0.1';
+                }
                 if (res.ok) {
                     const data = await res.json();
+                    if (data && data.user) {
+                        const userPill = document.getElementById('header-log-count');
+                        if (userPill) userPill.textContent = data.user;
+                    }
                     if (data && data.ip) {
                         cachedClientIp = data.ip;
                         const pill = document.getElementById('log-modal-ip-pill');
@@ -5621,6 +5646,16 @@
                 document.querySelectorAll('.studio-suggestions.open').forEach(el => el.classList.remove('open'));
             }
         });
+
+        async function logoutDashboard() {
+            try {
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+            } catch (e) {}
+            window.location.replace('/login');
+        }
     </script>
 </body>
 </html>

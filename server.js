@@ -1,12 +1,18 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { fetchAllMatches, loadCachedMatches, loadDiagnostics } from './fetcher.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = 3000;
+const AUTH_CONFIG_PATH = path.join(__dirname, 'auth_config.json');
+const SESSION_COOKIE_NAME = 'fs_dash_session';
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const SESSION_SECRET = process.env.DASHBOARD_SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const LOGIN_ATTEMPTS = new Map();
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -191,10 +197,14 @@ function scoreTeamCandidate(item, query) {
   return score;
 }
 
+function getClientIp(req) {
+  const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
+  return String(rawIp).split(',')[0].trim().replace(/^::ffff:/, '');
+}
+
 function appendActivityLog(req, action, details, user = 'ysf') {
   try {
-    const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
-    const clientIp = String(rawIp).split(',')[0].trim().replace(/^::ffff:/, '');
+    const clientIp = getClientIp(req);
     const logEntry = {
       id: 'log_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
       timestamp: new Date().toISOString(),
@@ -218,19 +228,635 @@ function appendActivityLog(req, action, details, user = 'ysf') {
   }
 }
 
-const server = http.createServer(async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, HEAD, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Action');
+function parseCookies(req) {
+  const header = String(req.headers.cookie || '');
+  const cookies = {};
+  if (!header) return cookies;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    try {
+      cookies[key] = decodeURIComponent(val);
+    } catch {
+      cookies[key] = val;
+    }
+  }
+  return cookies;
+}
 
-  if (req.method === 'OPTIONS') {
-    res.writeHead(204);
-    res.end();
+function isHttpsRequest(req) {
+  if (req.socket && req.socket.encrypted) return true;
+  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return proto === 'https';
+}
+
+function buildSessionCookie(token, req, clear = false) {
+  const maxAge = clear ? 0 : Math.floor(SESSION_TTL_MS / 1000);
+  const val = clear ? '' : encodeURIComponent(token);
+  if (isHttpsRequest(req)) {
+    return `${SESSION_COOKIE_NAME}=${val}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${maxAge}`;
+  }
+  return `${SESSION_COOKIE_NAME}=${val}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
+}
+
+function timingSafeTextEqual(a, b) {
+  const hashA = crypto.createHash('sha256').update(String(a || '')).digest();
+  const hashB = crypto.createHash('sha256').update(String(b || '')).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function getAuthState() {
+  const envPass = String(process.env.DASHBOARD_PASS || '').trim();
+  const envUser = String(process.env.DASHBOARD_USER || 'admin').trim();
+  if (envPass.length > 0) {
+    return { mode: 'env', username: envUser || 'admin', password: envPass };
+  }
+  if (fs.existsSync(AUTH_CONFIG_PATH)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(AUTH_CONFIG_PATH, 'utf8'));
+      if (parsed && typeof parsed.username === 'string' && typeof parsed.salt === 'string' && typeof parsed.hash === 'string') {
+        return { mode: 'claimed', username: parsed.username, salt: parsed.salt, hash: parsed.hash };
+      }
+    } catch {}
+  }
+  return { mode: 'setup_required', username: null };
+}
+
+function verifyPasswordAgainstState(inputPass, authState) {
+  const pwd = String(inputPass || '');
+  if (!pwd) return false;
+  if (authState.mode === 'env') {
+    return timingSafeTextEqual(pwd, authState.password);
+  }
+  if (authState.mode === 'claimed') {
+    try {
+      const derived = crypto.scryptSync(pwd, authState.salt, 64);
+      const expected = Buffer.from(authState.hash, 'hex');
+      if (derived.length !== expected.length) return false;
+      return crypto.timingSafeEqual(derived, expected);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function signSessionToken(username) {
+  const payload = {
+    u: String(username),
+    exp: Date.now() + SESSION_TTL_MS,
+    n: crypto.randomBytes(8).toString('hex')
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sigB64 = crypto.createHmac('sha256', SESSION_SECRET).update(payloadB64).digest('base64url');
+  return `${payloadB64}.${sigB64}`;
+}
+
+function verifySessionRequest(req, authState) {
+  if (!authState || authState.mode === 'setup_required') return null;
+  const cookies = parseCookies(req);
+  const rawToken = cookies[SESSION_COOKIE_NAME];
+  if (!rawToken || !rawToken.includes('.')) return null;
+  const [payloadB64, sigB64] = rawToken.split('.');
+  if (!payloadB64 || !sigB64) return null;
+  try {
+    const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(payloadB64).digest();
+    const actualSig = Buffer.from(sigB64, 'base64url');
+    if (expectedSig.length !== actualSig.length || !crypto.timingSafeEqual(expectedSig, actualSig)) {
+      return null;
+    }
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!payload || typeof payload.u !== 'string' || typeof payload.exp !== 'number') return null;
+    if (payload.exp <= Date.now()) return null;
+    if (!timingSafeTextEqual(payload.u.toLowerCase(), authState.username.toLowerCase())) return null;
+    return { username: authState.username };
+  } catch {
+    return null;
+  }
+}
+
+function verifySameOriginRequest(req) {
+  const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
+  const origin = req.headers.origin;
+  const referer = req.headers.referer;
+  const secFetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+  const xReqWith = req.headers['x-requested-with'];
+
+  if (origin) {
+    try {
+      const parsedOrigin = new URL(origin);
+      return parsedOrigin.host.toLowerCase() === rawHost;
+    } catch {
+      return false;
+    }
+  }
+  if (referer) {
+    try {
+      const parsedRef = new URL(referer);
+      return parsedRef.host.toLowerCase() === rawHost;
+    } catch {
+      return false;
+    }
+  }
+  if (secFetchSite === 'same-origin' || Boolean(xReqWith)) {
+    return true;
+  }
+  return false;
+}
+
+function readJsonBody(req, maxBytes = 16384) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    let aborted = false;
+    req.on('data', chunk => {
+      if (aborted) return;
+      body += chunk;
+      if (body.length > maxBytes) {
+        aborted = true;
+        reject(new Error('Payload too large'));
+      }
+    });
+    req.on('end', () => {
+      if (aborted) return;
+      try {
+        resolve(JSON.parse(body || '{}'));
+      } catch {
+        reject(new Error('Invalid JSON body'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function resolveInsideBase(baseDir, unsafeRelPath) {
+  const cleaned = String(unsafeRelPath || '').replace(/^[/\\]+/, '');
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(resolvedBase, cleaned);
+  if (resolvedTarget !== resolvedBase && !resolvedTarget.startsWith(resolvedBase + path.sep)) {
+    return null;
+  }
+  return resolvedTarget;
+}
+
+function renderAuthGateHtml(mode) {
+  const isSetup = mode === 'setup_required';
+  const badgeText = isSetup ? 'FIRST-TIME ADMIN SETUP' : 'PRIVATE ACCESS GATE';
+  const headingText = isSetup ? 'Initialize Dashboard Admin' : 'Football Broadcast Dashboard';
+  const subtitleText = isSetup
+    ? 'Create the operator username and password to lock your private dashboard. Your apps on masterdowns.com stay unaffected.'
+    : 'Enter your operator credentials to access live match tools, API diagnostics, and Banner Studio.';
+  const btnText = isSetup ? 'Create Admin & Unlock' : 'Sign In to Dashboard';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Access Gate — Football Broadcast Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #15254a 0%, #0b1329 55%, #060b18 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: #111a31;
+      border: 1px solid #243454;
+      border-radius: 14px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.08);
+    }
+    .gate-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .gate-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
+      flex-shrink: 0;
+    }
+    .gate-badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+    .gate-sub {
+      margin: 0 0 22px 0;
+      font-size: 0.87rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .field {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid #2b3c60;
+      background: #0a1022;
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    .btn-submit {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: #081226;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-submit:hover { background: #7dd3fc; transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .error-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 0.84rem;
+    }
+    .gate-foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #1e2b48;
+      font-size: 0.75rem;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="gate-card">
+    <div class="gate-top">
+      <div class="gate-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div>
+        <div class="gate-badge">${badgeText}</div>
+        <h1>${headingText}</h1>
+      </div>
+    </div>
+    <p class="gate-sub">${subtitleText}</p>
+    <div id="gate-error" class="error-box"></div>
+    <form id="gate-form" autocomplete="on">
+      <div class="field">
+        <label for="gate-user">Username</label>
+        <input id="gate-user" name="username" type="text" required minlength="2" maxlength="40" autocomplete="username" placeholder="e.g. ysf" autofocus>
+      </div>
+      <div class="field">
+        <label for="gate-pass">Password</label>
+        <input id="gate-pass" name="password" type="password" required minlength="6" autocomplete="${isSetup ? 'new-password' : 'current-password'}" placeholder="Enter password">
+      </div>
+      ${isSetup ? `
+      <div class="field">
+        <label for="gate-pass-confirm">Confirm Password</label>
+        <input id="gate-pass-confirm" name="confirmPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Repeat password">
+      </div>` : ''}
+      <button type="submit" id="gate-btn" class="btn-submit">${btnText}</button>
+    </form>
+    <div class="gate-foot">
+      <span>HTTP-Only Session Protection</span>
+      <span>[STEP 1 ACTIVE]</span>
+    </div>
+  </div>
+  <script>
+    const isSetupMode = ${isSetup ? 'true' : 'false'};
+    const form = document.getElementById('gate-form');
+    const errBox = document.getElementById('gate-error');
+    const btn = document.getElementById('gate-btn');
+
+    function showErr(msg) {
+      errBox.textContent = msg;
+      errBox.style.display = 'block';
+    }
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      errBox.style.display = 'none';
+      const username = document.getElementById('gate-user').value.trim();
+      const password = document.getElementById('gate-pass').value;
+      if (isSetupMode) {
+        const confirmVal = document.getElementById('gate-pass-confirm').value;
+        if (password !== confirmVal) {
+          showErr('Passwords do not match.');
+          return;
+        }
+      }
+      btn.disabled = true;
+      btn.textContent = isSetupMode ? 'Saving Admin...' : 'Verifying...';
+      try {
+        const endpoint = isSetupMode ? '/api/auth/setup' : '/api/auth/login';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showErr(data.error || 'Authentication failed.');
+          btn.disabled = false;
+          btn.textContent = ${JSON.stringify(btnText)};
+          return;
+        }
+        window.location.replace('/');
+      } catch (err) {
+        showErr('Connection error. Please try again.');
+        btn.disabled = false;
+        btn.textContent = ${JSON.stringify(btnText)};
+      }
+    });
+  </script>
+</body>
+</html>`;
+}
+
+const server = http.createServer(async (req, res) => {
+  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const reqPath = urlObj.pathname;
+  const authState = getAuthState();
+
+  // 1. Public Health Check (no sensitive data)
+  if (reqPath === '/api/health') {
+    const diag = loadDiagnostics();
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify({
+      status: 'ok',
+      time: new Date().toISOString(),
+      overall_health: diag.overall_health || 'UNKNOWN'
+    }));
     return;
   }
 
-  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const reqPath = urlObj.pathname;
+  // 2. Public Banner & Crest Assets (kept open for masterdowns.com apps during Step 1)
+  if ((req.method === 'GET' || req.method === 'HEAD') && (reqPath.startsWith('/banners/') || reqPath.startsWith('/assets/'))) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+    const relPath = reqPath.replace(/^\/+/, '');
+    let mediaPath = resolveInsideBase(__dirname, relPath);
+    if (!mediaPath || !fs.existsSync(mediaPath)) {
+      mediaPath = resolveInsideBase(path.join(__dirname, 'dist'), relPath);
+    }
+    if (!mediaPath || !fs.existsSync(mediaPath)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('404 Not Found');
+      return;
+    }
+    fs.stat(mediaPath, (err, stats) => {
+      if (err || !stats.isFile()) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('404 Not Found');
+        return;
+      }
+      const ext = path.extname(mediaPath).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Content-Length': stats.size,
+        'Cache-Control': 'public, max-age=300'
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      fs.createReadStream(mediaPath).pipe(res);
+    });
+    return;
+  }
+
+  // 3. Auth Endpoints
+  if (reqPath === '/api/auth/status' && req.method === 'GET') {
+    const sess = verifySessionRequest(req, authState);
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({
+      success: true,
+      authenticated: Boolean(sess),
+      mode: authState.mode,
+      user: sess ? sess.username : null
+    }));
+    return;
+  }
+
+  if (reqPath === '/api/auth/setup' && req.method === 'POST') {
+    if (!verifySameOriginRequest(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: 'Invalid request origin' }));
+      return;
+    }
+    if (authState.mode !== 'setup_required') {
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: 'Admin account is already configured' }));
+      return;
+    }
+    try {
+      const payload = await readJsonBody(req);
+      const username = String(payload.username || '').trim();
+      const password = String(payload.password || '');
+      if (username.length < 2 || username.length > 40 || !/^[a-zA-Z0-9._-]+$/.test(username)) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: false, error: 'Username must be 2-40 characters (letters, numbers, ., _, -).' }));
+        return;
+      }
+      if (password.length < 6 || password.length > 128) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: false, error: 'Password must be at least 6 characters.' }));
+        return;
+      }
+      const salt = crypto.randomBytes(16).toString('hex');
+      const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+      const record = { username, salt, hash, createdAt: new Date().toISOString() };
+      try {
+        fs.writeFileSync(AUTH_CONFIG_PATH, JSON.stringify(record, null, 2), { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+      } catch (wxErr) {
+        if (wxErr && wxErr.code === 'EEXIST') {
+          res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ success: false, error: 'Admin account is already configured' }));
+          return;
+        }
+        throw wxErr;
+      }
+      const token = signSessionToken(username);
+      appendActivityLog(req, 'ADMIN_SETUP', `Initialized private dashboard admin account (${username})`, username);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Set-Cookie': buildSessionCookie(token, req, false),
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify({ success: true, user: username }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/auth/login' && req.method === 'POST') {
+    if (!verifySameOriginRequest(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: 'Invalid request origin' }));
+      return;
+    }
+    if (authState.mode === 'setup_required') {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: 'Setup required before login' }));
+      return;
+    }
+    const ip = getClientIp(req);
+    const tracker = LOGIN_ATTEMPTS.get(ip) || { count: 0, lockedUntil: 0 };
+    if (tracker.lockedUntil > Date.now()) {
+      const waitSec = Math.ceil((tracker.lockedUntil - Date.now()) / 1000);
+      res.writeHead(429, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: `Too many attempts. Retry in ${waitSec}s.` }));
+      return;
+    }
+    try {
+      const payload = await readJsonBody(req);
+      const inputUser = String(payload.username || '').trim();
+      const inputPass = String(payload.password || '');
+      const userOk = timingSafeTextEqual(inputUser.toLowerCase(), authState.username.toLowerCase());
+      const passOk = verifyPasswordAgainstState(inputPass, authState);
+
+      if (!userOk || !passOk) {
+        tracker.count += 1;
+        if (tracker.count >= 6) {
+          tracker.lockedUntil = Date.now() + 5 * 60 * 1000;
+          tracker.count = 0;
+        }
+        LOGIN_ATTEMPTS.set(ip, tracker);
+        appendActivityLog(req, 'LOGIN_FAILED', `Rejected login attempt for user "${inputUser || 'unknown'}"`, inputUser || 'unknown');
+        res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ success: false, error: 'Invalid username or password.' }));
+        return;
+      }
+
+      LOGIN_ATTEMPTS.delete(ip);
+      const token = signSessionToken(authState.username);
+      appendActivityLog(req, 'LOGIN_SUCCESS', `Authenticated dashboard session started`, authState.username);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Set-Cookie': buildSessionCookie(token, req, false),
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify({ success: true, user: authState.username }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/auth/logout' && req.method === 'POST') {
+    if (!verifySameOriginRequest(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: 'Invalid request origin' }));
+      return;
+    }
+    const sess = verifySessionRequest(req, authState);
+    if (sess) {
+      appendActivityLog(req, 'LOGOUT', `Dashboard session signed out`, sess.username);
+    }
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Set-Cookie': buildSessionCookie('', req, true),
+      'Cache-Control': 'no-store'
+    });
+    res.end(JSON.stringify({ success: true }));
+    return;
+  }
+
+  if (reqPath === '/login' && req.method === 'GET') {
+    const sess = verifySessionRequest(req, authState);
+    if (sess) {
+      res.writeHead(302, { Location: '/' });
+      res.end();
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(renderAuthGateHtml(authState.mode));
+    return;
+  }
+
+  // 4. Enforce Session Authentication on ALL Dashboard Routes & APIs
+  const session = verifySessionRequest(req, authState);
+  if (!session) {
+    if (reqPath.startsWith('/api/') || /\.(json|js|css)$/i.test(reqPath)) {
+      res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ success: false, error: 'Authentication required' }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(renderAuthGateHtml(authState.mode));
+    return;
+  }
+
+  // CSRF check for cookie-authenticated mutations
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && !verifySameOriginRequest(req)) {
+    res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ success: false, error: 'Cross-site request blocked' }));
+    return;
+  }
 
   // API: Get Current Matches
   if (reqPath === '/api/matches') {
@@ -264,7 +890,7 @@ const server = http.createServer(async (req, res) => {
       const result = await fetchAllMatches();
       const matches = Array.isArray(result) ? result : (result.matches || []);
       const diagnostics = result.diagnostics || loadDiagnostics();
-      appendActivityLog(req, 'DIAG_PROBE', diagnostics.summary || `Diagnostic run checked ${matches.length} fixtures`);
+      appendActivityLog(req, 'DIAG_PROBE', diagnostics.summary || `Diagnostic run checked ${matches.length} fixtures`, session.username);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({
         success: true,
@@ -321,7 +947,7 @@ const server = http.createServer(async (req, res) => {
           req,
           payload.action || 'UPDATE_ACTION',
           payload.details || 'Operation executed on dashboard',
-          payload.user || 'ysf'
+          payload.user || session.username
         );
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ success: true, entry: logEntry }));
@@ -335,10 +961,9 @@ const server = http.createServer(async (req, res) => {
 
   // API: Get Client IP & Info
   if (reqPath === '/api/my-ip') {
-    const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
-    const clientIp = String(rawIp).split(',')[0].trim().replace(/^::ffff:/, '');
+    const clientIp = getClientIp(req);
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ip: clientIp, user: 'ysf' }));
+    res.end(JSON.stringify({ ip: clientIp, user: session.username }));
     return;
   }
 
@@ -353,7 +978,8 @@ const server = http.createServer(async (req, res) => {
       appendActivityLog(
         req,
         'START_UPDATE',
-        diagnostics.summary || `Synced ${matches.length} real fixtures`
+        diagnostics.summary || `Synced ${matches.length} real fixtures`,
+        session.username
       );
 
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
@@ -537,8 +1163,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         'Content-Type': contentType,
         'Content-Length': buf.length,
-        'Cache-Control': 'public, max-age=86400',
-        'Access-Control-Allow-Origin': '*'
+        'Cache-Control': 'public, max-age=86400'
       });
       res.end(buf);
     } catch (err) {
@@ -591,7 +1216,7 @@ const server = http.createServer(async (req, res) => {
           fs.writeFileSync(path.join(distBannersDir, filename), buf);
         }
 
-        appendActivityLog(req, 'BANNER_CREATE', `Generated custom banner ${filename} (${homeTeam} vs ${awayTeam})`);
+        appendActivityLog(req, 'BANNER_CREATE', `Generated custom banner ${filename} (${homeTeam} vs ${awayTeam})`, session.username);
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({
           success: true,
@@ -632,21 +1257,16 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // API: Health Check
-  if (reqPath === '/api/health') {
-    const diag = loadDiagnostics();
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({
-      status: 'ok',
-      time: new Date().toISOString(),
-      overall_health: diag.overall_health || 'UNKNOWN'
-    }));
-    return;
-  }
-
   if (reqPath.startsWith('/api/')) {
     res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ success: false, error: 'API endpoint not found' }));
+    return;
+  }
+
+  // Block direct access to server-side config files
+  if (reqPath === '/auth_config.json' || reqPath === '/.env' || reqPath === '/.env.example') {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('404 Not Found');
     return;
   }
 
@@ -655,14 +1275,14 @@ const server = http.createServer(async (req, res) => {
     staticPath = '/index.html';
   }
 
-  const safePath = path.normalize(staticPath).replace(/^(\.\.[\/\\])+/, '');
-  let filePath = path.join(__dirname, safePath);
+  const relPath = staticPath.replace(/^[/\\]+/, '');
+  let filePath = resolveInsideBase(__dirname, relPath);
 
-  if (!fs.existsSync(filePath)) {
-    const distPath = path.join(__dirname, 'dist', safePath);
-    if (fs.existsSync(distPath)) {
+  if (!filePath || !fs.existsSync(filePath)) {
+    const distPath = resolveInsideBase(path.join(__dirname, 'dist'), relPath);
+    if (distPath && fs.existsSync(distPath)) {
       filePath = distPath;
-    } else if (/\.(png|jpg|jpeg|webp|gif|svg|json|js|css|ico)$/i.test(safePath)) {
+    } else if (/\.(png|jpg|jpeg|webp|gif|svg|json|js|css|ico)$/i.test(relPath)) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('404 File Not Found');
       return;
