@@ -338,29 +338,38 @@ function verifySessionRequest(req, authState) {
 }
 
 function verifySameOriginRequest(req) {
-  const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
-  const origin = req.headers.origin;
-  const referer = req.headers.referer;
   const secFetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
-  const xReqWith = req.headers['x-requested-with'];
+  if (secFetchSite === 'cross-site') return false;
+  if (secFetchSite === 'same-origin') return true;
 
+  const hosts = new Set(
+    [req.headers['x-forwarded-host'], req.headers.host]
+      .filter(Boolean)
+      .map(v => String(v).split(',')[0].trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  const origin = req.headers.origin;
   if (origin) {
     try {
       const parsedOrigin = new URL(origin);
-      return parsedOrigin.host.toLowerCase() === rawHost;
+      if (hosts.has(parsedOrigin.host.toLowerCase())) return true;
     } catch {
       return false;
     }
   }
+
+  const referer = req.headers.referer;
   if (referer) {
     try {
       const parsedRef = new URL(referer);
-      return parsedRef.host.toLowerCase() === rawHost;
+      if (hosts.has(parsedRef.host.toLowerCase())) return true;
     } catch {
       return false;
     }
   }
-  if (secFetchSite === 'same-origin' || Boolean(xReqWith)) {
+
+  if (Boolean(req.headers['x-requested-with'])) {
     return true;
   }
   return false;
