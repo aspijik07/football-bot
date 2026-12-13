@@ -454,6 +454,11 @@
         .badge-brazil { background: #bbf7d0; color: #14532d; border: 1px solid #86efac; }        /* Light/Soft Green for ALL Brazilian competitions */
         .badge-libertadores { background: #fef08a; color: #a16207; border: 1px solid #facc15; }  /* Yellow */
         .badge-sudamericana { background: #e9d5ff; color: #7e22ce; border: 1px solid #d8b4fe; }   /* Purple */
+        .badge-nationsleague { background: #bae6fd; color: #0369a1; border: 1px solid #38bdf8; }  /* Sky Blue */
+        .badge-laliga { background: #fecaca; color: #991b1b; border: 1px solid #f87171; }         /* Crimson Red - La Liga ES */
+        .badge-premier { background: #ddd6fe; color: #5b21b6; border: 1px solid #a78bfa; }        /* Royal Purple - Premier League */
+        .badge-ligue1 { background: #bfdbfe; color: #1e3a8a; border: 1px solid #60a5fa; }         /* Electric Blue - Ligue 1 FR */
+        .badge-ucl { background: #c7d2fe; color: #1e1b4b; border: 1px solid #818cf8; }            /* Midnight Indigo - Champions League */
         .badge-default { background: #334155; color: #cbd5e1; }
 
         /* Status Colors */
@@ -2427,7 +2432,7 @@
                 <p>Live South American & Continental Coverage — Verified Real-Time Feeds</p>
             </div>
             <div class="header-actions">
-                <button class="btn-toggle-sidebar" onclick="toggleSidebar()">League Filters (<span id="btn-active-count">7</span>)</button>
+                <button class="btn-toggle-sidebar" onclick="toggleSidebar()">League Filters (<span id="btn-active-count">11</span>)</button>
                 <button class="btn-banner-studio" onclick="openBannerStudio()" title="Generate Custom 640x380 Site-Style Match Banners for Clubs or National Teams">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                     <span>Banner Studio</span>
@@ -2477,7 +2482,7 @@
                     <h3 class="sidebar-title">
                         <span>LEAGUE FILTERS</span>
                     </h3>
-                    <span class="sidebar-active-pill" id="sidebar-active-pill">7 active</span>
+                    <span class="sidebar-active-pill" id="sidebar-active-pill">11 active</span>
                 </div>
                 <div class="sidebar-actions">
                     <button type="button" class="btn-filter-action" onclick="selectAllLeagues(true)">Select All</button>
@@ -2517,6 +2522,26 @@
         <label class="sidebar-league-item" for="filter-UEFA Nations League">
             <input type="checkbox" id="filter-UEFA Nations League" class="league-checkbox" value="UEFA Nations League" checked onchange="filterLeagues()">
             <span class="badge badge-nationsleague sidebar-badge-chip">UEFA Nations League</span>
+            <span class="league-count-tag">0</span>
+        </label>
+        <label class="sidebar-league-item" for="filter-La Liga ES">
+            <input type="checkbox" id="filter-La Liga ES" class="league-checkbox" value="La Liga ES" checked onchange="filterLeagues()">
+            <span class="badge badge-laliga sidebar-badge-chip">La Liga ES</span>
+            <span class="league-count-tag">0</span>
+        </label>
+        <label class="sidebar-league-item" for="filter-Premier League">
+            <input type="checkbox" id="filter-Premier League" class="league-checkbox" value="Premier League" checked onchange="filterLeagues()">
+            <span class="badge badge-premier sidebar-badge-chip">Premier League</span>
+            <span class="league-count-tag">0</span>
+        </label>
+        <label class="sidebar-league-item" for="filter-Ligue 1 FR">
+            <input type="checkbox" id="filter-Ligue 1 FR" class="league-checkbox" value="Ligue 1 FR" checked onchange="filterLeagues()">
+            <span class="badge badge-ligue1 sidebar-badge-chip">Ligue 1 FR</span>
+            <span class="league-count-tag">0</span>
+        </label>
+        <label class="sidebar-league-item" for="filter-UEFA Champions League">
+            <input type="checkbox" id="filter-UEFA Champions League" class="league-checkbox" value="UEFA Champions League" checked onchange="filterLeagues()">
+            <span class="badge badge-ucl sidebar-badge-chip">UEFA Champions League</span>
             <span class="league-count-tag">0</span>
         </label>
                 </div>
@@ -2834,6 +2859,10 @@
                             <option value="copa_libertadores">CONMEBOL Libertadores (Black / Gold)</option>
                             <option value="copa_sudamericana">CONMEBOL Sudamericana (Deep Navy / Sky)</option>
                             <option value="nationsleague">UEFA Nations League (Royal Blue / Gold)</option>
+                            <option value="laliga_es">Spain — La Liga ES (Crimson / Gold)</option>
+                            <option value="premier_league">England — Premier League (Royal Purple / Neon)</option>
+                            <option value="ligue1_fr">France — Ligue 1 FR (Electric Blue / Lime)</option>
+                            <option value="uefa_champions_league">UEFA Champions League (Midnight Starball / Silver)</option>
                             <option value="copa_argentina">Copa Argentina (Steel Blue / Silver)</option>
                             <option value="copa_do_brasil">Copa do Brasil (Emerald / Silver)</option>
                             <option value="international">International / National Teams (Navy / Gold)</option>
@@ -4360,19 +4389,27 @@
                 const copyTarget = m.home_logo || m.away_logo || '';
                 const copyBtn = copyTarget ? `<button type="button" class="btn-copy-crest" onclick="copyDirectUrl('${copyTarget}', this, event)" title="Copy image URL to clipboard">📋 Copy URL</button>` : '';
                 const isShared = (m.is_shared_league !== undefined) ? Boolean(m.is_shared_league) : /libertadores|sudamericana|nations league|recopa/i.test(`${m.league || ''} ${m.country || ''}`);
+                const ccLowerRow = (m.country || '').toLowerCase();
+                const lgLowerRow = (m.league || '').toLowerCase();
+                const isEuropeanLeagueRow = ['spain', 'england', 'france'].includes(ccLowerRow) || lgLowerRow.includes('champions league') || lgLowerRow.includes('la liga') || lgLowerRow.includes('premier league') || lgLowerRow.includes('ligue 1');
+
                 let channelsArg = Array.isArray(m.channels_arg) ? m.channels_arg : [];
                 let channelsBra = Array.isArray(m.channels_bra) ? m.channels_bra : [];
+                let channelsEuro = [];
 
-                if (channelsArg.length === 0 && channelsBra.length === 0) {
+                if (isEuropeanLeagueRow) {
+                    const rawEuro = (m.channels && m.channels.length > 0) ? m.channels : (m.all_unique_channels || []);
+                    channelsEuro = rawEuro.filter(Boolean);
+                    channelsArg = [];
+                    channelsBra = [];
+                } else if (channelsArg.length === 0 && channelsBra.length === 0) {
                     const rawList = (m.channels && m.channels.length > 0) ? m.channels : (m.all_unique_channels || []);
-                    const lg = (m.league || '').toLowerCase();
-                    const cc = (m.country || '').toLowerCase();
-                    const full = `${cc} ${lg}`;
+                    const full = `${ccLowerRow} ${lgLowerRow}`;
 
                     if (isShared) {
                         channelsArg = rawList.length > 0 ? rawList : [];
                         channelsBra = [];
-                    } else if (full.includes('brazil') || full.includes('brasil') || lg.includes('série a') || lg.includes('serie a') || lg.includes('copa do brasil') || lg.includes('paulistão')) {
+                    } else if (full.includes('brazil') || full.includes('brasil') || lgLowerRow.includes('série a') || lgLowerRow.includes('serie a') || lgLowerRow.includes('copa do brasil') || lgLowerRow.includes('paulistão')) {
                         channelsBra = rawList.length > 0 ? rawList : [];
                         channelsArg = [];
                     } else {
@@ -4380,10 +4417,8 @@
                         channelsBra = [];
                     }
                 } else if (!isShared) {
-                    const lg = (m.league || '').toLowerCase();
-                    const cc = (m.country || '').toLowerCase();
-                    const full = `${cc} ${lg}`;
-                    if (full.includes('brazil') || full.includes('brasil') || lg.includes('série a') || lg.includes('serie a') || lg.includes('copa do brasil')) {
+                    const full = `${ccLowerRow} ${lgLowerRow}`;
+                    if (full.includes('brazil') || full.includes('brasil') || lgLowerRow.includes('série a') || lgLowerRow.includes('serie a') || lgLowerRow.includes('copa do brasil')) {
                         channelsArg = [];
                     } else {
                         channelsBra = [];
@@ -4392,9 +4427,13 @@
 
                 const argSpans = channelsArg.map(c => formatChannelPill(c, 'arg')).join(' ');
                 const braSpans = channelsBra.map(c => formatChannelPill(c, 'bra')).join(' ');
+                const euroSpans = channelsEuro.map(c => formatChannelPill(c, '')).join(' ');
 
                 let channelsHtml = '';
-                if (isShared) {
+                if (isEuropeanLeagueRow) {
+                    const euroPrefix = ccLowerRow === 'spain' ? 'ES:' : (ccLowerRow === 'england' ? 'ENG:' : (ccLowerRow === 'france' ? 'FR:' : 'UCL:'));
+                    channelsHtml = `<div class="channels-col"><span class="country-tag-hdr">${euroPrefix}</span><div class="channel-pill-stack">${euroSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
+                } else if (isShared) {
                     const leftCol = `<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">${argSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
                     const rightCol = `<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">${braSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
                     channelsHtml = `<div style="display:flex; gap:14px; align-items:flex-start;">${leftCol}${rightCol}</div>`;
@@ -4789,6 +4828,46 @@
                 bg_mid: '#0e1c38',
                 bg_bot: '#0f1e46',
                 ribbons: ['#38bdf8', '#0284c7', '#f59e0b']
+            },
+            laliga_es: {
+                label: 'LA LIGA ES',
+                trophy: './assets/trophies/trophy_laliga.png',
+                color: '#ef4444',
+                accent: '#fbbf24',
+                bg_top: '#1a070b',
+                bg_mid: '#3b0d14',
+                bg_bot: '#110508',
+                ribbons: ['#ef4444', '#fbbf24', '#f87171']
+            },
+            premier_league: {
+                label: 'PREMIER LEAGUE',
+                trophy: './assets/trophies/trophy_premierleague.png',
+                color: '#a855f7',
+                accent: '#00ff87',
+                bg_top: '#140726',
+                bg_mid: '#2e1054',
+                bg_bot: '#0b0416',
+                ribbons: ['#a855f7', '#00ff87', '#38bdf8']
+            },
+            ligue1_fr: {
+                label: 'LIGUE 1 FR',
+                trophy: './assets/trophies/trophy_ligue1.png',
+                color: '#3b82f6',
+                accent: '#cdfb0a',
+                bg_top: '#061026',
+                bg_mid: '#0d2454',
+                bg_bot: '#040917',
+                ribbons: ['#3b82f6', '#cdfb0a', '#60a5fa']
+            },
+            uefa_champions_league: {
+                label: 'CHAMPIONS LEAGUE',
+                trophy: './assets/trophies/trophy_ucl.png',
+                color: '#60a5fa',
+                accent: '#e2e8f0',
+                bg_top: '#040b24',
+                bg_mid: '#0b1d52',
+                bg_bot: '#020614',
+                ribbons: ['#60a5fa', '#e2e8f0', '#38bdf8']
             },
             copa_argentina: {
                 label: 'COPA ARGENTINA',

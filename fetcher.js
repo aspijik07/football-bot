@@ -19,7 +19,11 @@ const ESPN_LEAGUES = [
   { slug: 'conmebol.libertadores', league: 'Copa Libertadores', country: 'South America', badgeClass: 'badge-libertadores' },
   { slug: 'conmebol.sudamericana', league: 'Copa Sudamericana', country: 'South America', badgeClass: 'badge-sudamericana' },
   { slug: 'conmebol.recopa', league: 'Recopa Sudamericana', country: 'South America', badgeClass: 'badge-libertadores' },
-  { slug: 'uefa.nations', league: 'UEFA Nations League', country: 'Europe', badgeClass: 'badge-nationsleague' }
+  { slug: 'uefa.nations', league: 'UEFA Nations League', country: 'Europe', badgeClass: 'badge-nationsleague' },
+  { slug: 'esp.1', league: 'La Liga ES', country: 'Spain', badgeClass: 'badge-laliga' },
+  { slug: 'eng.1', league: 'Premier League', country: 'England', badgeClass: 'badge-premier' },
+  { slug: 'fra.1', league: 'Ligue 1 FR', country: 'France', badgeClass: 'badge-ligue1' },
+  { slug: 'uefa.champions', league: 'UEFA Champions League', country: 'Europe', badgeClass: 'badge-ucl' }
 ];
 
 const TEAM_CANON_MAP = {
@@ -123,6 +127,34 @@ export function getLeagueBadgeInfo(leagueName, countryName) {
   const cc = (countryName || '').toLowerCase();
   const full = `${cc} ${lg}`;
 
+  if (
+    lg.includes('champions league') &&
+    !['women', 'femenina', 'youth', 'u19', 'u21', 'afc', 'caf', 'concacaf', 'ofc', 'asia', 'africa', 'arab'].some(x => full.includes(x))
+  ) {
+    return { badgeClass: 'badge-ucl', cleanLeague: 'UEFA Champions League', cleanCountry: 'Europe' };
+  }
+  if (
+    (['esp', 'spain', 'españa', 'espana'].some(k => cc.includes(k)) || lg.includes('laliga') || lg.includes('la liga es')) &&
+    ['laliga', 'la liga', 'primera división', 'primera division'].some(k => lg.includes(k)) &&
+    !['laliga 2', 'laliga2', 'hypermotion', 'segunda', 'femenina', 'women', 'liga f', 'rfef'].some(x => lg.includes(x))
+  ) {
+    return { badgeClass: 'badge-laliga', cleanLeague: 'La Liga ES', cleanCountry: 'Spain' };
+  }
+  if (
+    ['eng', 'england', 'gbr'].some(k => cc.includes(k)) &&
+    lg.includes('premier league') &&
+    !['2', 'u21', 'u18', 'women', 'wsl', 'cup', 'international', 'pl2'].some(x => lg.includes(x))
+  ) {
+    return { badgeClass: 'badge-premier', cleanLeague: 'Premier League', cleanCountry: 'England' };
+  }
+  if (
+    ['fra', 'france'].some(k => cc.includes(k)) &&
+    lg.includes('ligue 1') &&
+    !['ligue 2', 'women', 'féminine', 'feminine', 'premiere ligue', 'arkema', 'national'].some(x => lg.includes(x))
+  ) {
+    return { badgeClass: 'badge-ligue1', cleanLeague: 'Ligue 1 FR', cleanCountry: 'France' };
+  }
+
   if (lg.includes('nations league') || lg.includes('uefa nations league') || full.includes('nations league')) {
     return { badgeClass: 'badge-nationsleague', cleanLeague: 'UEFA Nations League', cleanCountry: 'Europe' };
   }
@@ -162,6 +194,37 @@ export function isTargetMatch(leagueName, countryName) {
   if (lg.includes('copa paulista') || full.includes('copa paulista')) return false;
 
   if (lg.includes('nations league') || lg.includes('uefa nations league') || full.includes('nations league')) {
+    return true;
+  }
+
+  if (
+    lg.includes('champions league') &&
+    !['women', 'femenina', 'youth', 'u19', 'u21', 'afc', 'caf', 'concacaf', 'ofc', 'asia', 'africa', 'arab'].some(x => full.includes(x))
+  ) {
+    return true;
+  }
+
+  if (
+    (['esp', 'spain', 'españa', 'espana'].some(k => cc.includes(k)) || lg.includes('laliga') || lg.includes('la liga es')) &&
+    ['laliga', 'la liga', 'primera división', 'primera division'].some(k => lg.includes(k)) &&
+    !['laliga 2', 'laliga2', 'hypermotion', 'segunda', 'femenina', 'women', 'liga f', 'rfef'].some(x => lg.includes(x))
+  ) {
+    return true;
+  }
+
+  if (
+    ['eng', 'england', 'gbr'].some(k => cc.includes(k)) &&
+    lg.includes('premier league') &&
+    !['2', 'u21', 'u18', 'women', 'wsl', 'cup', 'international', 'pl2'].some(x => lg.includes(x))
+  ) {
+    return true;
+  }
+
+  if (
+    ['fra', 'france'].some(k => cc.includes(k)) &&
+    lg.includes('ligue 1') &&
+    !['ligue 2', 'women', 'féminine', 'feminine', 'premiere ligue', 'arkema', 'national'].some(x => lg.includes(x))
+  ) {
     return true;
   }
 
@@ -1034,6 +1097,10 @@ export async function fetchEspnMatches(nowRef, diagnostics = []) {
           cleanCountry === 'Argentina' && espnBroadcasts.length ? espnBroadcasts : null,
           cleanCountry === 'Brazil' && espnBroadcasts.length ? espnBroadcasts : null
         );
+        const isEuropeanDomesticOrUcl = ['Spain', 'England', 'France', 'Europe'].includes(cleanCountry);
+        const initialChannels = isEuropeanDomesticOrUcl
+          ? [...new Set(espnBroadcasts)]
+          : [...cat.channels_arg, ...cat.channels_bra];
 
         const fixtureItem = {
           day: dayLabel,
@@ -1058,7 +1125,7 @@ export async function fetchEspnMatches(nowRef, diagnostics = []) {
           is_shared_league: cat.is_shared_league,
           channels_arg: cat.channels_arg,
           channels_bra: cat.channels_bra,
-          channels: [...cat.channels_arg, ...cat.channels_bra],
+          channels: initialChannels,
           banner_url: generateBannerUrl(homeName, awayName),
           banner_title: `${homeName} vs ${awayName}`,
           banner_source_site: 'github.io',
@@ -1550,35 +1617,47 @@ export async function fetchAllMatches() {
   // - Brazil (channels_bra): strictly from FutebolNaTV (jogos-hoje / jogos-amanha)
   // - Argentina (channels_arg): strictly from LiveSoccerTV (/match/ International Coverage) with TyC Sports Agenda backup
   for (const m of combinedMatches) {
-    for (const tv of futebolNaTvListings) {
-      if (matchFixtureTeams(m.home_team, m.away_team, tv.home_team, tv.away_team) && tv.channels.length > 0) {
-        m.channels_bra = [...new Set(tv.channels)];
-        m.bra_channel_source = tv.source || 'futebolnatv.com.br';
-        break;
-      }
-    }
+    const isBraEligible = m.country === 'Brazil' || m.is_shared_league;
+    const isArgEligible = m.country === 'Argentina' || m.is_shared_league;
 
-    let argMatched = false;
-    for (const lstv of liveSoccerTvListings) {
-      if (matchFixtureTeams(m.home_team, m.away_team, lstv.home_team, lstv.away_team) && lstv.channels.length > 0) {
-        m.channels_arg = [...new Set(lstv.channels)];
-        m.arg_channel_source = lstv.source || 'livesoccertv.com';
-        argMatched = true;
-        break;
-      }
-    }
-
-    if (!argMatched) {
-      for (const tyc of tycArgListings) {
-        if (matchFixtureTeams(m.home_team, m.away_team, tyc.home_team, tyc.away_team) && tyc.channels.length > 0) {
-          m.channels_arg = [...new Set(tyc.channels)];
-          m.arg_channel_source = tyc.source || 'tycsports.com';
+    if (isBraEligible) {
+      for (const tv of futebolNaTvListings) {
+        if (matchFixtureTeams(m.home_team, m.away_team, tv.home_team, tv.away_team) && tv.channels.length > 0) {
+          m.channels_bra = [...new Set(tv.channels)];
+          m.bra_channel_source = tv.source || 'futebolnatv.com.br';
           break;
         }
       }
     }
 
-    m.channels = [...new Set([...(m.channels_arg || []), ...(m.channels_bra || [])])];
+    if (isArgEligible) {
+      let argMatched = false;
+      for (const lstv of liveSoccerTvListings) {
+        if (matchFixtureTeams(m.home_team, m.away_team, lstv.home_team, lstv.away_team) && lstv.channels.length > 0) {
+          m.channels_arg = [...new Set(lstv.channels)];
+          m.arg_channel_source = lstv.source || 'livesoccertv.com';
+          argMatched = true;
+          break;
+        }
+      }
+
+      if (!argMatched) {
+        for (const tyc of tycArgListings) {
+          if (matchFixtureTeams(m.home_team, m.away_team, tyc.home_team, tyc.away_team) && tyc.channels.length > 0) {
+            m.channels_arg = [...new Set(tyc.channels)];
+            m.arg_channel_source = tyc.source || 'tycsports.com';
+            break;
+          }
+        }
+      }
+    }
+
+    const mergedArgBra = [...new Set([...(m.channels_arg || []), ...(m.channels_bra || [])])];
+    if (mergedArgBra.length > 0) {
+      m.channels = mergedArgBra;
+    } else if (!Array.isArray(m.channels)) {
+      m.channels = [];
+    }
   }
 
   // Deduplicate matches & validate strictly (ZERO fake matches ever invented)

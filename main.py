@@ -96,6 +96,10 @@ ESPN_LEAGUES = [
     {"slug": "conmebol.sudamericana", "league": "Copa Sudamericana", "country": "South America", "badge_class": "badge-sudamericana"},
     {"slug": "conmebol.recopa", "league": "Recopa Sudamericana", "country": "South America", "badge_class": "badge-libertadores"},
     {"slug": "uefa.nations", "league": "UEFA Nations League", "country": "Europe", "badge_class": "badge-nationsleague"},
+    {"slug": "esp.1", "league": "La Liga ES", "country": "Spain", "badge_class": "badge-laliga"},
+    {"slug": "eng.1", "league": "Premier League", "country": "England", "badge_class": "badge-premier"},
+    {"slug": "fra.1", "league": "Ligue 1 FR", "country": "France", "badge_class": "badge-ligue1"},
+    {"slug": "uefa.champions", "league": "UEFA Champions League", "country": "Europe", "badge_class": "badge-ucl"},
 ]
 
 BANNERS_DIR = os.path.join(BASE_DIR, "banners")
@@ -119,7 +123,11 @@ LEAGUE_THEMES: Dict[str, Dict[str, Any]] = {
 }
 
 TROPHY_ICONS: Dict[str, str] = {
-    "nationsleague": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/9806.png"
+    "nationsleague": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/9806.png",
+    "laliga_es": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/87.png",
+    "premier_league": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/47.png",
+    "ligue1_fr": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/53.png",
+    "uefa_champions_league": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/42.png"
 }
 
 TROPHY_CONFIG: Dict[str, Dict[str, Any]] = {
@@ -206,6 +214,54 @@ TROPHY_CONFIG: Dict[str, Dict[str, Any]] = {
         "bg_mid": "#132238",
         "bg_bot": "#070c14",
         "ribbons": ["#94a3b8", "#e2e8f0", "#475569", "#38bdf8"]
+    },
+    "laliga_es": {
+        "filename": "trophy_laliga.png",
+        "url": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/87.png",
+        "fallback_logo": "https://images.fotmob.com/image_resources/logo/leaguelogo/87.png",
+        "label": "LA LIGA ES",
+        "color": "#ef4444",
+        "accent": "#fbbf24",
+        "bg_top": "#1a070b",
+        "bg_mid": "#3b0d14",
+        "bg_bot": "#110508",
+        "ribbons": ["#ef4444", "#fbbf24", "#f87171", "#ffffff"]
+    },
+    "premier_league": {
+        "filename": "trophy_premierleague.png",
+        "url": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/47.png",
+        "fallback_logo": "https://images.fotmob.com/image_resources/logo/leaguelogo/47.png",
+        "label": "PREMIER LEAGUE",
+        "color": "#a855f7",
+        "accent": "#00ff87",
+        "bg_top": "#140726",
+        "bg_mid": "#2e1054",
+        "bg_bot": "#0b0416",
+        "ribbons": ["#a855f7", "#00ff87", "#38bdf8", "#ffffff"]
+    },
+    "ligue1_fr": {
+        "filename": "trophy_ligue1.png",
+        "url": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/53.png",
+        "fallback_logo": "https://images.fotmob.com/image_resources/logo/leaguelogo/53.png",
+        "label": "LIGUE 1 FR",
+        "color": "#3b82f6",
+        "accent": "#cdfb0a",
+        "bg_top": "#061026",
+        "bg_mid": "#0d2454",
+        "bg_bot": "#040917",
+        "ribbons": ["#3b82f6", "#cdfb0a", "#60a5fa", "#ffffff"]
+    },
+    "uefa_champions_league": {
+        "filename": "trophy_ucl.png",
+        "url": "https://images.fotmob.com/image_resources/logo/leaguelogo/sub/42.png",
+        "fallback_logo": "https://images.fotmob.com/image_resources/logo/leaguelogo/42.png",
+        "label": "CHAMPIONS LEAGUE",
+        "color": "#60a5fa",
+        "accent": "#e2e8f0",
+        "bg_top": "#040b24",
+        "bg_mid": "#0b1d52",
+        "bg_bot": "#020614",
+        "ribbons": ["#60a5fa", "#e2e8f0", "#38bdf8", "#ffffff"]
     }
 }
 
@@ -220,6 +276,10 @@ SIDEBAR_FILTER_LEAGUES = [
     {"name": "Copa Argentina", "badge_class": "badge-argentina", "country": "Argentina"},
     {"name": "Copa do Brasil", "badge_class": "badge-brazil", "country": "Brazil"},
     {"name": "UEFA Nations League", "badge_class": "badge-nationsleague", "country": "Europe"},
+    {"name": "La Liga ES", "badge_class": "badge-laliga", "country": "Spain"},
+    {"name": "Premier League", "badge_class": "badge-premier", "country": "England"},
+    {"name": "Ligue 1 FR", "badge_class": "badge-ligue1", "country": "France"},
+    {"name": "UEFA Champions League", "badge_class": "badge-ucl", "country": "Europe"},
 ]
 
 STOP_WORDS = {
@@ -625,6 +685,14 @@ def get_trophy_key(league_name: str, country_name: str) -> str:
     cc = (country_name or "").lower()
     full = f"{cc} {lg}"
 
+    if "champions league" in lg and not any(x in full for x in ["women", "femenina", "youth", "u19", "u21", "afc", "caf", "concacaf", "ofc", "asia", "africa", "arab"]):
+        return "uefa_champions_league"
+    if (any(k in cc for k in ["esp", "spain", "españa", "espana"]) or "laliga" in lg or "la liga es" in lg) and any(k in lg for k in ["laliga", "la liga", "primera división", "primera division"]):
+        return "laliga_es"
+    if any(k in cc for k in ["eng", "england", "gbr"]) and "premier league" in lg:
+        return "premier_league"
+    if any(k in cc for k in ["fra", "france"]) and "ligue 1" in lg:
+        return "ligue1_fr"
     if "nations league" in lg or "uefa nations league" in lg or "nations league" in full:
         return "nationsleague"
     if "libertadores" in lg or "libertadores" in full:
@@ -1089,6 +1157,29 @@ def get_league_badge_info(league_name: str, country_name: str) -> Dict[str, str]
     cc = (country_name or "").lower()
     full = f"{cc} {lg}"
 
+    if (
+        "champions league" in lg
+        and not any(x in full for x in ["women", "femenina", "youth", "u19", "u21", "afc", "caf", "concacaf", "ofc", "asia", "africa", "arab"])
+    ):
+        return {"badge_class": "badge-ucl", "clean_league": "UEFA Champions League", "clean_country": "Europe"}
+    if (
+        (any(k in cc for k in ["esp", "spain", "españa", "espana"]) or "laliga" in lg or "la liga es" in lg)
+        and any(k in lg for k in ["laliga", "la liga", "primera división", "primera division"])
+        and not any(x in lg for x in ["laliga 2", "laliga2", "hypermotion", "segunda", "femenina", "women", "liga f", "rfef"])
+    ):
+        return {"badge_class": "badge-laliga", "clean_league": "La Liga ES", "clean_country": "Spain"}
+    if (
+        any(k in cc for k in ["eng", "england", "gbr"])
+        and "premier league" in lg
+        and not any(x in lg for x in ["2", "u21", "u18", "women", "wsl", "cup", "international", "pl2"])
+    ):
+        return {"badge_class": "badge-premier", "clean_league": "Premier League", "clean_country": "England"}
+    if (
+        any(k in cc for k in ["fra", "france"])
+        and "ligue 1" in lg
+        and not any(x in lg for x in ["ligue 2", "women", "féminine", "feminine", "premiere ligue", "arkema", "national"])
+    ):
+        return {"badge_class": "badge-ligue1", "clean_league": "Ligue 1 FR", "clean_country": "France"}
     if "nations league" in lg or "uefa nations league" in lg or "nations league" in full:
         return {"badge_class": "badge-nationsleague", "clean_league": "UEFA Nations League", "clean_country": "Europe", "badgeClass": "badge-nationsleague", "cleanLeague": "UEFA Nations League", "cleanCountry": "Europe"}
     if "libertadores" in lg or "libertadores" in full:
@@ -1111,8 +1202,9 @@ def get_league_badge_info(league_name: str, country_name: str) -> Dict[str, str]
 
 def is_target_match(league_name: str, country_name: str) -> bool:
     """
-    Checks if a fixture belongs to targeted South American competitions.
-    Strictly excludes Copa Paulista and non-target countries (e.g. Italy, Spain, England).
+    Checks if a fixture belongs to targeted competitions.
+    Includes Argentina, Brazil, CONMEBOL, UEFA Nations League, La Liga ES, Premier League, Ligue 1 FR, and UEFA Champions League.
+    Strictly excludes Copa Paulista, lower/women/youth divisions, and non-target countries.
     """
     lg = (league_name or "").lower()
     cc = (country_name or "").lower()
@@ -1126,7 +1218,38 @@ def is_target_match(league_name: str, country_name: str) -> bool:
     if "nations league" in lg or "uefa nations league" in lg or "nations league" in full:
         return True
 
-    # Reject European and non-target countries
+    # UEFA Champions League (exclude AFC/CAF/CONCACAF/Women/Youth)
+    if (
+        "champions league" in lg
+        and not any(x in full for x in ["women", "femenina", "youth", "u19", "u21", "afc", "caf", "concacaf", "ofc", "asia", "africa", "arab"])
+    ):
+        return True
+
+    # La Liga ES (Spain top flight only)
+    if (
+        (any(k in cc for k in ["esp", "spain", "españa", "espana"]) or "laliga" in lg or "la liga es" in lg)
+        and any(k in lg for k in ["laliga", "la liga", "primera división", "primera division"])
+        and not any(x in lg for x in ["laliga 2", "laliga2", "hypermotion", "segunda", "femenina", "women", "liga f", "rfef"])
+    ):
+        return True
+
+    # Premier League (England top flight only)
+    if (
+        any(k in cc for k in ["eng", "england", "gbr"])
+        and "premier league" in lg
+        and not any(x in lg for x in ["2", "u21", "u18", "women", "wsl", "cup", "international", "pl2"])
+    ):
+        return True
+
+    # Ligue 1 FR (France top flight only)
+    if (
+        any(k in cc for k in ["fra", "france"])
+        and "ligue 1" in lg
+        and not any(x in lg for x in ["ligue 2", "women", "féminine", "feminine", "premiere ligue", "arkema", "national"])
+    ):
+        return True
+
+    # Reject other European and non-target countries
     non_target_cc = ["ita", "italy", "italia", "esp", "spain", "españa", "eng", "england", "ger", "germany", "fra", "france", "por", "portugal", "ned", "saudi", "mex"]
     if any(k in cc for k in non_target_cc):
         return False
@@ -2163,6 +2286,28 @@ def cross_verify_matches_with_sources(
         away = m.get("away_team", "")
         league = m.get("league", "")
         country = m.get("country", "")
+        cc_low = country.lower()
+        lg_low = league.lower()
+
+        is_euro_club = (
+            cc_low in ["spain", "england", "france"]
+            or "champions league" in lg_low
+            or "la liga" in lg_low
+            or "premier league" in lg_low
+            or "ligue 1" in lg_low
+        )
+
+        if is_euro_club:
+            m["is_shared_league"] = False
+            m["channels_arg"] = []
+            m["channels_bra"] = []
+            existing_ch = [c for c in (m.get("channels") or m.get("all_unique_channels") or []) if c]
+            dedup_ch = list(dict.fromkeys(existing_ch))
+            m["channels"] = dedup_ch
+            m["all_unique_channels"] = dedup_ch
+            if is_valid_fixture(m):
+                verified.append(m)
+            continue
 
         matched_channels_arg: List[str] = []
         matched_channels_bra: List[str] = []
@@ -2553,11 +2698,12 @@ def fetch_fotmob_matches(target_date: datetime, day_label: str) -> List[Dict[str
                     home_logo = f"https://images.fotmob.com/image_resources/logo/teamlogo/{home_id}.png" if home_id else DEFAULT_CREST
                     away_logo = f"https://images.fotmob.com/image_resources/logo/teamlogo/{away_id}.png" if away_id else DEFAULT_CREST
 
+                    is_euro_club = badge_info["clean_country"] in ["Spain", "England", "France"] or badge_info["clean_league"] == "UEFA Champions League"
                     is_brazil = (badge_info["clean_country"] == "Brazil")
-                    banner_site = "ogol.com.br" if is_brazil else "zerozero.com.ar"
+                    banner_site = "github.io" if is_euro_club else ("ogol.com.br" if is_brazil else "zerozero.com.ar")
                     h_clean = normalize_team(home_name)[:10]
                     a_clean = normalize_team(away_name)[:10]
-                    default_cdn_banner = f"https://cdn-img.staticzz.com/img/noticias/jogos/{h_clean}_{a_clean}.jpg"
+                    default_cdn_banner = f"./banners/{normalize_team(home_name)}_{normalize_team(away_name)}.jpg" if is_euro_club else f"https://cdn-img.staticzz.com/img/noticias/jogos/{h_clean}_{a_clean}.jpg"
 
                     fixture_obj = {
                         "day": day_label.lower(),
@@ -2580,7 +2726,7 @@ def fetch_fotmob_matches(target_date: datetime, day_label: str) -> List[Dict[str
                         "banner_title": f"{home_name} vs {away_name}",
                         "banner_source_site": banner_site,
                         "has_scraped_banner": True,
-                        "all_unique_channels": ["ESPN Premium", "TNT Sports", "TyC Sports", "Star+"],
+                        "all_unique_channels": [] if is_euro_club else ["ESPN Premium", "TNT Sports", "TyC Sports", "Star+"],
                         "match_dt": match_dt.isoformat() if match_dt else None
                     }
                     if is_valid_fixture(fixture_obj, now_utc):
@@ -2650,11 +2796,12 @@ def fetch_sofascore_matches(target_date: datetime, day_label: str) -> List[Dict[
                 home_logo = f"https://api.sofascore.app/api/v1/team/{home_id}/image" if home_id else DEFAULT_CREST
                 away_logo = f"https://api.sofascore.app/api/v1/team/{away_id}/image" if away_id else DEFAULT_CREST
 
+                is_euro_club = badge_info["clean_country"] in ["Spain", "England", "France"] or badge_info["clean_league"] == "UEFA Champions League"
                 is_brazil = (badge_info["clean_country"] == "Brazil")
-                banner_site = "ogol.com.br" if is_brazil else "zerozero.com.ar"
+                banner_site = "github.io" if is_euro_club else ("ogol.com.br" if is_brazil else "zerozero.com.ar")
                 h_clean = normalize_team(home_name)[:10]
                 a_clean = normalize_team(away_name)[:10]
-                default_cdn_banner = f"https://cdn-img.staticzz.com/img/noticias/jogos/{h_clean}_{a_clean}.jpg"
+                default_cdn_banner = f"./banners/{normalize_team(home_name)}_{normalize_team(away_name)}.jpg" if is_euro_club else f"https://cdn-img.staticzz.com/img/noticias/jogos/{h_clean}_{a_clean}.jpg"
 
                 fixture_obj = {
                     "day": day_label.lower(),
@@ -2677,7 +2824,7 @@ def fetch_sofascore_matches(target_date: datetime, day_label: str) -> List[Dict[
                     "banner_title": f"{home_name} vs {away_name}",
                     "banner_source_site": banner_site,
                     "has_scraped_banner": True,
-                    "all_unique_channels": ["ESPN Premium", "TNT Sports", "TyC Sports", "Star+"],
+                    "all_unique_channels": [] if is_euro_club else ["ESPN Premium", "TNT Sports", "TyC Sports", "Star+"],
                     "match_dt": match_dt.isoformat() if match_dt else None
                 }
                 if is_valid_fixture(fixture_obj, now_utc):
@@ -2766,6 +2913,12 @@ def fetch_espn_matches(target_date: datetime, day_label: str, diagnostics: Optio
             )
             local_time, m_time = format_match_times(match_dt)
             badge_info = get_league_badge_info(cfg["league"], cfg["country"])
+            espn_broadcasts: List[str] = []
+            for b in (comp.get("broadcasts") or []):
+                for b_name in (b.get("names") or []):
+                    if b_name and b_name not in espn_broadcasts:
+                        espn_broadcasts.append(b_name)
+            is_euro_club = badge_info["clean_country"] in ["Spain", "England", "France"] or badge_info["clean_league"] == "UEFA Champions League"
 
             fixture_obj = {
                 "day": day_label.lower(),
@@ -2787,6 +2940,8 @@ def fetch_espn_matches(target_date: datetime, day_label: str, diagnostics: Optio
                 "live_minute": live_time or ("FT" if finished else None),
                 "score": score_str,
                 "kickoff_utc": match_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "channels": espn_broadcasts if is_euro_club else [],
+                "all_unique_channels": espn_broadcasts if is_euro_club else [],
                 "banner_url": f"./banners/{normalize_team(home_name)}_{normalize_team(away_name)}.jpg",
                 "banner_title": f"{home_name} vs {away_name}",
                 "banner_source_site": "github.io",
@@ -2825,7 +2980,7 @@ def fetch_matches_for_date(target_date: datetime, day_label: str, diagnostics: O
 
     combined = fm_matches + ss_matches + espn_matches
     unique_matches: List[Dict[str, Any]] = []
-    seen = set()
+    seen_map: Dict[str, int] = {}
 
     for m in combined:
         if not is_valid_fixture(m):
@@ -2833,9 +2988,14 @@ def fetch_matches_for_date(target_date: datetime, day_label: str, diagnostics: O
         h = normalize_team(m.get("home_team", ""))[:8]
         a = normalize_team(m.get("away_team", ""))[:8]
         key = f"{day_label.lower()}_{h}_{a}"
-        if key not in seen and h and a:
-            seen.add(key)
+        if key not in seen_map and h and a:
+            seen_map[key] = len(unique_matches)
             unique_matches.append(m)
+        elif key in seen_map:
+            existing = unique_matches[seen_map[key]]
+            if not existing.get("channels") and m.get("channels"):
+                existing["channels"] = m["channels"]
+                existing["all_unique_channels"] = m["channels"]
 
     # Scrape banners and live match states for this date
     date_str = target_date.strftime("%Y-%m-%d")
@@ -2849,6 +3009,14 @@ def fetch_matches_for_date(target_date: datetime, day_label: str, diagnostics: O
 
         c_lower = (m.get("country") or "").lower()
         lg_lower = (m.get("league") or "").lower()
+        is_euro_or_ucl = c_lower in ["spain", "england", "france", "europe"] or "champions league" in lg_lower
+        if is_euro_or_ucl:
+            m["banner_url"] = f"./banners/{home_n}_{away_n}.jpg"
+            m["banner_title"] = f"{m.get('home_team')} vs {m.get('away_team')}"
+            m["banner_source_site"] = "github.io"
+            m["has_scraped_banner"] = True
+            continue
+
         is_brazil = (
             "brazil" in c_lower or "brasil" in c_lower or
             any(k in lg_lower for k in ["série a", "serie a", "brasileir", "copa do brasil", "paulistão", "carioca"])
@@ -3486,40 +3654,57 @@ def render_match_row_html(m: Dict[str, Any], idx: int, day_tag: str) -> str:
     is_soon = "SOON" in status_text
     match_id = f"{day_tag}_{normalize_team(home_team)[:8]}_{normalize_team(away_team)[:8]}_{idx}"
 
+    cc_lower_row = (country or "").lower()
+    lg_lower_row = (league or "").lower()
+    is_euro_row = (
+        cc_lower_row in ["spain", "england", "france"]
+        or "champions league" in lg_lower_row
+        or "la liga" in lg_lower_row
+        or "premier league" in lg_lower_row
+        or "ligue 1" in lg_lower_row
+    )
+
     channels_arg = m.get("channels_arg") or []
     channels_bra = m.get("channels_bra") or []
 
-    if not channels_arg and not channels_bra:
-        ch_arg, ch_bra = get_dual_channels_for_match(home_team, away_team, league, country)
-        channels_arg = ch_arg
-        channels_bra = ch_bra
-
-    shared = m.get("is_shared_league")
-    if shared is None:
-        shared = is_shared_league(league, country)
-
-    arg_tags = " ".join(format_channel_pill(c, "arg") for c in channels_arg)
-    bra_tags = " ".join(format_channel_pill(c, "bra") for c in channels_bra)
-
-    arg_content = arg_tags if arg_tags else '<span class="channel-tag">TBD</span>'
-    bra_content = bra_tags if bra_tags else '<span class="channel-tag">TBD</span>'
-
-    if shared:
-        col_arg = f'<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">{arg_content}</div></div>'
-        col_bra = f'<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">{bra_content}</div></div>'
-        channels_html = f'<div style="display:flex; gap:14px; align-items:flex-start;">{col_arg}{col_bra}</div>'
+    if is_euro_row:
+        raw_euro = [c for c in (m.get("channels") or m.get("all_unique_channels") or []) if c]
+        euro_tags = " ".join(format_channel_pill(c, "") for c in raw_euro)
+        euro_content = euro_tags if euro_tags else '<span class="channel-tag">TBD</span>'
+        euro_prefix = "ES:" if cc_lower_row == "spain" else ("ENG:" if cc_lower_row == "england" else ("FR:" if cc_lower_row == "france" else "UCL:"))
+        channels_html = f'<div class="channels-col"><span class="country-tag-hdr">{euro_prefix}</span><div class="channel-pill-stack">{euro_content}</div></div>'
     else:
-        # Domestic league: show only single relevant country channels
-        if channels_arg:
-            channels_html = f'<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">{arg_tags}</div></div>'
-        elif channels_bra:
-            channels_html = f'<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">{bra_tags}</div></div>'
+        if not channels_arg and not channels_bra:
+            ch_arg, ch_bra = get_dual_channels_for_match(home_team, away_team, league, country)
+            channels_arg = ch_arg
+            channels_bra = ch_bra
+
+        shared = m.get("is_shared_league")
+        if shared is None:
+            shared = is_shared_league(league, country)
+
+        arg_tags = " ".join(format_channel_pill(c, "arg") for c in channels_arg)
+        bra_tags = " ".join(format_channel_pill(c, "bra") for c in channels_bra)
+
+        arg_content = arg_tags if arg_tags else '<span class="channel-tag">TBD</span>'
+        bra_content = bra_tags if bra_tags else '<span class="channel-tag">TBD</span>'
+
+        if shared:
+            col_arg = f'<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">{arg_content}</div></div>'
+            col_bra = f'<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">{bra_content}</div></div>'
+            channels_html = f'<div style="display:flex; gap:14px; align-items:flex-start;">{col_arg}{col_bra}</div>'
         else:
-            is_bra = "brazil" in f"{country} {league}".lower() or "série a" in league.lower() or "copa do brasil" in league.lower()
-            if is_bra:
-                channels_html = '<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag">TBD</span></div></div>'
+            # Domestic league: show only single relevant country channels
+            if channels_arg:
+                channels_html = f'<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">{arg_tags}</div></div>'
+            elif channels_bra:
+                channels_html = f'<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">{bra_tags}</div></div>'
             else:
-                channels_html = '<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack"><span class="channel-tag">TBD</span></div></div>'
+                is_bra = "brazil" in f"{country} {league}".lower() or "série a" in league.lower() or "copa do brasil" in league.lower()
+                if is_bra:
+                    channels_html = '<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack"><span class="channel-tag">TBD</span></div></div>'
+                else:
+                    channels_html = '<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack"><span class="channel-tag">TBD</span></div></div>'
 
     home_norm = normalize_team(home_team)
     away_norm = normalize_team(away_team)
