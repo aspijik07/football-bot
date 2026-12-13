@@ -1,10 +1,10 @@
 {
-  "last_run": "2026-12-13T20:12:20.241Z",
+  "last_run": "2026-12-13T20:28:45.209Z",
   "overall_health": "DEGRADED",
   "total_matches": 14,
-  "working_sources": 17,
+  "working_sources": 22,
   "failing_sources": 4,
-  "summary": "Synced 14 real fixtures via 17 working endpoints. Failures: Sofascore (today) (HTTP 403), Sofascore (tomorrow) (HTTP 403), Fotmob (today) (HTTP 401), Fotmob (tomorrow) (HTTP 401)",
+  "summary": "Synced 14 real fixtures via 22 working endpoints. Failures: Sofascore (today) (HTTP 403), Sofascore (tomorrow) (HTTP 403), Fotmob (tomorrow) (HTTP 401), Fotmob (today) (HTTP 401)",
   "providers": [
     {
       "provider": "Sofascore (today)",
@@ -12,9 +12,9 @@
       "status": "ERROR",
       "httpStatus": 403,
       "count": 0,
-      "durationMs": 61,
+      "durationMs": 81,
       "error": "HTTP 403 - Blocked by Cloudflare/WAF",
-      "timestamp": "2026-12-13T20:12:18.134Z"
+      "timestamp": "2026-12-13T20:28:33.406Z"
     },
     {
       "provider": "Sofascore (tomorrow)",
@@ -22,19 +22,19 @@
       "status": "ERROR",
       "httpStatus": 403,
       "count": 0,
-      "durationMs": 74,
+      "durationMs": 85,
       "error": "HTTP 403 - Blocked by Cloudflare/WAF",
-      "timestamp": "2026-12-13T20:12:18.149Z"
+      "timestamp": "2026-12-13T20:28:33.412Z"
     },
     {
-      "provider": "TyC Sports Agenda (ARG Hoje)",
-      "url": "https://www.tycsports.com/agenda-deportiva-hoy.html",
-      "status": "OK",
-      "httpStatus": 200,
-      "count": 66,
-      "durationMs": 91,
-      "error": null,
-      "timestamp": "2026-12-13T20:12:18.213Z"
+      "provider": "Fotmob (tomorrow)",
+      "url": "https://www.fotmob.com/api/data/matches?date=20261214",
+      "status": "ERROR",
+      "httpStatus": 401,
+      "count": 0,
+      "durationMs": 100,
+      "error": "HTTP 401 - API auth/turnstile required",
+      "timestamp": "2026-12-13T20:28:33.422Z"
     },
     {
       "provider": "Fotmob (today)",
@@ -42,9 +42,9 @@
       "status": "ERROR",
       "httpStatus": 401,
       "count": 0,
-      "durationMs": 162,
+      "durationMs": 130,
       "error": "HTTP 401 - API auth/turnstile required",
-      "timestamp": "2026-12-13T20:12:18.215Z"
+      "timestamp": "2026-12-13T20:28:33.436Z"
     },
     {
       "provider": "ESPN: Liga Profesional",
@@ -53,29 +53,9 @@
       "httpStatus": 200,
       "count": 0,
       "rawEvents": 1,
-      "durationMs": 157,
+      "durationMs": 195,
       "error": null,
-      "timestamp": "2026-12-13T20:12:18.233Z"
-    },
-    {
-      "provider": "Promiedos TV Agenda (ARG)",
-      "url": "https://www.promiedos.com.ar/",
-      "status": "OK",
-      "httpStatus": 200,
-      "count": 23,
-      "durationMs": 362,
-      "error": null,
-      "timestamp": "2026-12-13T20:12:18.448Z"
-    },
-    {
-      "provider": "FutebolNaTV (Hoje)",
-      "url": "https://www.futebolnatv.com.br/jogos-hoje/",
-      "status": "OK",
-      "httpStatus": 200,
-      "count": 34,
-      "durationMs": 435,
-      "error": null,
-      "timestamp": "2026-12-13T20:12:18.524Z"
+      "timestamp": "2026-12-13T20:28:33.523Z"
     },
     {
       "provider": "ESPN: Copa Argentina",
@@ -84,9 +64,19 @@
       "httpStatus": 200,
       "count": 0,
       "rawEvents": 1,
-      "durationMs": 364,
+      "durationMs": 165,
       "error": null,
-      "timestamp": "2026-12-13T20:12:18.597Z"
+      "timestamp": "2026-12-13T20:28:33.688Z"
+    },
+    {
+      "provider": "Promiedos TV Agenda (ARG)",
+      "url": "https://www.promiedos.com.ar/",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 23,
+      "durationMs": 380,
+      "error": null,
+      "timestamp": "2026-12-13T20:28:33.723Z"
     },
     {
       "provider": "ESPN: Série A",
@@ -95,19 +85,19 @@
       "httpStatus": 200,
       "count": 0,
       "rawEvents": 10,
-      "durationMs": 49,
+      "durationMs": 54,
       "error": null,
-      "timestamp": "2026-12-13T20:12:18.646Z"
+      "timestamp": "2026-12-13T20:28:33.742Z"
     },
     {
-      "provider": "FutebolNaTV (Amanha)",
-      "url": "https://www.futebolnatv.com.br/jogos-amanha/",
+      "provider": "YallaKora Arabic TV (Hoje)",
+      "url": "https://www.yallakora.com/match-center?date=12/13/2026",
       "status": "OK",
       "httpStatus": 200,
-      "count": 6,
-      "durationMs": 205,
+      "count": 19,
+      "durationMs": 426,
       "error": null,
-      "timestamp": "2026-12-13T20:12:18.733Z"
+      "timestamp": "2026-12-13T20:28:33.778Z"
     },
     {
       "provider": "ESPN: Copa do Brasil",
@@ -116,9 +106,19 @@
       "httpStatus": 200,
       "count": 0,
       "rawEvents": 1,
-      "durationMs": 116,
+      "durationMs": 59,
       "error": null,
-      "timestamp": "2026-12-13T20:12:18.762Z"
+      "timestamp": "2026-12-13T20:28:33.801Z"
+    },
+    {
+      "provider": "YallaKora Arabic TV (Amanha)",
+      "url": "https://www.yallakora.com/match-center?date=12/14/2026",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 8,
+      "durationMs": 111,
+      "error": null,
+      "timestamp": "2026-12-13T20:28:33.896Z"
     },
     {
       "provider": "ESPN: Copa Libertadores",
@@ -127,9 +127,19 @@
       "httpStatus": 200,
       "count": 0,
       "rawEvents": 1,
-      "durationMs": 44,
+      "durationMs": 123,
       "error": null,
-      "timestamp": "2026-12-13T20:12:18.806Z"
+      "timestamp": "2026-12-13T20:28:33.924Z"
+    },
+    {
+      "provider": "FilGoal Arabic TV (Hoje)",
+      "url": "https://www.filgoal.com/matches/?date=2026-12-13",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 14,
+      "durationMs": 76,
+      "error": null,
+      "timestamp": "2026-12-13T20:28:34.000Z"
     },
     {
       "provider": "ESPN: Copa Sudamericana",
@@ -138,9 +148,29 @@
       "httpStatus": 200,
       "count": 0,
       "rawEvents": 1,
-      "durationMs": 79,
+      "durationMs": 89,
       "error": null,
-      "timestamp": "2026-12-13T20:12:18.885Z"
+      "timestamp": "2026-12-13T20:28:34.013Z"
+    },
+    {
+      "provider": "FilGoal Arabic TV (Amanha)",
+      "url": "https://www.filgoal.com/matches/?date=2026-12-14",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 0,
+      "durationMs": 64,
+      "error": null,
+      "timestamp": "2026-12-13T20:28:34.074Z"
+    },
+    {
+      "provider": "TyC Sports Agenda (ARG Hoje)",
+      "url": "https://www.tycsports.com/agenda-deportiva-hoy.html",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 66,
+      "durationMs": 665,
+      "error": null,
+      "timestamp": "2026-12-13T20:28:34.319Z"
     },
     {
       "provider": "ESPN: Recopa Sudamericana",
@@ -149,9 +179,19 @@
       "httpStatus": 200,
       "count": 0,
       "rawEvents": 1,
-      "durationMs": 167,
+      "durationMs": 311,
       "error": null,
-      "timestamp": "2026-12-13T20:12:19.052Z"
+      "timestamp": "2026-12-13T20:28:34.324Z"
+    },
+    {
+      "provider": "FutebolNaTV (Hoje)",
+      "url": "https://www.futebolnatv.com.br/jogos-hoje/",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 34,
+      "durationMs": 990,
+      "error": null,
+      "timestamp": "2026-12-13T20:28:34.333Z"
     },
     {
       "provider": "ESPN: UEFA Nations League",
@@ -160,9 +200,9 @@
       "httpStatus": 200,
       "count": 0,
       "rawEvents": 8,
-      "durationMs": 60,
+      "durationMs": 35,
       "error": null,
-      "timestamp": "2026-12-13T20:12:19.112Z"
+      "timestamp": "2026-12-13T20:28:34.359Z"
     },
     {
       "provider": "ESPN: La Liga ES",
@@ -171,19 +211,9 @@
       "httpStatus": 200,
       "count": 5,
       "rawEvents": 9,
-      "durationMs": 57,
+      "durationMs": 64,
       "error": null,
-      "timestamp": "2026-12-13T20:12:19.169Z"
-    },
-    {
-      "provider": "Fotmob (tomorrow)",
-      "url": "https://www.fotmob.com/api/data/matches?date=20261214",
-      "status": "ERROR",
-      "httpStatus": 401,
-      "count": 0,
-      "durationMs": 1102,
-      "error": "HTTP 401 - API auth/turnstile required",
-      "timestamp": "2026-12-13T20:12:19.172Z"
+      "timestamp": "2026-12-13T20:28:34.423Z"
     },
     {
       "provider": "ESPN: Premier League",
@@ -194,7 +224,7 @@
       "rawEvents": 10,
       "durationMs": 62,
       "error": null,
-      "timestamp": "2026-12-13T20:12:19.231Z"
+      "timestamp": "2026-12-13T20:28:34.485Z"
     },
     {
       "provider": "ESPN: Ligue 1 FR",
@@ -203,9 +233,9 @@
       "httpStatus": 200,
       "count": 3,
       "rawEvents": 8,
-      "durationMs": 39,
+      "durationMs": 122,
       "error": null,
-      "timestamp": "2026-12-13T20:12:19.270Z"
+      "timestamp": "2026-12-13T20:28:34.607Z"
     },
     {
       "provider": "ESPN: UEFA Champions League",
@@ -214,9 +244,29 @@
       "httpStatus": 200,
       "count": 0,
       "rawEvents": 9,
-      "durationMs": 58,
+      "durationMs": 31,
       "error": null,
-      "timestamp": "2026-12-13T20:12:19.328Z"
+      "timestamp": "2026-12-13T20:28:34.638Z"
+    },
+    {
+      "provider": "FutebolNaTV (Amanha)",
+      "url": "https://www.futebolnatv.com.br/jogos-amanha/",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 6,
+      "durationMs": 643,
+      "error": null,
+      "timestamp": "2026-12-13T20:28:34.980Z"
+    },
+    {
+      "provider": "Kooora Arabic TV Schedule",
+      "url": "https://www.kooora.com/?region=-1&area=0",
+      "status": "OK",
+      "httpStatus": 200,
+      "count": 7,
+      "durationMs": 10152,
+      "error": null,
+      "timestamp": "2026-12-13T20:28:44.226Z"
     },
     {
       "provider": "LiveSoccerTV (Schedules & /match/)",
@@ -224,12 +274,20 @@
       "status": "OK",
       "httpStatus": 403,
       "count": 0,
-      "durationMs": 899,
+      "durationMs": 951,
       "error": null,
-      "timestamp": "2026-12-13T20:12:20.227Z"
+      "timestamp": "2026-12-13T20:28:45.178Z"
     }
   ],
   "history": [
+    {
+      "timestamp": "2026-12-13T20:28:45.209Z",
+      "overall_health": "DEGRADED",
+      "total_matches": 14,
+      "working_sources": 22,
+      "failing_sources": 4,
+      "summary": "Synced 14 real fixtures via 22 working endpoints. Failures: Sofascore (today) (HTTP 403), Sofascore (tomorrow) (HTTP 403), Fotmob (tomorrow) (HTTP 401), Fotmob (today) (HTTP 401)"
+    },
     {
       "timestamp": "2026-12-13T20:12:20.241Z",
       "overall_health": "DEGRADED",

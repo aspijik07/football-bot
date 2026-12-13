@@ -77,11 +77,223 @@ const TEAM_CANON_MAP = {
   'sevillafc': 'sevilla',
   'villarrealcf': 'villarreal',
   'gironafc': 'girona',
-  'rayovallecano': 'rayovallecano'
+  'rayovallecano': 'rayovallecano',
+  'deportivolacoruna': 'deportivo',
+  'rcdeportivo': 'deportivo',
+  'brightonandhovealbion': 'brighton',
+  'brightonhovealbion': 'brighton',
+  'nottinghamforest': 'nottinghamforest',
+  'manchesterunited': 'manchesterunited',
+  'manchestercity': 'manchestercity',
+  'tottenhamhotspur': 'tottenham',
+  'coventrycity': 'coventry',
+  'hullcity': 'hullcity',
+  'staderennais': 'rennes',
+  'asmonaco': 'monaco',
+  'fclorient': 'lorient',
+  'losclille': 'lille'
 };
+
+function normalizeArabicText(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const ARABIC_TEAM_RAW_MAP = {
+  // Premier League + English cups
+  'ارسنال': 'arsenal',
+  'استون فيلا': 'astonvilla',
+  'بورنموث': 'bournemouth',
+  'برينتفورد': 'brentford',
+  'برايتون': 'brighton',
+  'تشيلسي': 'chelsea',
+  'كريستال بالاس': 'crystalpalace',
+  'ايفرتون': 'everton',
+  'فولهام': 'fulham',
+  'ايبسويتش تاون': 'ipswichtown',
+  'ايبسويتش': 'ipswichtown',
+  'ليستر سيتي': 'leicestercity',
+  'ليستر': 'leicestercity',
+  'ليفربول': 'liverpool',
+  'مانشستر سيتي': 'manchestercity',
+  'مان سيتي': 'manchestercity',
+  'مانشستر يونايتد': 'manchesterunited',
+  'مان يونايتد': 'manchesterunited',
+  'نيوكاسل يونايتد': 'newcastleunited',
+  'نيوكاسل': 'newcastleunited',
+  'نوتينجهام فورست': 'nottinghamforest',
+  'نوتنجهام فورست': 'nottinghamforest',
+  'نوتنغهام فورست': 'nottinghamforest',
+  'ساوثهامبتون': 'southampton',
+  'توتنهام هوتسبير': 'tottenham',
+  'توتنهام هوتسبر': 'tottenham',
+  'توتنهام': 'tottenham',
+  'وست هام يونايتد': 'westhamunited',
+  'وست هام': 'westhamunited',
+  'وولفرهامبتون': 'wolverhamptonwanderers',
+  'ولفرهامبتون': 'wolverhamptonwanderers',
+  'سندرلاند': 'sunderland',
+  'ليدز يونايتد': 'leedsunited',
+  'ليدز': 'leedsunited',
+  'بيرنلي': 'burnley',
+  'كوفنتري سيتي': 'coventry',
+  'كوفنتري': 'coventry',
+  'هال سيتي': 'hullcity',
+  'هال': 'hullcity',
+  'شيفيلد يونايتد': 'sheffieldunited',
+  'ميدلزبره': 'middlesbrough',
+  'نورويتش سيتي': 'norwichcity',
+  // La Liga
+  'ريال مدريد': 'realmadrid',
+  'برشلونه': 'barcelona',
+  'اتلتيكو مدريد': 'atleticomadrid',
+  'اتلتيك بلباو': 'athleticclub',
+  'اتليتك بلباو': 'athleticclub',
+  'ريال سوسيداد': 'realsociedad',
+  'ريال بيتيس': 'realbetis',
+  'فياريال': 'villarreal',
+  'فالنسيا': 'valencia',
+  'اشبيليه': 'sevilla',
+  'خيتافي': 'getafe',
+  'اوساسونا': 'osasuna',
+  'جيرونا': 'girona',
+  'سيلتا فيجو': 'celtavigo',
+  'سيلتا فيغو': 'celtavigo',
+  'سلتا فيغو': 'celtavigo',
+  'اسبانيول': 'espanyol',
+  'مايوركا': 'mallorca',
+  'ريال مايوركا': 'mallorca',
+  'رايو فاليكانو': 'rayovallecano',
+  'رايو فايكانو': 'rayovallecano',
+  'الافيس': 'alaves',
+  'ديبورتيفو الافيس': 'alaves',
+  'ديبورتيفو لاكورونيا': 'deportivo',
+  'ديبورتيفو لا كورونيا': 'deportivo',
+  'ديبورتيفو': 'deportivo',
+  'لاس بالماس': 'laspalmas',
+  'ليجانيس': 'leganes',
+  'بلد الوليد': 'realvalladolid',
+  'ليفانتي': 'levante',
+  'التشي': 'elche',
+  'اوفييدو': 'realoviedo',
+  // Ligue 1
+  'باريس سان جيرمان': 'psg',
+  'باريس سانجيرمان': 'psg',
+  'مارسيليا': 'marseille',
+  'مرسيليا': 'marseille',
+  'اولمبيك مارسيليا': 'marseille',
+  'اولمبيك مرسيليا': 'marseille',
+  'موناكو': 'monaco',
+  'ليون': 'lyon',
+  'اولمبيك ليون': 'lyon',
+  'ليل': 'lille',
+  'لانس': 'lens',
+  'نيس': 'nice',
+  'رين': 'rennes',
+  'ستاد رين': 'rennes',
+  'بريست': 'brest',
+  'ستاد بريست': 'brest',
+  'ستراسبورج': 'strasbourg',
+  'ستراسبورغ': 'strasbourg',
+  'نانت': 'nantes',
+  'تولوز': 'toulouse',
+  'ريمس': 'reims',
+  'مونبلييه': 'montpellier',
+  'اوكسير': 'auxerre',
+  'انجيه': 'angers',
+  'لوهافر': 'lehavre',
+  'سانت ايتيان': 'saintetienne',
+  'لوريان': 'lorient',
+  'ميتز': 'metz',
+  'باريس اف سي': 'parisfc',
+  // UCL & Major European Clubs
+  'بايرن ميونخ': 'bayernmunich',
+  'بايرن ميونيخ': 'bayernmunich',
+  'بوروسيا دورتموند': 'borussiadortmund',
+  'باير ليفركوزن': 'bayerleverkusen',
+  'لايبزيج': 'rbleipzig',
+  'لايبزيغ': 'rbleipzig',
+  'شتوتجارت': 'vfbstuttgart',
+  'شتوتغارت': 'vfbstuttgart',
+  'اينتراخت فرانكفورت': 'eintrachtfrankfurt',
+  'فرانكفورت': 'eintrachtfrankfurt',
+  'انتر ميلان': 'intermilan',
+  'انتر': 'intermilan',
+  'ميلان': 'acmilan',
+  'يوفنتوس': 'juventus',
+  'نابولي': 'napoli',
+  'اتالانتا': 'atalanta',
+  'روما': 'asroma',
+  'لاتسيو': 'lazio',
+  'بولونيا': 'bologna',
+  'فيورنتينا': 'fiorentina',
+  'بنفيكا': 'benfica',
+  'بورتو': 'porto',
+  'سبورتينج لشبونه': 'sportingcp',
+  'سبورتنج لشبونه': 'sportingcp',
+  'اياكس': 'ajax',
+  'ايندهوفن': 'psv',
+  'فينورد': 'feyenoord',
+  'سيلتك': 'celtic',
+  'رينجرز': 'rangers',
+  'كلوب بروج': 'clubbrugge',
+  'جالطه سراي': 'galatasaray',
+  'غلطة سراي': 'galatasaray',
+  'غلطه سراي': 'galatasaray',
+  'فنربخشه': 'fenerbahce',
+  'اولمبياكوس': 'olympiacos',
+  'سالزبورج': 'salzburg',
+  'شاختار دونيتسك': 'shakhtardonetsk',
+  'شاختار': 'shakhtardonetsk',
+  'دينامو زغرب': 'dinamozagreb',
+  'سبارتا براغ': 'spartapragha',
+  'سلوفان براتيسلافا': 'slovanbratislava',
+  'شتورم جراتس': 'sturmgraz',
+  'يانج بويز': 'youngboys'
+};
+
+const ARABIC_TEAM_CANON = Object.fromEntries(
+  Object.entries(ARABIC_TEAM_RAW_MAP).map(([k, v]) => [normalizeArabicText(k), v])
+);
+
+const AR_TO_LATIN_CHARS = {
+  'ا': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'j', 'ح': 'h', 'خ': 'kh',
+  'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's',
+  'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'g', 'ف': 'f', 'ق': 'q',
+  'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'o', 'ي': 'i'
+};
+
+function arabicPhoneticLatin(arStr) {
+  const normAr = normalizeArabicText(arStr);
+  if (ARABIC_TEAM_CANON[normAr]) return ARABIC_TEAM_CANON[normAr];
+  for (const [k, v] of Object.entries(ARABIC_TEAM_CANON)) {
+    if (k.length >= 4 && (normAr === k || normAr.startsWith(k + ' ') || normAr.endsWith(' ' + k))) {
+      return v;
+    }
+  }
+  let out = '';
+  for (const ch of normAr) {
+    if (AR_TO_LATIN_CHARS[ch]) out += AR_TO_LATIN_CHARS[ch];
+    else if (/[a-z0-9]/i.test(ch)) out += ch.toLowerCase();
+  }
+  return out;
+}
 
 export function normalizeTeam(name) {
   if (!name) return '';
+  if (/[\u0600-\u06FF]/.test(String(name))) {
+    const mapped = arabicPhoneticLatin(String(name));
+    return TEAM_CANON_MAP[mapped] || mapped;
+  }
   let n = String(name)
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -296,9 +508,17 @@ export function getCategorizedChannels(leagueName, countryName, existingArg = nu
   const cleanExistingArg = Array.isArray(existingArg) ? [...new Set(existingArg.filter(Boolean))] : [];
   const cleanExistingBra = Array.isArray(existingBra) ? [...new Set(existingBra.filter(Boolean))] : [];
 
-  if (shared || euroClub) {
+  if (euroClub) {
     return {
-      is_shared_league: shared,
+      is_shared_league: false,
+      channels_arg: [],
+      channels_bra: []
+    };
+  }
+
+  if (shared) {
+    return {
+      is_shared_league: true,
       channels_arg: cleanExistingArg,
       channels_bra: cleanExistingBra
     };
@@ -487,7 +707,8 @@ export function getPanelChannelInfo(channelName, countryCode = '') {
 
 export function formatChannelPill(chanName, countryCode = '') {
   const info = getPanelChannelInfo(chanName, countryCode);
-  const tagCls = (countryCode === 'arg') ? 'tag-arg' : ((countryCode === 'bra') ? 'tag-bra' : '');
+  const cc = String(countryCode || '').toLowerCase();
+  const tagCls = cc === 'arg' ? 'tag-arg' : (cc === 'bra' ? 'tag-bra' : ((cc === 'ar' || cc === 'arab' || cc === 'mena') ? 'tag-ar' : ''));
   if (info) {
     const badge = `<span class="ch-panel-badge" title="Restream Channel #${info.id}: ${info.name}">${info.display}</span>`;
     return `<span class="channel-tag ${tagCls}">${badge}${chanName}</span>`;
@@ -900,10 +1121,58 @@ function normalizeXuiIntlChannel(raw, countryHint = '') {
   return '';
 }
 
+function normalizeArabicChannelName(raw) {
+  const c = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!c) return '';
+  const low = c.toLowerCase();
+  const arNorm = normalizeArabicText(c);
+
+  // Exclude non-Arabic beIN feeds (English/French/Spanish/Turkish/Australia/Connect)
+  if (
+    low.includes('bein') &&
+    [' eng', 'connect', 'spain', 'espa', 'france', 'french', 'max', 'austral', 'usa', 'ñ', 'turkey', 'tr ', 'xtra'].some(x => low.includes(x)) &&
+    !low.includes('mena')
+  ) {
+    return '';
+  }
+
+  // Arabic script channel variants
+  if (arNorm.includes('الوان') || low.includes('alwan')) return 'Alwan Sport';
+  for (let i = 1; i <= 3; i++) {
+    if ((arNorm.includes('ثمانيه') || low.includes('thmanyah') || low.includes('thamanyah')) && (low.includes(String(i)) || arNorm.includes(String(i)))) {
+      return `Thmanyah ${i}`;
+    }
+  }
+  for (let i = 1; i <= 9; i++) {
+    if ((low.includes('bein') || arNorm.includes('بي ان')) && (low.includes(String(i)) || arNorm.includes(String(i)))) {
+      return `beIN Sports ${i}`;
+    }
+  }
+  if (arNorm.includes('الكاس') || low.includes('alkass') || low.includes('al kass')) {
+    const numM = c.match(/\d+/);
+    return numM ? `Al Kass ${numM[0]}` : 'Al Kass';
+  }
+  if (arNorm.includes('ابوظبي') || low.includes('ad sports')) {
+    const numM = c.match(/\d+/);
+    return numM ? `AD Sports ${numM[0]}` : 'AD Sports';
+  }
+  if (low.includes('ssc')) {
+    const numM = c.match(/\d+/);
+    return numM ? `SSC ${numM[0]}` : 'SSC';
+  }
+  if (low.includes('on sport') || arNorm.includes('اون سبورت') || arNorm.includes('اون تايم')) {
+    return c;
+  }
+  if (arNorm.includes('دبي الرياضي') || low.includes('dubai sports')) return 'Dubai Sports';
+  if (arNorm.includes('الشاهد') || low.includes('shahid') || low.includes('tod')) return '';
+  return '';
+}
+
 function parseLiveSoccerTvInternationalTable(html) {
   const channelsArg = [];
   const channelsBra = [];
   const channelsXui = [];
+  const channelsAr = [];
   const rows = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
   for (const r of rows) {
     const rowHtml = r[1];
@@ -922,7 +1191,15 @@ function parseLiveSoccerTvInternationalTable(html) {
         const norm = normalizeBrazilChannelName(ch);
         if (norm) channelsBra.push(norm);
       }
-    } else if (/(algeria|egypt|morocco|qatar|saudi|tunisia|uae|jordan|kuwait|oman|bahrain|palestine|iraq|lebanon|syria|libya|middle east|arab|portugal|israel|international)/i.test(countryCol)) {
+    } else if (/(algeria|egypt|morocco|qatar|saudi|tunisia|uae|jordan|kuwait|oman|bahrain|palestine|iraq|lebanon|syria|libya|middle east|arab)/i.test(countryCol)) {
+      for (const ch of rawList) {
+        const norm = normalizeArabicChannelName(ch) || normalizeXuiIntlChannel(ch, countryCol);
+        if (norm) {
+          channelsXui.push(norm);
+          channelsAr.push(norm);
+        }
+      }
+    } else if (/(portugal|israel|international)/i.test(countryCol)) {
       for (const ch of rawList) {
         const norm = normalizeXuiIntlChannel(ch, countryCol);
         if (norm) channelsXui.push(norm);
@@ -932,8 +1209,148 @@ function parseLiveSoccerTvInternationalTable(html) {
   return {
     channels_arg: [...new Set(channelsArg)],
     channels_bra: [...new Set(channelsBra)],
-    channels_xui: [...new Set(channelsXui)]
+    channels_xui: [...new Set(channelsXui)],
+    channels_ar: [...new Set(channelsAr)]
   };
+}
+
+export async function fetchArabicTvChannels(diagnostics = []) {
+  const listings = [];
+  const now = new Date();
+  const tomorrow = new Date(now.getTime() + 86400000);
+  const fmtSlash = (d) => `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}/${d.getUTCFullYear()}`;
+  const fmtDash = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+
+  const headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+    'Accept-Language': 'ar,en-US;q=0.9,en;q=0.8'
+  };
+
+  // 1. YallaKora (Today + Tomorrow)
+  const ykUrls = [
+    { url: `https://www.yallakora.com/match-center?date=${fmtSlash(now)}`, label: 'YallaKora Arabic TV (Hoje)' },
+    { url: `https://www.yallakora.com/match-center?date=${fmtSlash(tomorrow)}`, label: 'YallaKora Arabic TV (Amanha)' }
+  ];
+  for (const entry of ykUrls) {
+    const t0 = Date.now();
+    try {
+      const res = await fetch(entry.url, { headers, signal: AbortSignal.timeout(8000) });
+      const durationMs = Date.now() - t0;
+      if (!res.ok) {
+        diagnostics.push({ provider: entry.label, url: entry.url, status: 'ERROR', httpStatus: res.status, count: 0, durationMs, error: `HTTP ${res.status}`, timestamp: new Date().toISOString() });
+        continue;
+      }
+      const html = await res.text();
+      const blocks = html.split(/<div[^>]*liveScoreMatchId="\d+"[^>]*>/i).slice(1);
+      let cnt = 0;
+      for (const blk of blocks) {
+        const chRaw = blk.match(/<div class="channel[^"]*">([\s\S]*?)<\/div>/i)?.[1]?.replace(/<[^>]+>/g, ' ')?.trim() || '';
+        const ch = normalizeArabicChannelName(chRaw);
+        if (!ch) continue;
+
+        const tABlock = blk.match(/<div class="teams teamA">([\s\S]*?)<\/div>/i)?.[1] || '';
+        const tBBlock = blk.match(/<div class="teams teamB">([\s\S]*?)<\/div>/i)?.[1] || '';
+        const tA = (tABlock.match(/<p>([\s\S]*?)<\/p>/i)?.[1] || '').replace(/<[^>]+>/g, '').trim();
+        const tB = (tBBlock.match(/<p>([\s\S]*?)<\/p>/i)?.[1] || '').replace(/<[^>]+>/g, '').trim();
+        if (!tA || !tB) continue;
+
+        listings.push({ home_team: tA, away_team: tB, channels: [ch], source: 'yallakora.com' });
+        cnt++;
+      }
+      diagnostics.push({ provider: entry.label, url: entry.url, status: 'OK', httpStatus: res.status, count: cnt, durationMs, error: null, timestamp: new Date().toISOString() });
+    } catch (err) {
+      diagnostics.push({ provider: entry.label, url: entry.url, status: 'ERROR', httpStatus: 0, count: 0, durationMs: Date.now() - t0, error: err.message, timestamp: new Date().toISOString() });
+    }
+  }
+
+  // 2. FilGoal (Today + Tomorrow)
+  const fgUrls = [
+    { url: `https://www.filgoal.com/matches/?date=${fmtDash(now)}`, label: 'FilGoal Arabic TV (Hoje)' },
+    { url: `https://www.filgoal.com/matches/?date=${fmtDash(tomorrow)}`, label: 'FilGoal Arabic TV (Amanha)' }
+  ];
+  for (const entry of fgUrls) {
+    const t0 = Date.now();
+    try {
+      const res = await fetch(entry.url, { headers, signal: AbortSignal.timeout(8000) });
+      const durationMs = Date.now() - t0;
+      if (!res.ok) {
+        diagnostics.push({ provider: entry.label, url: entry.url, status: 'ERROR', httpStatus: res.status, count: 0, durationMs, error: `HTTP ${res.status}`, timestamp: new Date().toISOString() });
+        continue;
+      }
+      const html = await res.text();
+      const blocks = html.split(/<div class="cin_cntnr/i).slice(1);
+      let cnt = 0;
+      for (const blk of blocks) {
+        const strongs = [...blk.matchAll(/<strong>([\s\S]*?)<\/strong>/gi)].map(m => m[1].replace(/<[^>]+>/g, '').trim()).filter(Boolean);
+        if (strongs.length < 2) continue;
+        const chanSpans = [...blk.matchAll(/#fb_screen"><\/use><\/svg>([^<]+)</gi)].map(m => normalizeArabicChannelName(m[1])).filter(Boolean);
+        if (chanSpans.length === 0) continue;
+        listings.push({ home_team: strongs[0], away_team: strongs[1], channels: [...new Set(chanSpans)], source: 'filgoal.com' });
+        cnt++;
+      }
+      diagnostics.push({ provider: entry.label, url: entry.url, status: 'OK', httpStatus: res.status, count: cnt, durationMs, error: null, timestamp: new Date().toISOString() });
+    } catch (err) {
+      diagnostics.push({ provider: entry.label, url: entry.url, status: 'ERROR', httpStatus: 0, count: 0, durationMs: Date.now() - t0, error: err.message, timestamp: new Date().toISOString() });
+    }
+  }
+
+  // 3. Kooora MENA TV Schedule (Home + Today + 4 Euro Competition Pages)
+  const koooraUrls = [
+    'https://www.kooora.com/?region=-1&area=0',
+    'https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85',
+    'https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9/%D8%AF%D9%88%D8%B1%D9%8A-%D8%A3%D8%A8%D8%B7%D8%A7%D9%84-%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D8%A7/4oogyu6o156iphvdvphwpck10',
+    'https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9/%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D8%A5%D8%B3%D8%A8%D8%A7%D9%86%D9%8A/34pl8szyvrbwcmfkuocjm3r6t',
+    'https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9/%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D8%A5%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-%D8%A7%D9%84%D9%85%D9%85%D8%AA%D8%A7%D8%B2/2kwbbcootiqqgmrzs6o5inle5',
+    'https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9/%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D9%81%D8%B1%D9%86%D8%B3%D9%8A/dm5ka0os1e3dxcp3vh05kmp33'
+  ];
+  const t0K = Date.now();
+  let kCount = 0;
+  let kStatus = 0;
+  const seenKooora = new Set();
+  const extractKoooraNodes = (obj) => {
+    if (!obj || typeof obj !== 'object') return;
+    if (Array.isArray(obj)) {
+      for (const x of obj) extractKoooraNodes(x);
+      return;
+    }
+    if (obj.teamA && obj.teamB && Array.isArray(obj.tvChannels) && obj.tvChannels.length > 0) {
+      const hName = (obj.teamA.name || '').trim();
+      const aName = (obj.teamB.name || '').trim();
+      const chans = obj.tvChannels.map(tc => normalizeArabicChannelName(tc?.name || '')).filter(Boolean);
+      const key = `${hName}|${aName}`;
+      if (hName && aName && chans.length > 0 && !seenKooora.has(key)) {
+        seenKooora.add(key);
+        listings.push({ home_team: hName, away_team: aName, channels: [...new Set(chans)], source: 'kooora.com' });
+        kCount++;
+      }
+    }
+    for (const k of Object.keys(obj)) extractKoooraNodes(obj[k]);
+  };
+
+  for (const ku of koooraUrls) {
+    try {
+      const res = await fetch(ku, { headers, signal: AbortSignal.timeout(7000) });
+      kStatus = res.status;
+      if (!res.ok) continue;
+      const html = await res.text();
+      const nextM = html.match(/id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+      if (nextM) {
+        extractKoooraNodes(JSON.parse(nextM[1]));
+      }
+    } catch {}
+  }
+  diagnostics.push({
+    provider: 'Kooora Arabic TV Schedule',
+    url: koooraUrls[0],
+    status: kStatus >= 200 && kStatus < 300 ? 'OK' : 'ERROR',
+    httpStatus: kStatus,
+    count: kCount,
+    durationMs: Date.now() - t0K,
+    error: kStatus >= 200 && kStatus < 300 ? null : `HTTP ${kStatus || 'ERR'}`,
+    timestamp: new Date().toISOString()
+  });
+
+  return listings;
 }
 
 export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnostics = []) {
@@ -987,9 +1404,12 @@ export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnosti
         const inlineXui = [...rowHtml.matchAll(/<a href="\/channels\/[^"]+"[^>]*>([^<]+)<\/a>/gi)]
           .map(ch => normalizeXuiIntlChannel(ch[1]))
           .filter(Boolean);
+        const inlineAr = [...rowHtml.matchAll(/<a href="\/channels\/[^"]+"[^>]*>([^<]+)<\/a>/gi)]
+          .map(ch => normalizeArabicChannelName(ch[1]))
+          .filter(Boolean);
 
         if (!matchPageLinks.has(href)) {
-          matchPageLinks.set(href, { href, home: homeGuess, away: awayGuess, inlineXui: [...new Set(inlineXui)] });
+          matchPageLinks.set(href, { href, home: homeGuess, away: awayGuess, inlineXui: [...new Set(inlineXui)], inlineAr: [...new Set(inlineAr)] });
         }
       }
     } catch (err) {
@@ -1005,7 +1425,8 @@ export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnosti
         const html = await r.text();
         const parsed = parseLiveSoccerTvInternationalTable(html);
         const mergedXui = [...new Set([...parsed.channels_xui, ...entry.inlineXui])];
-        if (parsed.channels_arg.length > 0 || parsed.channels_bra.length > 0 || mergedXui.length > 0) {
+        const mergedAr = [...new Set([...parsed.channels_ar, ...entry.inlineAr])];
+        if (parsed.channels_arg.length > 0 || parsed.channels_bra.length > 0 || mergedXui.length > 0 || mergedAr.length > 0) {
           listings.push({
             home_team: entry.home,
             away_team: entry.away,
@@ -1013,6 +1434,7 @@ export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnosti
             channels_arg: parsed.channels_arg,
             channels_bra: parsed.channels_bra,
             channels_xui: mergedXui,
+            channels_ar: mergedAr,
             source: 'livesoccertv.com',
             match_url: entry.href
           });
@@ -1020,7 +1442,7 @@ export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnosti
         }
       }
     } catch {}
-    if (!pushed && entry.inlineXui.length > 0) {
+    if (!pushed && (entry.inlineXui.length > 0 || entry.inlineAr.length > 0)) {
       listings.push({
         home_team: entry.home,
         away_team: entry.away,
@@ -1028,6 +1450,7 @@ export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnosti
         channels_arg: [],
         channels_bra: [],
         channels_xui: entry.inlineXui,
+        channels_ar: entry.inlineAr,
         source: 'livesoccertv.com',
         match_url: entry.href
       });
@@ -1313,7 +1736,7 @@ export async function fetchEspnMatches(nowRef, diagnostics = []) {
         );
         const isEuropeanDomesticOrUcl = ['Spain', 'England', 'France', 'Europe'].includes(cleanCountry);
         const initialChannels = isEuropeanDomesticOrUcl
-          ? [...new Set(espnBroadcasts)]
+          ? []
           : [...cat.channels_arg, ...cat.channels_bra];
 
         const fixtureItem = {
@@ -1761,6 +2184,9 @@ export function loadCachedMatches() {
         const moroccoTime = item.morocco_time || calculateMoroccoTime(localTime);
         const cat = getCategorizedChannels(item.league, item.country, item.channels_arg, item.channels_bra);
 
+        const isEuroCached = isEuroClubTournament(item.league, item.country);
+        const cachedXui = (item.channels_xui || []).filter(Boolean);
+
         return {
           day,
           day_label: day === 'tomorrow' ? 'Tomorrow' : 'Today',
@@ -1782,10 +2208,12 @@ export function loadCachedMatches() {
           live_minute: item.live_minute || null,
           score: item.score || null,
           is_shared_league: cat.is_shared_league,
-          channels_arg: cat.channels_arg,
-          channels_bra: cat.channels_bra,
-          channels_xui: item.channels_xui || [],
-          channels: (item.channels && item.channels.length > 0) ? item.channels : (item.all_unique_channels || [...(item.channels_xui || []), ...cat.channels_arg, ...cat.channels_bra]),
+          channels_arg: isEuroCached ? [] : cat.channels_arg,
+          channels_bra: isEuroCached ? [] : cat.channels_bra,
+          channels_xui: cachedXui,
+          channels: isEuroCached
+            ? cachedXui
+            : ((item.channels && item.channels.length > 0) ? item.channels : (item.all_unique_channels || [...cachedXui, ...cat.channels_arg, ...cat.channels_bra])),
           banner_url: rewriteCdnImageUrl(item.banner_url || generateBannerUrl(item.home_team, item.away_team)),
           banner_title: item.banner_title || `${item.home_team} vs ${item.away_team}`,
           banner_source_site: item.banner_source_site || 'github.io',
@@ -1813,7 +2241,8 @@ export async function fetchAllMatches() {
     espnMatches,
     futebolNaTvListings,
     tycArgListings,
-    promiedosArgListings
+    promiedosArgListings,
+    arabicTvListings
   ] = await Promise.all([
     fetchFotmobMatches(now, 'today', diagnostics),
     fetchFotmobMatches(tomorrow, 'tomorrow', diagnostics),
@@ -1822,22 +2251,44 @@ export async function fetchAllMatches() {
     fetchEspnMatches(now, diagnostics),
     fetchFutebolNaTvChannels(diagnostics),
     fetchTycSportsArgChannels(diagnostics),
-    fetchPromiedosArgChannels(diagnostics)
+    fetchPromiedosArgChannels(diagnostics),
+    fetchArabicTvChannels(diagnostics)
   ]);
 
   const combinedMatches = [...fmToday, ...fmTomorrow, ...ssToday, ...ssTomorrow, ...espnMatches];
 
-  // Probe LiveSoccerTV specifically for Argentina, Brazil, MENA/PT/IL XUI & European target matches
+  // Probe LiveSoccerTV specifically for Argentina, Brazil & MENA/Arabic XUI coverage
   const liveSoccerTvListings = await fetchLiveSoccerTvArgChannels(combinedMatches, diagnostics);
 
   // Enrich with strictly real scraped channels:
-  // - Brazil (channels_bra): from FutebolNaTV + LiveSoccerTV
-  // - Argentina (channels_arg): from LiveSoccerTV + TyC Sports Agenda + Promiedos
-  // - International XUI (channels_xui): beIN Sports AR, Sport TV PT, DAZN PT, YES Sport IL from LiveSoccerTV
+  // - European Club / UCL (La Liga, Premier League, Ligue 1, Champions League): Arabic MENA channels ONLY (beIN Sports AR, Alwan Sport, Thmanyah, etc.)
+  // - Brazil / Shared CONMEBOL: from FutebolNaTV + LiveSoccerTV (unchanged)
+  // - Argentina / Shared CONMEBOL: from LiveSoccerTV + TyC Sports Agenda + Promiedos (unchanged)
   for (const m of combinedMatches) {
     const isEuroClub = isEuroClubTournament(m.league, m.country);
-    const isBraEligible = m.country === 'Brazil' || m.is_shared_league || isEuroClub;
-    const isArgEligible = m.country === 'Argentina' || m.is_shared_league || isEuroClub;
+
+    if (isEuroClub) {
+      const arSet = new Set();
+      for (const ar of arabicTvListings) {
+        if (matchFixtureTeams(m.home_team, m.away_team, ar.home_team, ar.away_team) && ar.channels.length > 0) {
+          for (const ch of ar.channels) arSet.add(ch);
+          if (!m.ar_channel_source) m.ar_channel_source = ar.source || 'yallakora.com';
+        }
+      }
+      for (const lstv of liveSoccerTvListings) {
+        if (matchFixtureTeams(m.home_team, m.away_team, lstv.home_team, lstv.away_team)) {
+          for (const ch of (lstv.channels_ar || [])) arSet.add(ch);
+        }
+      }
+      m.channels_arg = [];
+      m.channels_bra = [];
+      m.channels_xui = [...arSet];
+      m.channels = [...arSet];
+      continue;
+    }
+
+    const isBraEligible = m.country === 'Brazil' || m.is_shared_league;
+    const isArgEligible = m.country === 'Argentina' || m.is_shared_league;
 
     if (isBraEligible) {
       const braSet = new Set(m.channels_bra || []);

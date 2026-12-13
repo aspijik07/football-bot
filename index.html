@@ -908,6 +908,14 @@
         .tag-arg .ch-panel-badge {
             background: #0284c7;
         }
+        .tag-ar {
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.38);
+        }
+        .tag-ar .ch-panel-badge {
+            background: #d97706;
+        }
         .channels-col {
             display: flex;
             flex-direction: column;
@@ -3994,7 +4002,8 @@
 
         function formatChannelPill(chanName, countryCode = '') {
             const info = getPanelChannelInfo(chanName, countryCode);
-            const tagCls = (countryCode === 'arg') ? 'tag-arg' : ((countryCode === 'bra') ? 'tag-bra' : '');
+            const cc = String(countryCode || '').toLowerCase();
+            const tagCls = (cc === 'arg') ? 'tag-arg' : ((cc === 'bra') ? 'tag-bra' : ((cc === 'ar' || cc === 'arab' || cc === 'mena') ? 'tag-ar' : ''));
             if (info) {
                 const badge = `<span class="ch-panel-badge" title="Restream Channel #${info.id}: ${info.name}">${info.display}</span>`;
                 return `<span class="channel-tag ${tagCls}">${badge}${chanName}</span>`;
@@ -4423,10 +4432,8 @@
                 let channelsEuro = [];
 
                 if (isEuropeanLeagueRow) {
-                    if (channelsArg.length === 0 && channelsBra.length === 0 && channelsXui.length === 0) {
-                        const rawEuro = (m.channels && m.channels.length > 0) ? m.channels : (m.all_unique_channels || []);
-                        channelsEuro = rawEuro.filter(Boolean);
-                    }
+                    channelsArg = [];
+                    channelsBra = [];
                 } else if (channelsArg.length === 0 && channelsBra.length === 0) {
                     const rawList = (m.channels && m.channels.length > 0) ? m.channels : (m.all_unique_channels || []);
                     const full = `${ccLowerRow} ${lgLowerRow}`;
@@ -4452,27 +4459,11 @@
 
                 const argSpans = channelsArg.map(c => formatChannelPill(c, 'arg')).join(' ');
                 const braSpans = channelsBra.map(c => formatChannelPill(c, 'bra')).join(' ');
-                const xuiSpans = channelsXui.map(c => formatChannelPill(c, '')).join(' ');
-                const euroSpans = channelsEuro.map(c => formatChannelPill(c, '')).join(' ');
+                const xuiSpans = channelsXui.map(c => formatChannelPill(c, isEuropeanLeagueRow ? 'ar' : '')).join(' ');
 
                 let channelsHtml = '';
                 if (isEuropeanLeagueRow) {
-                    const euroCols = [];
-                    if (channelsXui.length > 0) {
-                        euroCols.push(`<div class="channels-col"><span class="country-tag-hdr">XUI:</span><div class="channel-pill-stack">${xuiSpans}</div></div>`);
-                    }
-                    if (channelsArg.length > 0) {
-                        euroCols.push(`<div class="channels-col"><span class="country-tag-hdr">ARG:</span><div class="channel-pill-stack">${argSpans}</div></div>`);
-                    }
-                    if (channelsBra.length > 0) {
-                        euroCols.push(`<div class="channels-col"><span class="country-tag-hdr">BRA:</span><div class="channel-pill-stack">${braSpans}</div></div>`);
-                    }
-                    if (euroCols.length > 0) {
-                        channelsHtml = `<div style="display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;">${euroCols.join('')}</div>`;
-                    } else {
-                        const euroPrefix = ccLowerRow === 'spain' ? 'ES:' : (ccLowerRow === 'england' ? 'ENG:' : (ccLowerRow === 'france' ? 'FR:' : 'UCL:'));
-                        channelsHtml = `<div class="channels-col"><span class="country-tag-hdr">${euroPrefix}</span><div class="channel-pill-stack">${euroSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
-                    }
+                    channelsHtml = `<div class="channels-col"><span class="country-tag-hdr">AR:</span><div class="channel-pill-stack">${xuiSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
                 } else if (isShared) {
                     const xuiExtra = channelsXui.length > 0 ? `<div class="channels-col"><span class="country-tag-hdr">XUI:</span><div class="channel-pill-stack">${xuiSpans}</div></div>` : '';
                     const leftCol = `<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">${argSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;

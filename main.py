@@ -679,13 +679,120 @@ TEAM_CANON_MAP = {
     "villarrealcf": "villarreal",
     "gironafc": "girona",
     "rayovallecano": "rayovallecano",
+    "deportivolacoruna": "deportivo",
+    "rcdeportivo": "deportivo",
+    "brightonandhovealbion": "brighton",
+    "brightonhovealbion": "brighton",
+    "nottinghamforest": "nottinghamforest",
+    "manchesterunited": "manchesterunited",
+    "manchestercity": "manchestercity",
+    "tottenhamhotspur": "tottenham",
+    "coventrycity": "coventry",
+    "hullcity": "hullcity",
+    "staderennais": "rennes",
+    "asmonaco": "monaco",
+    "fclorient": "lorient",
+    "losclille": "lille",
 }
 
 
+def normalize_arabic_text(s: str) -> str:
+    if not s:
+        return ""
+    s = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", str(s))
+    s = re.sub(r"[أإآٱ]", "ا", s)
+    s = s.replace("ة", "ه").replace("ى", "ي").replace("ؤ", "و").replace("ئ", "ي")
+    s = re.sub(r"[^\u0600-\u06FFa-zA-Z0-9\s]", " ", s)
+    return " ".join(s.split()).strip()
+
+
+ARABIC_TEAM_RAW_MAP = {
+    "ارسنال": "arsenal", "استون فيلا": "astonvilla", "بورنموث": "bournemouth",
+    "برينتفورد": "brentford", "برايتون": "brighton", "تشيلسي": "chelsea",
+    "كريستال بالاس": "crystalpalace", "ايفرتون": "everton", "فولهام": "fulham",
+    "ايبسويتش تاون": "ipswichtown", "ايبسويتش": "ipswichtown", "ليستر سيتي": "leicestercity",
+    "ليستر": "leicestercity", "ليفربول": "liverpool", "مانشستر سيتي": "manchestercity",
+    "مان سيتي": "manchestercity", "مانشستر يونايتد": "manchesterunited", "مان يونايتد": "manchesterunited",
+    "نيوكاسل يونايتد": "newcastleunited", "نيوكاسل": "newcastleunited",
+    "نوتينجهام فورست": "nottinghamforest", "نوتنجهام فورست": "nottinghamforest", "نوتنغهام فورست": "nottinghamforest",
+    "ساوثهامبتون": "southampton", "توتنهام هوتسبير": "tottenham", "توتنهام هوتسبر": "tottenham",
+    "توتنهام": "tottenham", "وست هام يونايتد": "westhamunited", "وست هام": "westhamunited",
+    "وولفرهامبتون": "wolverhamptonwanderers", "ولفرهامبتون": "wolverhamptonwanderers",
+    "سندرلاند": "sunderland", "ليدز يونايتد": "leedsunited", "ليدز": "leedsunited",
+    "بيرنلي": "burnley", "كوفنتري سيتي": "coventry", "كوفنتري": "coventry",
+    "هال سيتي": "hullcity", "هال": "hullcity", "شيفيلد يونايتد": "sheffieldunited",
+    "ميدلزبره": "middlesbrough", "نورويتش سيتي": "norwichcity",
+    "ريال مدريد": "realmadrid", "برشلونه": "barcelona", "اتلتيكو مدريد": "atleticomadrid",
+    "اتلتيك بلباو": "athleticclub", "اتليتك بلباو": "athleticclub",
+    "ريال سوسيداد": "realsociedad", "ريال بيتيس": "realbetis", "فياريال": "villarreal",
+    "فالنسيا": "valencia", "اشبيليه": "sevilla", "خيتافي": "getafe", "اوساسونا": "osasuna",
+    "جيرونا": "girona", "سيلتا فيجو": "celtavigo", "سيلتا فيغو": "celtavigo",
+    "سلتا فيغو": "celtavigo", "اسبانيول": "espanyol", "مايوركا": "mallorca",
+    "ريال مايوركا": "mallorca", "رايو فاليكانو": "rayovallecano", "رايو فايكانو": "rayovallecano",
+    "الافيس": "alaves", "ديبورتيفو الافيس": "alaves",
+    "ديبورتيفو لاكورونيا": "deportivo", "ديبورتيفو لا كورونيا": "deportivo", "ديبورتيفو": "deportivo",
+    "لاس بالماس": "laspalmas", "ليجانيس": "leganes", "بلد الوليد": "realvalladolid",
+    "ليفانتي": "levante", "التشي": "elche", "اوفييدو": "realoviedo",
+    "باريس سان جيرمان": "psg", "باريس سانجيرمان": "psg",
+    "مارسيليا": "marseille", "مرسيليا": "marseille", "اولمبيك مارسيليا": "marseille",
+    "اولمبيك مرسيليا": "marseille", "موناكو": "monaco", "ليون": "lyon",
+    "اولمبيك ليون": "lyon", "ليل": "lille", "لانس": "lens", "نيس": "nice",
+    "رين": "rennes", "ستاد رين": "rennes", "بريست": "brest", "ستاد بريست": "brest",
+    "ستراسبورج": "strasbourg", "ستراسبورغ": "strasbourg", "نانت": "nantes",
+    "تولوز": "toulouse", "ريمس": "reims", "مونبلييه": "montpellier", "اوكسير": "auxerre",
+    "انجيه": "angers", "لوهافر": "lehavre", "سانت ايتيان": "saintetienne",
+    "لوريان": "lorient", "ميتز": "metz", "باريس اف سي": "parisfc",
+    "بايرن ميونخ": "bayernmunich", "بايرن ميونيخ": "bayernmunich",
+    "بوروسيا دورتموند": "borussiadortmund", "باير ليفركوزن": "bayerleverkusen",
+    "لايبزيج": "rbleipzig", "لايبزيغ": "rbleipzig",
+    "شتوتجارت": "vfbstuttgart", "شتوتغارت": "vfbstuttgart",
+    "اينتراخت فرانكفورت": "eintrachtfrankfurt", "فرانكفورت": "eintrachtfrankfurt",
+    "انتر ميلان": "intermilan", "انتر": "intermilan", "ميلان": "acmilan",
+    "يوفنتوس": "juventus", "نابولي": "napoli", "اتالانتا": "atalanta",
+    "روما": "asroma", "لاتسيو": "lazio", "بولونيا": "bologna", "فيورنتينا": "fiorentina",
+    "بنفيكا": "benfica", "بورتو": "porto", "سبورتينج لشبونه": "sportingcp",
+    "سبورتنج لشبونه": "sportingcp", "اياكس": "ajax", "ايندهوفن": "psv",
+    "فينورد": "feyenoord", "سيلتك": "celtic", "رينجرز": "rangers",
+    "كلوب بروج": "clubbrugge", "جالطه سراي": "galatasaray", "غلطة سراي": "galatasaray",
+    "غلطه سراي": "galatasaray", "فنربخشه": "fenerbahce", "اولمبياكوس": "olympiacos",
+    "سالزبورج": "salzburg", "شاختار دونيتسك": "shakhtardonetsk", "شاختار": "shakhtardonetsk",
+    "دينامو زغرب": "dinamozagreb", "سبارتا براغ": "spartapragha",
+    "سلوفان براتيسلافا": "slovanbratislava", "شتورم جراتس": "sturmgraz", "يانج بويز": "youngboys",
+}
+
+ARABIC_TEAM_CANON = {normalize_arabic_text(k): v for k, v in ARABIC_TEAM_RAW_MAP.items()}
+
+AR_TO_LATIN_CHARS = {
+    "ا": "a", "ب": "b", "ت": "t", "ث": "th", "ج": "j", "ح": "h", "خ": "kh",
+    "د": "d", "ذ": "dh", "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "s",
+    "ض": "d", "ط": "t", "ظ": "z", "ع": "a", "غ": "g", "ف": "f", "ق": "q",
+    "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "و": "o", "ي": "i",
+}
+
+
+def arabic_phonetic_latin(ar_str: str) -> str:
+    norm_ar = normalize_arabic_text(ar_str)
+    if norm_ar in ARABIC_TEAM_CANON:
+        return ARABIC_TEAM_CANON[norm_ar]
+    for k, v in ARABIC_TEAM_CANON.items():
+        if len(k) >= 4 and (norm_ar == k or norm_ar.startswith(k + " ") or norm_ar.endswith(" " + k)):
+            return v
+    out = []
+    for ch in norm_ar:
+        if ch in AR_TO_LATIN_CHARS:
+            out.append(AR_TO_LATIN_CHARS[ch])
+        elif ch.isascii() and ch.isalnum():
+            out.append(ch.lower())
+    return "".join(out)
+
+
 def normalize_team(name: str) -> str:
-    """Normalize team name (accent-free + club prefix stripping + aliases) for matching."""
+    """Normalize team name (accent-free + club prefix stripping + Arabic aliases) for matching."""
     if not name:
         return ""
+    if re.search(r"[\u0600-\u06FF]", str(name)):
+        mapped = arabic_phonetic_latin(str(name))
+        return TEAM_CANON_MAP.get(mapped, mapped)
     n = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode("ascii").lower().strip()
     prefixes = ["club atletico ", "ca ", "cd ", "cf ", "fc ", "ad ", "sc ", "ec ", "se ", "cr "]
     for p in prefixes:
@@ -1853,11 +1960,60 @@ def get_panel_channel_info(channel_name: str, country_code: str = "") -> Optiona
 def format_channel_pill(chan_name: str, country_code: str) -> str:
     """Formats a single channel name into an HTML pill with its XUI Stream Channel ID badge."""
     p_info = get_panel_channel_info(chan_name, country_code)
-    tag_cls = "tag-arg" if country_code.lower() in ["arg", "argentina"] else ("tag-bra" if country_code.lower() in ["bra", "brazil"] else "")
+    cc_low = str(country_code or "").lower()
+    if cc_low in ["arg", "argentina"]:
+        tag_cls = "tag-arg"
+    elif cc_low in ["bra", "brazil", "brasil"]:
+        tag_cls = "tag-bra"
+    elif cc_low in ["ar", "arab", "mena"]:
+        tag_cls = "tag-ar"
+    else:
+        tag_cls = ""
     if p_info:
         badge = f'<span class="ch-panel-badge" title="Restream Channel #{p_info["id"]}: {p_info["name"]}">{p_info["display"]}</span>'
         return f'<span class="channel-tag {tag_cls}">{badge}{chan_name}</span>'
     return f'<span class="channel-tag {tag_cls}">{chan_name}</span>'
+
+
+def normalize_arabic_channel_name(raw: str) -> str:
+    """Normalize Arabic/MENA sports broadcast names cleanly for XUI matching."""
+    c = " ".join(str(raw or "").split()).strip()
+    if not c:
+        return ""
+    low = c.lower()
+    ar_norm = normalize_arabic_text(c)
+
+    if (
+        "bein" in low
+        and any(x in low for x in [" eng", "connect", "spain", "espa", "france", "french", "max", "austral", "usa", "ñ", "turkey", "tr ", "xtra"])
+        and "mena" not in low
+    ):
+        return ""
+
+    if "الوان" in ar_norm or "alwan" in low:
+        return "Alwan Sport"
+    for t_idx in range(1, 4):
+        if ("ثمانيه" in ar_norm or "thmanyah" in low or "thamanyah" in low) and (str(t_idx) in low or str(t_idx) in ar_norm):
+            return f"Thmanyah {t_idx}"
+    for b_idx in range(1, 10):
+        if ("bein" in low or "بي ان" in ar_norm) and (str(b_idx) in low or str(b_idx) in ar_norm):
+            return f"beIN Sports {b_idx}"
+    if "الكاس" in ar_norm or "alkass" in low or "al kass" in low:
+        num_m = re.search(r"\d+", c)
+        return f"Al Kass {num_m.group(0)}" if num_m else "Al Kass"
+    if "ابوظبي" in ar_norm or "ad sports" in low:
+        num_m = re.search(r"\d+", c)
+        return f"AD Sports {num_m.group(0)}" if num_m else "AD Sports"
+    if "ssc" in low:
+        num_m = re.search(r"\d+", c)
+        return f"SSC {num_m.group(0)}" if num_m else "SSC"
+    if "on sport" in low or "اون سبورت" in ar_norm or "اون تايم" in ar_norm:
+        return c
+    if "دبي الرياضي" in ar_norm or "dubai sports" in low:
+        return "Dubai Sports"
+    if "الشاهد" in ar_norm or "shahid" in low or "tod" in low:
+        return ""
+    return ""
 
 
 def normalize_xui_intl_channel(raw: str, country_hint: str = "") -> str:
@@ -1990,6 +2146,7 @@ def scrape_livesoccertv_fixtures_and_channels() -> List[Dict[str, Any]]:
                 channels_arg: List[str] = []
                 channels_bra: List[str] = []
                 channels_xui: List[str] = []
+                channels_ar: List[str] = []
 
                 # Look for International TV / International Coverage tables or sections
                 coverage_tables = soup.select("table.international, table.broadcasts, table[class*='coverage']")
@@ -2009,10 +2166,19 @@ def scrape_livesoccertv_fixtures_and_channels() -> List[Dict[str, Any]]:
                             tds = cr.select("td")
                             if len(tds) >= 2:
                                 c_hint = tds[0].get_text(" ", strip=True)
+                                is_ar_country = any(k in c_hint.lower() for k in [
+                                    "algeria", "egypt", "morocco", "qatar", "saudi", "tunisia",
+                                    "uae", "jordan", "kuwait", "oman", "bahrain", "palestine",
+                                    "iraq", "lebanon", "syria", "libya", "middle east", "arab"
+                                ])
                                 for raw_net in tds[1].get_text(",", strip=True).split(","):
-                                    norm_x = normalize_xui_intl_channel(raw_net, c_hint)
+                                    norm_x = normalize_arabic_channel_name(raw_net) if is_ar_country else normalize_xui_intl_channel(raw_net, c_hint)
+                                    if not norm_x:
+                                        norm_x = normalize_xui_intl_channel(raw_net, c_hint)
                                     if norm_x and norm_x not in channels_xui:
                                         channels_xui.append(norm_x)
+                                    if is_ar_country and norm_x and norm_x not in channels_ar:
+                                        channels_ar.append(norm_x)
 
                 # Inspect channels directly within the fixture row
                 chan_cells = row.select("td.chans a, td.channels a, .mchannels a, span.channel, td.chans, td.channel")
@@ -2023,6 +2189,9 @@ def scrape_livesoccertv_fixtures_and_channels() -> List[Dict[str, Any]]:
                     norm_x = normalize_xui_intl_channel(ct)
                     if norm_x and norm_x not in channels_xui:
                         channels_xui.append(norm_x)
+                    norm_ar = normalize_arabic_channel_name(ct)
+                    if norm_ar and norm_ar not in channels_ar:
+                        channels_ar.append(norm_ar)
 
                 combined_chan_text = " ".join(cell_texts) if cell_texts else row_raw_text
 
@@ -2051,7 +2220,7 @@ def scrape_livesoccertv_fixtures_and_channels() -> List[Dict[str, Any]]:
 
                 all_unique_chans = list(dict.fromkeys(channels_xui + channels_arg + channels_bra))
 
-                if channels_arg or channels_bra or channels_xui:
+                if channels_arg or channels_bra or channels_xui or channels_ar:
                     listings.append({
                         "home_team": home_team,
                         "away_team": away_team,
@@ -2059,6 +2228,7 @@ def scrape_livesoccertv_fixtures_and_channels() -> List[Dict[str, Any]]:
                         "channels_arg": channels_arg,
                         "channels_bra": channels_bra,
                         "channels_xui": channels_xui,
+                        "channels_ar": channels_ar,
                         "channels": all_unique_chans,
                         "source": "livesoccertv.com"
                     })
@@ -2260,6 +2430,108 @@ def scrape_promiedos_arg_channels() -> List[Dict[str, Any]]:
     return listings
 
 
+def scrape_arabic_tv_channels() -> List[Dict[str, Any]]:
+    """Scrapes real Arabic MENA TV channels (beIN Sports AR, Alwan Sport, Thmanyah, etc.) from YallaKora, FilGoal, and Kooora."""
+    listings: List[Dict[str, Any]] = []
+    now_utc, tomorrow_utc, today_dash, tomorrow_dash = get_current_utc_dates()
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+        "Accept-Language": "ar,en-US;q=0.9,en;q=0.8",
+    }
+
+    # 1. YallaKora (Today + Tomorrow)
+    for dt in [now_utc, tomorrow_utc]:
+        slash_d = dt.strftime("%m/%d/%Y")
+        try:
+            resp = requests.get(f"https://www.yallakora.com/match-center?date={slash_d}", headers=headers, timeout=10)
+            if resp.status_code == 200:
+                blocks = re.split(r'<div[^>]*liveScoreMatchId="\d+"[^>]*>', resp.text, flags=re.IGNORECASE)[1:]
+                for blk in blocks:
+                    ch_m = re.search(r'<div class="channel[^"]*">([\s\S]*?)</div>', blk, re.IGNORECASE)
+                    ch_raw = re.sub(r"<[^>]+>", " ", ch_m.group(1)).strip() if ch_m else ""
+                    ch = normalize_arabic_channel_name(ch_raw)
+                    if not ch:
+                        continue
+                    ta_blk = re.search(r'<div class="teams teamA">([\s\S]*?)</div>', blk, re.IGNORECASE)
+                    tb_blk = re.search(r'<div class="teams teamB">([\s\S]*?)</div>', blk, re.IGNORECASE)
+                    ta_m = re.search(r"<p>([\s\S]*?)</p>", ta_blk.group(1), re.IGNORECASE) if ta_blk else None
+                    tb_m = re.search(r"<p>([\s\S]*?)</p>", tb_blk.group(1), re.IGNORECASE) if tb_blk else None
+                    ta = re.sub(r"<[^>]+>", "", ta_m.group(1)).strip() if ta_m else ""
+                    tb = re.sub(r"<[^>]+>", "", tb_m.group(1)).strip() if tb_m else ""
+                    if ta and tb:
+                        listings.append({"home_team": ta, "away_team": tb, "channels_ar": [ch], "source": "yallakora.com"})
+        except Exception as e:
+            logger.warning("YallaKora Arabic TV scrape notice: %s", e)
+
+    # 2. FilGoal (Today + Tomorrow)
+    for dash_d in [today_dash, tomorrow_dash]:
+        try:
+            resp = requests.get(f"https://www.filgoal.com/matches/?date={dash_d}", headers=headers, timeout=10)
+            if resp.status_code == 200:
+                blocks = re.split(r'<div class="cin_cntnr', resp.text, flags=re.IGNORECASE)[1:]
+                for blk in blocks:
+                    strongs = [re.sub(r"<[^>]+>", "", m).strip() for m in re.findall(r"<strong>([\s\S]*?)</strong>", blk, re.IGNORECASE)]
+                    strongs = [s for s in strongs if s]
+                    if len(strongs) < 2:
+                        continue
+                    chans = list(dict.fromkeys(
+                        normalize_arabic_channel_name(c)
+                        for c in re.findall(r'#fb_screen"></use></svg>([^<]+)<', blk, re.IGNORECASE)
+                    ))
+                    chans = [c for c in chans if c]
+                    if chans:
+                        listings.append({"home_team": strongs[0], "away_team": strongs[1], "channels_ar": chans, "source": "filgoal.com"})
+        except Exception as e:
+            logger.warning("FilGoal Arabic TV scrape notice: %s", e)
+
+    # 3. Kooora MENA TV schedule + European league pages
+    kooora_urls = [
+        "https://www.kooora.com/?region=-1&area=0",
+        "https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85",
+        "https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9/%D8%AF%D9%88%D8%B1%D9%8A-%D8%A3%D8%A8%D8%B7%D8%A7%D9%84-%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D8%A7/4oogyu6o156iphvdvphwpck10",
+        "https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9/%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D8%A5%D8%B3%D8%A8%D8%A7%D9%86%D9%8A/34pl8szyvrbwcmfkuocjm3r6t",
+        "https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9/%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D8%A5%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A-%D8%A7%D9%84%D9%85%D9%85%D8%AA%D8%A7%D8%B2/2kwbbcootiqqgmrzs6o5inle5",
+        "https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9/%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D9%81%D8%B1%D9%86%D8%B3%D9%8A/dm5ka0os1e3dxcp3vh05kmp33",
+    ]
+    seen_k = set()
+
+    def _walk_kooora(obj: Any) -> None:
+        if isinstance(obj, list):
+            for x in obj:
+                _walk_kooora(x)
+            return
+        if not isinstance(obj, dict):
+            return
+        if "teamA" in obj and "teamB" in obj and isinstance(obj.get("tvChannels"), list) and obj["tvChannels"]:
+            ha = str((obj["teamA"] or {}).get("name") or "").strip()
+            ab = str((obj["teamB"] or {}).get("name") or "").strip()
+            chans = list(dict.fromkeys(
+                normalize_arabic_channel_name((tc or {}).get("name") or "")
+                for tc in obj["tvChannels"]
+            ))
+            chans = [c for c in chans if c]
+            k_pair = (ha, ab)
+            if ha and ab and chans and k_pair not in seen_k:
+                seen_k.add(k_pair)
+                listings.append({"home_team": ha, "away_team": ab, "channels_ar": chans, "source": "kooora.com"})
+        for v in obj.values():
+            _walk_kooora(v)
+
+    for ku in kooora_urls:
+        try:
+            resp = requests.get(ku, headers=headers, timeout=9)
+            if resp.status_code != 200:
+                continue
+            m_next = re.search(r'id="__NEXT_DATA__"[^>]*>([\s\S]*?)</script>', resp.text, re.IGNORECASE)
+            if m_next:
+                _walk_kooora(json.loads(m_next.group(1)))
+        except Exception:
+            pass
+
+    logger.info("Scraped %d Arabic MENA broadcast entries (YallaKora + FilGoal + Kooora)", len(listings))
+    return listings
+
+
 SHARED_TOURNAMENT_KEYWORDS = [
     "libertadores",
     "sudamericana",
@@ -2409,17 +2681,21 @@ def enrich_matches_with_tv_channels(
 def cross_verify_matches_with_sources(
     matches: List[Dict[str, Any]],
     livesoccertv_listings: Optional[List[Dict[str, Any]]] = None,
-    futebolnatv_listings: Optional[List[Dict[str, Any]]] = None
+    futebolnatv_listings: Optional[List[Dict[str, Any]]] = None,
+    arabic_listings: Optional[List[Dict[str, Any]]] = None
 ) -> List[Dict[str, Any]]:
     """
     Multi-Source Double-Check:
-    Cross-verify fixture entry times, teams, and status between primary sources (Fotmob, Sofascore, ESPN)
-    and broadcast sources (livesoccertv.com / tycsports.com / promiedos.com.ar / futebolnatv.com.br).
+    - For the 4 European leagues (La Liga ES, Premier League, Ligue 1 FR, UEFA Champions League):
+      ONLY populate Arabic MENA TV channels (beIN Sports AR, Alwan Sport, Thmanyah, etc.).
+    - For Argentina, Brazil & CONMEBOL leagues: preserve existing ARG & BRA broadcast matching untouched.
     """
     if livesoccertv_listings is None:
         livesoccertv_listings = scrape_livesoccertv_fixtures_and_channels() + scrape_tycsports_arg_channels() + scrape_promiedos_arg_channels()
     if futebolnatv_listings is None:
         futebolnatv_listings = scrape_futebolnatv_fixtures_and_channels()
+    if arabic_listings is None:
+        arabic_listings = scrape_arabic_tv_channels()
 
     verified: List[Dict[str, Any]] = []
 
@@ -2432,6 +2708,27 @@ def cross_verify_matches_with_sources(
         league = m.get("league", "")
         country = m.get("country", "")
         euro_club = is_euro_club_league(league, country)
+
+        if euro_club:
+            matched_ar: List[str] = []
+            for ar in (arabic_listings or []):
+                if match_fixture_teams(home, away, ar.get("home_team", ""), ar.get("away_team", "")):
+                    matched_ar.extend(ar.get("channels_ar") or ar.get("channels") or [])
+            for item in (livesoccertv_listings or []):
+                if match_fixture_teams(home, away, item.get("home_team", ""), item.get("away_team", "")):
+                    matched_ar.extend(item.get("channels_ar") or [])
+            final_ar = list(dict.fromkeys(c for c in matched_ar if c))
+            m["is_shared_league"] = False
+            m["channels_arg"] = []
+            m["channels_bra"] = []
+            m["channels_xui"] = final_ar
+            m["channels"] = final_ar
+            m["all_unique_channels"] = final_ar
+            if final_ar:
+                m["verified_broadcast_source"] = True
+            if is_valid_fixture(m):
+                verified.append(m)
+            continue
 
         matched_channels_arg: List[str] = []
         matched_channels_bra: List[str] = []
@@ -2467,7 +2764,7 @@ def cross_verify_matches_with_sources(
         if matched_channels_arg or matched_channels_bra or final_xui:
             final_arg = list(dict.fromkeys(c for c in matched_channels_arg if c))
             final_bra = list(dict.fromkeys(c for c in matched_channels_bra if c))
-            if not shared and not euro_club:
+            if not shared:
                 is_bra = "brazil" in f"{country} {league}".lower() or "série a" in league.lower() or "copa do brasil" in league.lower()
                 if is_bra:
                     final_arg = []
@@ -2479,13 +2776,6 @@ def cross_verify_matches_with_sources(
             m["channels"] = all_chans if all_chans else list(dict.fromkeys(m.get("channels") or []))
             m["all_unique_channels"] = m["channels"]
             m["verified_broadcast_source"] = True
-        elif euro_club:
-            m["channels_arg"] = []
-            m["channels_bra"] = []
-            m["channels_xui"] = []
-            existing_ch = list(dict.fromkeys(c for c in (m.get("channels") or m.get("all_unique_channels") or []) if c))
-            m["channels"] = existing_ch
-            m["all_unique_channels"] = existing_ch
         else:
             ch_arg, ch_bra = get_dual_channels_for_match(
                 home_team=home,
@@ -3690,13 +3980,22 @@ def save_matches_to_disk(
 
         shared = is_shared_league(m.get("league", ""), m.get("country", "")) if m.get("is_shared_league") is None else bool(m.get("is_shared_league"))
         euro_club = is_euro_club_league(m.get("league", ""), m.get("country", ""))
-        m["is_shared_league"] = shared
-        if not shared and not euro_club:
-            is_bra = "brazil" in f"{m.get('country', '')} {m.get('league', '')}".lower() or "série a" in str(m.get("league", "")).lower() or "copa do brasil" in str(m.get("league", "")).lower()
-            if is_bra:
-                m["channels_arg"] = []
-            else:
-                m["channels_bra"] = []
+        if euro_club:
+            m["is_shared_league"] = False
+            m["channels_arg"] = []
+            m["channels_bra"] = []
+            xui_only = [c for c in (m.get("channels_xui") or []) if c]
+            m["channels_xui"] = xui_only
+            m["channels"] = xui_only
+            m["all_unique_channels"] = xui_only
+        else:
+            m["is_shared_league"] = shared
+            if not shared:
+                is_bra = "brazil" in f"{m.get('country', '')} {m.get('league', '')}".lower() or "série a" in str(m.get("league", "")).lower() or "copa do brasil" in str(m.get("league", "")).lower()
+                if is_bra:
+                    m["channels_arg"] = []
+                else:
+                    m["channels_bra"] = []
         clean_today.append(m)
 
     clean_tomorrow: List[Dict[str, Any]] = []
@@ -3748,13 +4047,22 @@ def save_matches_to_disk(
 
         shared = is_shared_league(m.get("league", ""), m.get("country", "")) if m.get("is_shared_league") is None else bool(m.get("is_shared_league"))
         euro_club = is_euro_club_league(m.get("league", ""), m.get("country", ""))
-        m["is_shared_league"] = shared
-        if not shared and not euro_club:
-            is_bra = "brazil" in f"{m.get('country', '')} {m.get('league', '')}".lower() or "série a" in str(m.get("league", "")).lower() or "copa do brasil" in str(m.get("league", "")).lower()
-            if is_bra:
-                m["channels_arg"] = []
-            else:
-                m["channels_bra"] = []
+        if euro_club:
+            m["is_shared_league"] = False
+            m["channels_arg"] = []
+            m["channels_bra"] = []
+            xui_only = [c for c in (m.get("channels_xui") or []) if c]
+            m["channels_xui"] = xui_only
+            m["channels"] = xui_only
+            m["all_unique_channels"] = xui_only
+        else:
+            m["is_shared_league"] = shared
+            if not shared:
+                is_bra = "brazil" in f"{m.get('country', '')} {m.get('league', '')}".lower() or "série a" in str(m.get("league", "")).lower() or "copa do brasil" in str(m.get("league", "")).lower()
+                if is_bra:
+                    m["channels_arg"] = []
+                else:
+                    m["channels_bra"] = []
         clean_tomorrow.append(m)
 
     # Output Schema: strictly two keys: 'today' and 'tomorrow'
@@ -3807,25 +4115,9 @@ def render_match_row_html(m: Dict[str, Any], idx: int, day_tag: str) -> str:
     channels_xui = m.get("channels_xui") or []
 
     if is_euro_row:
-        euro_cols = []
-        if channels_xui:
-            xui_tags = " ".join(format_channel_pill(c, "") for c in channels_xui if c)
-            euro_cols.append(f'<div class="channels-col"><span class="country-tag-hdr">XUI:</span><div class="channel-pill-stack">{xui_tags}</div></div>')
-        if channels_arg:
-            arg_tags_e = " ".join(format_channel_pill(c, "arg") for c in channels_arg if c)
-            euro_cols.append(f'<div class="channels-col"><span class="country-tag-hdr">ARG:</span><div class="channel-pill-stack">{arg_tags_e}</div></div>')
-        if channels_bra:
-            bra_tags_e = " ".join(format_channel_pill(c, "bra") for c in channels_bra if c)
-            euro_cols.append(f'<div class="channels-col"><span class="country-tag-hdr">BRA:</span><div class="channel-pill-stack">{bra_tags_e}</div></div>')
-        if euro_cols:
-            joined_cols = "".join(euro_cols)
-            channels_html = f'<div style="display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;">{joined_cols}</div>'
-        else:
-            raw_euro = [c for c in (m.get("channels") or m.get("all_unique_channels") or []) if c]
-            euro_tags = " ".join(format_channel_pill(c, "") for c in raw_euro)
-            euro_content = euro_tags if euro_tags else '<span class="channel-tag">TBD</span>'
-            euro_prefix = "ES:" if cc_lower_row == "spain" else ("ENG:" if cc_lower_row == "england" else ("FR:" if cc_lower_row == "france" else "UCL:"))
-            channels_html = f'<div class="channels-col"><span class="country-tag-hdr">{euro_prefix}</span><div class="channel-pill-stack">{euro_content}</div></div>'
+        xui_tags = " ".join(format_channel_pill(c, "ar") for c in channels_xui if c)
+        ar_content = xui_tags if xui_tags else '<span class="channel-tag">TBD</span>'
+        channels_html = f'<div class="channels-col"><span class="country-tag-hdr">AR:</span><div class="channel-pill-stack">{ar_content}</div></div>'
     else:
         if not channels_arg and not channels_bra:
             ch_arg, ch_bra = get_dual_channels_for_match(home_team, away_team, league, country)
@@ -4159,6 +4451,7 @@ def main():
         + scrape_promiedos_arg_channels()
     )
     futebolnatv_listings = scrape_futebolnatv_fixtures_and_channels()
+    arabic_listings = scrape_arabic_tv_channels()
 
     scraped_today = fetch_matches_for_date(now, day_label="Today", diagnostics=diagnostics)
     today_matches, _ = filter_and_split_matches_by_date(scraped_today, now)
@@ -4166,8 +4459,8 @@ def main():
     scraped_tomorrow = fetch_matches_for_date(tomorrow, day_label="Tomorrow", diagnostics=diagnostics)
     _, tomorrow_matches = filter_and_split_matches_by_date(scraped_tomorrow, now)
 
-    today_matches = cross_verify_matches_with_sources(today_matches, livesoccertv_listings, futebolnatv_listings)
-    tomorrow_matches = cross_verify_matches_with_sources(tomorrow_matches, livesoccertv_listings, futebolnatv_listings)
+    today_matches = cross_verify_matches_with_sources(today_matches, livesoccertv_listings, futebolnatv_listings, arabic_listings)
+    tomorrow_matches = cross_verify_matches_with_sources(tomorrow_matches, livesoccertv_listings, futebolnatv_listings, arabic_listings)
     save_diagnostics_report(diagnostics, len(today_matches) + len(tomorrow_matches))
 
     # Enforce Pillow banner generation, status guarantees, and active banner retention
