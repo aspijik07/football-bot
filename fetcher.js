@@ -60,7 +60,24 @@ const TEAM_CANON_MAP = {
   'barracas': 'barracascentral',
   'deportivorietra': 'deportivoriestra',
   'penarol': 'penarol',
-  'athleticoparanaense': 'athleticoparanaense'
+  'athleticoparanaense': 'athleticoparanaense',
+  'atleticodemadrid': 'atleticomadrid',
+  'valenciacf': 'valencia',
+  'olympiquedemarsella': 'marseille',
+  'olympiquemarseille': 'marseille',
+  'olympiquelyonnais': 'lyon',
+  'olympiquelyon': 'lyon',
+  'afcbournemouth': 'bournemouth',
+  'parissaintgermain': 'psg',
+  'realbetisbalompie': 'realbetis',
+  'athleticbilbao': 'athleticclub',
+  'rcdespanyol': 'espanyol',
+  'celtadevigo': 'celtavigo',
+  'deportivoalaves': 'alaves',
+  'sevillafc': 'sevilla',
+  'villarrealcf': 'villarreal',
+  'gironafc': 'girona',
+  'rayovallecano': 'rayovallecano'
 };
 
 export function normalizeTeam(name) {
@@ -259,8 +276,19 @@ export function isSharedTournament(leagueName, countryName = '') {
   return sharedKeywords.some(k => full.includes(k));
 }
 
+export function isEuroClubTournament(leagueName, countryName = '') {
+  const lg = (leagueName || '').toLowerCase();
+  const cc = (countryName || '').toLowerCase();
+  return ['spain', 'england', 'france'].includes(cc)
+    || lg.includes('champions league')
+    || lg.includes('la liga')
+    || lg.includes('premier league')
+    || lg.includes('ligue 1');
+}
+
 export function getCategorizedChannels(leagueName, countryName, existingArg = null, existingBra = null) {
   const shared = isSharedTournament(leagueName, countryName);
+  const euroClub = isEuroClubTournament(leagueName, countryName);
   const lg = (leagueName || '').toLowerCase();
   const cc = (countryName || '').toLowerCase();
   const full = `${cc} ${lg}`;
@@ -268,9 +296,9 @@ export function getCategorizedChannels(leagueName, countryName, existingArg = nu
   const cleanExistingArg = Array.isArray(existingArg) ? [...new Set(existingArg.filter(Boolean))] : [];
   const cleanExistingBra = Array.isArray(existingBra) ? [...new Set(existingBra.filter(Boolean))] : [];
 
-  if (shared) {
+  if (shared || euroClub) {
     return {
-      is_shared_league: true,
+      is_shared_league: shared,
       channels_arg: cleanExistingArg,
       channels_bra: cleanExistingBra
     };
@@ -380,7 +408,13 @@ export function getPanelChannelInfo(channelName, countryCode = '') {
   const isArg = cLower.includes('arg');
 
   if (XUI_PANEL_CHANNELS[norm]) {
-    return XUI_PANEL_CHANNELS[norm];
+    if (norm === 'prime video' || norm === 'amazon prime') {
+      if (isBra) return XUI_PANEL_CHANNELS[norm];
+    } else if (norm === 'tnt sports' || norm === 'tnt sport') {
+      return isBra ? XUI_PANEL_CHANNELS['tnt hd'] : XUI_PANEL_CHANNELS['tnt sports'];
+    } else {
+      return XUI_PANEL_CHANNELS[norm];
+    }
   }
 
   if (norm.includes('tnt sports') || (norm.includes('tnt') && isArg)) {
@@ -400,7 +434,7 @@ export function getPanelChannelInfo(channelName, countryCode = '') {
   if (norm.includes('espn 4')) return isBra ? XUI_PANEL_CHANNELS['espn 4 br'] : XUI_PANEL_CHANNELS['espn 4'];
   if (norm.includes('espn 3')) return XUI_PANEL_CHANNELS['espn 3'];
   if (norm.includes('espn 2')) return isBra ? XUI_PANEL_CHANNELS['espn 2 br'] : XUI_PANEL_CHANNELS['espn 2'];
-  if (norm.includes('espn 1') || (norm.includes('espn') && isArg && !norm.includes('premium'))) return XUI_PANEL_CHANNELS['espn 1'];
+  if (norm.includes('espn 1') || (norm === 'espn' && isArg) || (norm.includes('espn') && isArg && !norm.includes('premium'))) return XUI_PANEL_CHANNELS['espn 1'];
   if (norm.includes('espn') && isBra) return XUI_PANEL_CHANNELS['espn brazil'];
 
   if (norm.includes('premiere 7')) return XUI_PANEL_CHANNELS['premiere 7'];
@@ -415,19 +449,38 @@ export function getPanelChannelInfo(channelName, countryCode = '') {
   if (norm.includes('sportv 2')) return XUI_PANEL_CHANNELS['sportv 2'];
   if (norm.includes('sportv')) return XUI_PANEL_CHANNELS['sportv'];
 
-  if (norm.includes('prime 2')) return XUI_PANEL_CHANNELS['amazon prime 2'];
-  if (norm.includes('prime') || norm.includes('amazon')) return XUI_PANEL_CHANNELS['amazon prime 1'];
+  if (isBra && norm.includes('prime 2')) return XUI_PANEL_CHANNELS['amazon prime 2'];
+  if (isBra && (norm.includes('prime') || norm.includes('amazon'))) return XUI_PANEL_CHANNELS['amazon prime 1'];
 
   for (let i = 1; i <= 6; i++) {
     if (norm.includes('bein') && norm.includes(String(i))) return XUI_PANEL_CHANNELS[`bein sports ${i}`];
   }
-  for (let i = 1; i <= 5; i++) {
-    if (norm.includes('sport tv') && norm.includes(String(i))) return XUI_PANEL_CHANNELS[`sport tv ${i}`];
-  }
+  if (norm.includes('alwan')) return XUI_PANEL_CHANNELS['alwan sport'];
   for (let i = 1; i <= 3; i++) {
-    if (norm.includes('dazn') && norm.includes(String(i))) return XUI_PANEL_CHANNELS[`dazn ${i}`];
+    if ((norm.includes('thmanyah') || norm.includes('thamanyah')) && norm.includes(String(i))) return XUI_PANEL_CHANNELS[`thmanyah ${i}`];
+  }
+
+  for (let i = 1; i <= 5; i++) {
+    if ((norm.includes('sport tv') || norm.includes(`sporttv${i}`) || norm.includes(`sport tv${i}`)) && norm.includes(String(i))) {
+      return XUI_PANEL_CHANNELS[`sport tv ${i}`];
+    }
   }
   if (norm.includes('canal 11')) return XUI_PANEL_CHANNELS['canal 11'];
+
+  const nonPtDazn = ['germany', 'belgium', 'italia', 'italy', 'spain', 'espana', 'france', 'canada', 'japan', 'austria', 'switzerland', 'uk'].some(x => norm.includes(x));
+  if (!nonPtDazn) {
+    for (let i = 1; i <= 3; i++) {
+      if ((norm.includes('dazn') || norm.includes('eleven')) && norm.includes(String(i))) {
+        return XUI_PANEL_CHANNELS[`dazn ${i}`];
+      }
+    }
+  }
+
+  for (let i = 1; i <= 4; i++) {
+    if (norm.includes(`yes sport ${i}`) || norm === `sport ${i}` || norm === `sport ${i} israel`) {
+      return XUI_PANEL_CHANNELS[`yes sport ${i}`];
+    }
+  }
 
   return null;
 }
@@ -817,28 +870,82 @@ export async function fetchFutebolNaTvChannels(diagnostics = []) {
   return listings;
 }
 
+function normalizeXuiIntlChannel(raw, countryHint = '') {
+  const c = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!c) return '';
+  const low = c.toLowerCase();
+  const cHint = countryHint.toLowerCase();
+
+  for (let i = 1; i <= 6; i++) {
+    if (low.includes('bein') && low.includes(String(i))) return `beIN Sports ${i}`;
+  }
+  if (low.includes('alwan')) return 'Alwan Sport';
+  for (let i = 1; i <= 3; i++) {
+    if ((low.includes('thmanyah') || low.includes('thamanyah')) && low.includes(String(i))) return `Thmanyah ${i}`;
+  }
+  for (let i = 1; i <= 5; i++) {
+    if (low.includes('sport tv') && low.includes(String(i))) return `Sport TV ${i}`;
+  }
+  if (low.includes('canal 11')) return 'Canal 11';
+  if (cHint.includes('portugal') || (!['germany', 'belgium', 'italia', 'italy', 'spain', 'france', 'canada', 'japan'].some(x => low.includes(x)) && (low.includes('dazn') || low.includes('eleven')))) {
+    for (let i = 1; i <= 3; i++) {
+      if ((low.includes('dazn') || low.includes('eleven')) && low.includes(String(i))) return `DAZN ${i}`;
+    }
+  }
+  if (cHint.includes('israel')) {
+    for (let i = 1; i <= 4; i++) {
+      if (new RegExp(`\\bsport\\s*${i}\\b`, 'i').test(low)) return `YES Sport ${i}`;
+    }
+  }
+  return '';
+}
+
 function parseLiveSoccerTvInternationalTable(html) {
-  // Extracts International Coverage table Argentina row (e.g. "Argentina | TNT Sports Argentina, Max Argentina")
-  const channels = [];
+  const channelsArg = [];
+  const channelsBra = [];
+  const channelsXui = [];
   const rows = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
   for (const r of rows) {
     const rowHtml = r[1];
-    if (!/\bArgentina\b/i.test(rowHtml)) continue;
     const tds = [...rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(td => td[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-    if (tds.length >= 2 && /argentina/i.test(tds[0])) {
-      const parts = tds[1].split(',').map(x => normalizeArgentinaChannelName(x)).filter(Boolean);
-      channels.push(...parts);
+    if (tds.length < 2) continue;
+    const countryCol = tds[0].toLowerCase();
+    const rawList = tds[1].split(',').map(x => x.trim()).filter(Boolean);
+
+    if (countryCol.includes('argentina')) {
+      for (const ch of rawList) {
+        const norm = normalizeArgentinaChannelName(ch);
+        if (norm) channelsArg.push(norm);
+      }
+    } else if (countryCol.includes('brazil') || countryCol.includes('brasil')) {
+      for (const ch of rawList) {
+        const norm = normalizeBrazilChannelName(ch);
+        if (norm) channelsBra.push(norm);
+      }
+    } else if (/(algeria|egypt|morocco|qatar|saudi|tunisia|uae|jordan|kuwait|oman|bahrain|palestine|iraq|lebanon|syria|libya|middle east|arab|portugal|israel|international)/i.test(countryCol)) {
+      for (const ch of rawList) {
+        const norm = normalizeXuiIntlChannel(ch, countryCol);
+        if (norm) channelsXui.push(norm);
+      }
     }
   }
-  return [...new Set(channels)];
+  return {
+    channels_arg: [...new Set(channelsArg)],
+    channels_bra: [...new Set(channelsBra)],
+    channels_xui: [...new Set(channelsXui)]
+  };
 }
 
 export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnostics = []) {
   const listings = [];
   const seedUrls = [
+    'https://www.livesoccertv.com/schedules/',
     'https://www.livesoccertv.com/competitions/argentina/primera-division/',
     'https://www.livesoccertv.com/competitions/argentina/copa-argentina/',
-    'https://www.livesoccertv.com/schedules/'
+    'https://www.livesoccertv.com/competitions/spain/primera-division/',
+    'https://www.livesoccertv.com/competitions/england/premier-league/',
+    'https://www.livesoccertv.com/competitions/france/ligue-1/',
+    'https://www.livesoccertv.com/competitions/international-clubs/uefa-champions-league/'
   ];
 
   const headers = {
@@ -852,7 +959,7 @@ export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnosti
   let lastError = null;
   let workingPages = 0;
   const t0 = Date.now();
-  const matchPageLinks = new Set();
+  const matchPageLinks = new Map();
 
   for (const url of seedUrls) {
     try {
@@ -866,16 +973,23 @@ export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnosti
       }
       workingPages++;
       const html = await res.text();
-      // Collect /match/... links for Argentine fixtures
-      for (const lm of html.matchAll(/href="(\/match\/[^"]+)"[^>]*>([^<]+)<\/a>/gi)) {
-        const href = `https://www.livesoccertv.com${lm[1]}`;
-        const label = lm[2].replace(/\s+/g, ' ').trim();
-        const parts = label.split(/\s+(?:vs|-)\s+/i);
-        if (parts.length === 2) {
-          const isTargetArg = targetMatches.some(m => matchFixtureTeams(m.home_team, m.away_team, parts[0], parts[1]));
-          if (isTargetArg) {
-            matchPageLinks.add(JSON.stringify({ href, home: parts[0], away: parts[1] }));
-          }
+      const rowChunks = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+      for (const rc of rowChunks) {
+        const rowHtml = rc[1];
+        const linkM = rowHtml.match(/href="(\/match\/([a-z0-9-]+)-vs-([a-z0-9-]+)\/[^"]+)"/i);
+        if (!linkM) continue;
+        const href = `https://www.livesoccertv.com${linkM[1].split('#')[0]}`;
+        const homeGuess = linkM[2].replace(/-/g, ' ');
+        const awayGuess = linkM[3].replace(/-/g, ' ');
+        const isTarget = targetMatches.some(m => matchFixtureTeams(m.home_team, m.away_team, homeGuess, awayGuess));
+        if (!isTarget) continue;
+
+        const inlineXui = [...rowHtml.matchAll(/<a href="\/channels\/[^"]+"[^>]*>([^<]+)<\/a>/gi)]
+          .map(ch => normalizeXuiIntlChannel(ch[1]))
+          .filter(Boolean);
+
+        if (!matchPageLinks.has(href)) {
+          matchPageLinks.set(href, { href, home: homeGuess, away: awayGuess, inlineXui: [...new Set(inlineXui)] });
         }
       }
     } catch (err) {
@@ -883,22 +997,46 @@ export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnosti
     }
   }
 
-  for (const raw of matchPageLinks) {
+  for (const entry of matchPageLinks.values()) {
+    let pushed = false;
     try {
-      const { href, home, away } = JSON.parse(raw);
-      const r = await fetch(href, { headers, signal: AbortSignal.timeout(7000) });
-      if (!r.ok) continue;
-      const html = await r.text();
-      const argChans = parseLiveSoccerTvInternationalTable(html);
-      if (argChans.length > 0) {
-        listings.push({ home_team: home, away_team: away, channels: argChans, source: 'livesoccertv.com', match_url: href });
+      const r = await fetch(entry.href, { headers, signal: AbortSignal.timeout(5000) });
+      if (r.ok) {
+        const html = await r.text();
+        const parsed = parseLiveSoccerTvInternationalTable(html);
+        const mergedXui = [...new Set([...parsed.channels_xui, ...entry.inlineXui])];
+        if (parsed.channels_arg.length > 0 || parsed.channels_bra.length > 0 || mergedXui.length > 0) {
+          listings.push({
+            home_team: entry.home,
+            away_team: entry.away,
+            channels: parsed.channels_arg,
+            channels_arg: parsed.channels_arg,
+            channels_bra: parsed.channels_bra,
+            channels_xui: mergedXui,
+            source: 'livesoccertv.com',
+            match_url: entry.href
+          });
+          pushed = true;
+        }
       }
     } catch {}
+    if (!pushed && entry.inlineXui.length > 0) {
+      listings.push({
+        home_team: entry.home,
+        away_team: entry.away,
+        channels: [],
+        channels_arg: [],
+        channels_bra: [],
+        channels_xui: entry.inlineXui,
+        source: 'livesoccertv.com',
+        match_url: entry.href
+      });
+    }
   }
 
   diagnostics.push({
-    provider: 'LiveSoccerTV (Argentina /match/)',
-    url: 'https://www.livesoccertv.com/competitions/argentina/primera-division/',
+    provider: 'LiveSoccerTV (Schedules & /match/)',
+    url: 'https://www.livesoccertv.com/schedules/',
     status: workingPages > 0 ? 'OK' : 'ERROR',
     httpStatus: lastStatus || 0,
     count: listings.length,
@@ -907,6 +1045,82 @@ export async function fetchLiveSoccerTvArgChannels(targetMatches = [], diagnosti
     timestamp: new Date().toISOString()
   });
 
+  return listings;
+}
+
+export async function fetchPromiedosArgChannels(diagnostics = []) {
+  const listings = [];
+  const t0 = Date.now();
+  const url = 'https://www.promiedos.com.ar/';
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+        'Accept-Language': 'es-AR,es;q=0.9,en;q=0.8'
+      },
+      signal: AbortSignal.timeout(8000)
+    });
+    const durationMs = Date.now() - t0;
+    if (!res.ok) {
+      diagnostics.push({
+        provider: 'Promiedos TV Agenda (ARG)',
+        url,
+        status: 'ERROR',
+        httpStatus: res.status,
+        count: 0,
+        durationMs,
+        error: `HTTP ${res.status}`,
+        timestamp: new Date().toISOString()
+      });
+      return listings;
+    }
+
+    const html = await res.text();
+    const nextM = html.match(/id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+    if (nextM) {
+      const data = JSON.parse(nextM[1]);
+      const leagues = data?.props?.pageProps?.data?.leagues || [];
+      for (const lg of leagues) {
+        for (const g of (lg.games || [])) {
+          const teams = (g.teams || []).map(t => (t.name || t.short_name || '').trim()).filter(Boolean);
+          if (teams.length < 2) continue;
+          const chans = (g.tv_networks || [])
+            .map(n => normalizeArgentinaChannelName(n.name || ''))
+            .filter(c => c && c.toUpperCase() !== 'DGO' && c.toUpperCase() !== 'LPF PREMIUM');
+          if (chans.length > 0) {
+            listings.push({
+              home_team: teams[0],
+              away_team: teams[1],
+              channels: [...new Set(chans)],
+              source: 'promiedos.com.ar'
+            });
+          }
+        }
+      }
+    }
+
+    diagnostics.push({
+      provider: 'Promiedos TV Agenda (ARG)',
+      url,
+      status: 'OK',
+      httpStatus: res.status,
+      count: listings.length,
+      durationMs,
+      error: null,
+      timestamp: new Date().toISOString()
+    });
+  } catch (err) {
+    diagnostics.push({
+      provider: 'Promiedos TV Agenda (ARG)',
+      url,
+      status: 'ERROR',
+      httpStatus: 0,
+      count: 0,
+      durationMs: Date.now() - t0,
+      error: err.message,
+      timestamp: new Date().toISOString()
+    });
+  }
   return listings;
 }
 
@@ -1570,7 +1784,8 @@ export function loadCachedMatches() {
           is_shared_league: cat.is_shared_league,
           channels_arg: cat.channels_arg,
           channels_bra: cat.channels_bra,
-          channels: (item.channels && item.channels.length > 0) ? item.channels : (item.all_unique_channels || [...cat.channels_arg, ...cat.channels_bra]),
+          channels_xui: item.channels_xui || [],
+          channels: (item.channels && item.channels.length > 0) ? item.channels : (item.all_unique_channels || [...(item.channels_xui || []), ...cat.channels_arg, ...cat.channels_bra]),
           banner_url: rewriteCdnImageUrl(item.banner_url || generateBannerUrl(item.home_team, item.away_team)),
           banner_title: item.banner_title || `${item.home_team} vs ${item.away_team}`,
           banner_source_site: item.banner_source_site || 'github.io',
@@ -1597,7 +1812,8 @@ export async function fetchAllMatches() {
     ssTomorrow,
     espnMatches,
     futebolNaTvListings,
-    tycArgListings
+    tycArgListings,
+    promiedosArgListings
   ] = await Promise.all([
     fetchFotmobMatches(now, 'today', diagnostics),
     fetchFotmobMatches(tomorrow, 'tomorrow', diagnostics),
@@ -1605,56 +1821,77 @@ export async function fetchAllMatches() {
     fetchSofascoreMatches(tomorrow, 'tomorrow', diagnostics),
     fetchEspnMatches(now, diagnostics),
     fetchFutebolNaTvChannels(diagnostics),
-    fetchTycSportsArgChannels(diagnostics)
+    fetchTycSportsArgChannels(diagnostics),
+    fetchPromiedosArgChannels(diagnostics)
   ]);
 
   const combinedMatches = [...fmToday, ...fmTomorrow, ...ssToday, ...ssTomorrow, ...espnMatches];
 
-  // Probe LiveSoccerTV specifically for Argentina & South American target matches
+  // Probe LiveSoccerTV specifically for Argentina, Brazil, MENA/PT/IL XUI & European target matches
   const liveSoccerTvListings = await fetchLiveSoccerTvArgChannels(combinedMatches, diagnostics);
 
   // Enrich with strictly real scraped channels:
-  // - Brazil (channels_bra): strictly from FutebolNaTV (jogos-hoje / jogos-amanha)
-  // - Argentina (channels_arg): strictly from LiveSoccerTV (/match/ International Coverage) with TyC Sports Agenda backup
+  // - Brazil (channels_bra): from FutebolNaTV + LiveSoccerTV
+  // - Argentina (channels_arg): from LiveSoccerTV + TyC Sports Agenda + Promiedos
+  // - International XUI (channels_xui): beIN Sports AR, Sport TV PT, DAZN PT, YES Sport IL from LiveSoccerTV
   for (const m of combinedMatches) {
-    const isBraEligible = m.country === 'Brazil' || m.is_shared_league;
-    const isArgEligible = m.country === 'Argentina' || m.is_shared_league;
+    const isEuroClub = isEuroClubTournament(m.league, m.country);
+    const isBraEligible = m.country === 'Brazil' || m.is_shared_league || isEuroClub;
+    const isArgEligible = m.country === 'Argentina' || m.is_shared_league || isEuroClub;
 
     if (isBraEligible) {
+      const braSet = new Set(m.channels_bra || []);
       for (const tv of futebolNaTvListings) {
         if (matchFixtureTeams(m.home_team, m.away_team, tv.home_team, tv.away_team) && tv.channels.length > 0) {
-          m.channels_bra = [...new Set(tv.channels)];
+          for (const ch of tv.channels) braSet.add(ch);
           m.bra_channel_source = tv.source || 'futebolnatv.com.br';
           break;
         }
       }
+      if (braSet.size > 0) m.channels_bra = [...braSet];
     }
 
     if (isArgEligible) {
-      let argMatched = false;
+      const argSet = new Set(m.channels_arg || []);
       for (const lstv of liveSoccerTvListings) {
-        if (matchFixtureTeams(m.home_team, m.away_team, lstv.home_team, lstv.away_team) && lstv.channels.length > 0) {
-          m.channels_arg = [...new Set(lstv.channels)];
-          m.arg_channel_source = lstv.source || 'livesoccertv.com';
-          argMatched = true;
-          break;
+        if (matchFixtureTeams(m.home_team, m.away_team, lstv.home_team, lstv.away_team)) {
+          for (const ch of (lstv.channels_arg || lstv.channels || [])) argSet.add(ch);
+          if ((lstv.channels_arg || lstv.channels || []).length > 0) m.arg_channel_source = lstv.source || 'livesoccertv.com';
         }
       }
-
-      if (!argMatched) {
-        for (const tyc of tycArgListings) {
-          if (matchFixtureTeams(m.home_team, m.away_team, tyc.home_team, tyc.away_team) && tyc.channels.length > 0) {
-            m.channels_arg = [...new Set(tyc.channels)];
-            m.arg_channel_source = tyc.source || 'tycsports.com';
-            break;
+      for (const tyc of tycArgListings) {
+        if (matchFixtureTeams(m.home_team, m.away_team, tyc.home_team, tyc.away_team) && tyc.channels.length > 0) {
+          for (const ch of tyc.channels) {
+            if (ch && ch.toUpperCase() !== 'DGO') argSet.add(ch);
           }
+          if (!m.arg_channel_source) m.arg_channel_source = tyc.source || 'tycsports.com';
         }
       }
+      for (const pr of promiedosArgListings) {
+        if (matchFixtureTeams(m.home_team, m.away_team, pr.home_team, pr.away_team) && pr.channels.length > 0) {
+          for (const ch of pr.channels) argSet.add(ch);
+          if (!m.arg_channel_source) m.arg_channel_source = pr.source || 'promiedos.com.ar';
+        }
+      }
+      if (argSet.size > 0) m.channels_arg = [...argSet];
     }
 
-    const mergedArgBra = [...new Set([...(m.channels_arg || []), ...(m.channels_bra || [])])];
-    if (mergedArgBra.length > 0) {
-      m.channels = mergedArgBra;
+    const xuiSet = new Set(m.channels_xui || []);
+    for (const lstv of liveSoccerTvListings) {
+      if (matchFixtureTeams(m.home_team, m.away_team, lstv.home_team, lstv.away_team)) {
+        for (const ch of (lstv.channels_bra || [])) {
+          if (isBraEligible && !(m.channels_bra || []).includes(ch)) {
+            m.channels_bra = [...(m.channels_bra || []), ch];
+          }
+        }
+        for (const ch of (lstv.channels_xui || [])) xuiSet.add(ch);
+      }
+    }
+    if (xuiSet.size > 0) m.channels_xui = [...xuiSet];
+
+    const mergedAll = [...new Set([...(m.channels_xui || []), ...(m.channels_arg || []), ...(m.channels_bra || [])])];
+    if (mergedAll.length > 0) {
+      m.channels = mergedAll;
     } else if (!Array.isArray(m.channels)) {
       m.channels = [];
     }
@@ -1738,6 +1975,7 @@ export async function fetchAllMatches() {
       is_shared_league: (m.is_shared_league !== undefined) ? Boolean(m.is_shared_league) : isSharedTournament(m.league, m.country),
       channels_arg: m.channels_arg || [],
       channels_bra: m.channels_bra || [],
+      channels_xui: m.channels_xui || [],
       channels: m.channels || [],
       all_unique_channels: m.channels || [],
       source: m.source || 'live'

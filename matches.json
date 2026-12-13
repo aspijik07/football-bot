@@ -1,6 +1,6 @@
 {
     "total_matches": 14,
-    "last_updated": "2026-12-13T19:19:20.063Z",
+    "last_updated": "2026-12-13T20:12:20.242Z",
     "today": [
         {
             "match_id": "today_atletico_valencia_0",
@@ -28,15 +28,16 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "DSports"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports"
             ],
             "source": "espn:esp.1"
         },
@@ -66,15 +67,19 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN 4"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "Disney+",
+                "ESPN 4"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "Disney+",
+                "ESPN 4"
             ],
             "source": "espn:esp.1"
         },
@@ -92,11 +97,11 @@
             "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
             "local_time": "14:30",
             "morocco_time": "17:30",
-            "status": "LIVE 85' (2 - 0)",
-            "status_text": "LIVE 85' (2 - 0)",
-            "status_class": "status-live",
-            "is_live": true,
-            "live_minute": "85'",
+            "status": "FINISHED (2 - 0)",
+            "status_text": "FINISHED (2 - 0)",
+            "status_class": "status-finished",
+            "is_live": false,
+            "live_minute": "FT",
             "score": "2 - 0",
             "kickoff_utc": "2026-12-13T17:30:00.000Z",
             "banner_url": "./banners/realsociedad_getafe.jpg",
@@ -104,15 +109,16 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "DSports"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports"
             ],
             "source": "espn:esp.1"
         },
@@ -130,32 +136,37 @@
             "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
             "local_time": "17:00",
             "morocco_time": "20:00",
-            "status": "SOON (40m)",
-            "status_text": "SOON (40m)",
-            "status_class": "status-soon",
-            "is_live": false,
-            "live_minute": null,
-            "score": null,
+            "status": "LIVE 10' (0 - 0)",
+            "status_text": "LIVE 10' (0 - 0)",
+            "status_class": "status-live",
+            "is_live": true,
+            "live_minute": "10'",
+            "score": "0 - 0",
             "kickoff_utc": "2026-12-13T20:00:00.000Z",
             "banner_url": "./banners/realmadrid_osasuna.jpg",
             "banner_title": "Real Madrid vs Osasuna",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "DSports"
+            ],
+            "channels_bra": [
+                "CazéTV"
+            ],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports",
+                "CazéTV"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports",
+                "CazéTV"
             ],
             "source": "espn:esp.1"
         },
         {
-            "match_id": "today_arsenal_afcbourn_5",
+            "match_id": "today_arsenal_bournemo_5",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-13",
@@ -175,18 +186,24 @@
             "live_minute": "FT",
             "score": "4 - 1",
             "kickoff_utc": "2026-12-13T14:00:00.000Z",
-            "banner_url": "./banners/arsenal_afcbournemouth.jpg",
+            "banner_url": "./banners/arsenal_bournemouth.jpg",
             "banner_title": "Arsenal vs AFC Bournemouth",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN Argentina"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "Peacock"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "all_unique_channels": [
-                "Peacock"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "source": "espn:eng.1"
         },
@@ -216,13 +233,19 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN Argentina"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "USA Net"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "all_unique_channels": [
-                "USA Net"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "source": "espn:eng.1"
         },
@@ -252,13 +275,16 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "Peacock"
+                "Disney+"
             ],
             "all_unique_channels": [
-                "Peacock"
+                "Disney+"
             ],
             "source": "espn:eng.1"
         },
@@ -288,15 +314,19 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN Argentina"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "USA Net",
-                "Universo"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "all_unique_channels": [
-                "USA Net",
-                "Universo"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "source": "espn:eng.1"
         },
@@ -314,25 +344,33 @@
             "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
             "local_time": "16:00",
             "morocco_time": "19:00",
-            "status": "LIVE 19' (0 - 0)",
-            "status_text": "LIVE 19' (0 - 0)",
+            "status": "LIVE 55' (1 - 0)",
+            "status_text": "LIVE 55' (1 - 0)",
             "status_class": "status-live",
             "is_live": true,
-            "live_minute": "19'",
-            "score": "0 - 0",
+            "live_minute": "55'",
+            "score": "1 - 0",
             "kickoff_utc": "2026-12-13T19:00:00.000Z",
             "banner_url": "./banners/crystalpalace_manchesterunited.jpg",
             "banner_title": "Crystal Palace vs Manchester United",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "Disney+"
+            ],
+            "channels_bra": [
+                "XSPORTS",
+                "Disney+"
+            ],
+            "channels_xui": [],
             "channels": [
-                "USA Net"
+                "Disney+",
+                "XSPORTS"
             ],
             "all_unique_channels": [
-                "USA Net"
+                "Disney+",
+                "XSPORTS"
             ],
             "source": "espn:eng.1"
         },
@@ -362,13 +400,19 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "Tubi"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "beIn Sports"
+                "Disney+",
+                "Tubi"
             ],
             "all_unique_channels": [
-                "beIn Sports"
+                "Disney+",
+                "Tubi"
             ],
             "source": "espn:fra.1"
         },
@@ -398,10 +442,20 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "Tubi"
+            ],
             "channels_bra": [],
-            "channels": [],
-            "all_unique_channels": [],
+            "channels_xui": [],
+            "channels": [
+                "Disney+",
+                "Tubi"
+            ],
+            "all_unique_channels": [
+                "Disney+",
+                "Tubi"
+            ],
             "source": "espn:fra.1"
         },
         {
@@ -418,25 +472,41 @@
             "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/176.png",
             "local_time": "16:45",
             "morocco_time": "19:45",
-            "status": "SOON (25m)",
-            "status_text": "SOON (25m)",
-            "status_class": "status-soon",
-            "is_live": false,
-            "live_minute": null,
-            "score": null,
+            "status": "LIVE 26' (0 - 1)",
+            "status_text": "LIVE 26' (0 - 1)",
+            "status_class": "status-live",
+            "is_live": true,
+            "live_minute": "26'",
+            "score": "0 - 1",
             "kickoff_utc": "2026-12-13T19:45:00.000Z",
             "banner_url": "./banners/lyon_marseille.jpg",
             "banner_title": "Lyon vs Marseille",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN 2",
+                "Tubi"
+            ],
+            "channels_bra": [
+                "XSPORTS",
+                "CazéTV"
+            ],
+            "channels_xui": [],
             "channels": [
-                "beIn Sports"
+                "Disney+",
+                "ESPN 2",
+                "Tubi",
+                "XSPORTS",
+                "CazéTV"
             ],
             "all_unique_channels": [
-                "beIn Sports"
+                "Disney+",
+                "ESPN 2",
+                "Tubi",
+                "XSPORTS",
+                "CazéTV"
             ],
             "source": "espn:fra.1"
         }
@@ -468,15 +538,20 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "DSports"
+            ],
+            "channels_bra": [
+                "CazéTV"
+            ],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports",
+                "CazéTV"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports",
+                "CazéTV"
             ],
             "source": "espn:esp.1"
         },
@@ -506,15 +581,24 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN Argentina"
+            ],
+            "channels_bra": [
+                "ESPN Brasil",
+                "Disney+"
+            ],
+            "channels_xui": [],
             "channels": [
-                "USA Net",
-                "Universo"
+                "Disney+",
+                "ESPN Argentina",
+                "ESPN Brasil"
             ],
             "all_unique_channels": [
-                "USA Net",
-                "Universo"
+                "Disney+",
+                "ESPN Argentina",
+                "ESPN Brasil"
             ],
             "source": "espn:eng.1"
         }
@@ -546,15 +630,16 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "DSports"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports"
             ],
             "source": "espn:esp.1"
         },
@@ -584,15 +669,19 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN 4"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "Disney+",
+                "ESPN 4"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "Disney+",
+                "ESPN 4"
             ],
             "source": "espn:esp.1"
         },
@@ -610,11 +699,11 @@
             "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
             "local_time": "14:30",
             "morocco_time": "17:30",
-            "status": "LIVE 85' (2 - 0)",
-            "status_text": "LIVE 85' (2 - 0)",
-            "status_class": "status-live",
-            "is_live": true,
-            "live_minute": "85'",
+            "status": "FINISHED (2 - 0)",
+            "status_text": "FINISHED (2 - 0)",
+            "status_class": "status-finished",
+            "is_live": false,
+            "live_minute": "FT",
             "score": "2 - 0",
             "kickoff_utc": "2026-12-13T17:30:00.000Z",
             "banner_url": "./banners/realsociedad_getafe.jpg",
@@ -622,15 +711,16 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "DSports"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports"
             ],
             "source": "espn:esp.1"
         },
@@ -648,27 +738,32 @@
             "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
             "local_time": "17:00",
             "morocco_time": "20:00",
-            "status": "SOON (40m)",
-            "status_text": "SOON (40m)",
-            "status_class": "status-soon",
-            "is_live": false,
-            "live_minute": null,
-            "score": null,
+            "status": "LIVE 10' (0 - 0)",
+            "status_text": "LIVE 10' (0 - 0)",
+            "status_class": "status-live",
+            "is_live": true,
+            "live_minute": "10'",
+            "score": "0 - 0",
             "kickoff_utc": "2026-12-13T20:00:00.000Z",
             "banner_url": "./banners/realmadrid_osasuna.jpg",
             "banner_title": "Real Madrid vs Osasuna",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "DSports"
+            ],
+            "channels_bra": [
+                "CazéTV"
+            ],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports",
+                "CazéTV"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports",
+                "CazéTV"
             ],
             "source": "espn:esp.1"
         },
@@ -698,20 +793,25 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "DSports"
+            ],
+            "channels_bra": [
+                "CazéTV"
+            ],
+            "channels_xui": [],
             "channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports",
+                "CazéTV"
             ],
             "all_unique_channels": [
-                "ESPN Deportes",
-                "ESPN+"
+                "DSports",
+                "CazéTV"
             ],
             "source": "espn:esp.1"
         },
         {
-            "match_id": "today_arsenal_afcbourn_5",
+            "match_id": "today_arsenal_bournemo_5",
             "day": "today",
             "day_label": "Today",
             "match_date": "2026-12-13",
@@ -731,18 +831,24 @@
             "live_minute": "FT",
             "score": "4 - 1",
             "kickoff_utc": "2026-12-13T14:00:00.000Z",
-            "banner_url": "./banners/arsenal_afcbournemouth.jpg",
+            "banner_url": "./banners/arsenal_bournemouth.jpg",
             "banner_title": "Arsenal vs AFC Bournemouth",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN Argentina"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "Peacock"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "all_unique_channels": [
-                "Peacock"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "source": "espn:eng.1"
         },
@@ -772,13 +878,19 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN Argentina"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "USA Net"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "all_unique_channels": [
-                "USA Net"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "source": "espn:eng.1"
         },
@@ -808,13 +920,16 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "Peacock"
+                "Disney+"
             ],
             "all_unique_channels": [
-                "Peacock"
+                "Disney+"
             ],
             "source": "espn:eng.1"
         },
@@ -844,15 +959,19 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN Argentina"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "USA Net",
-                "Universo"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "all_unique_channels": [
-                "USA Net",
-                "Universo"
+                "Disney+",
+                "ESPN Argentina"
             ],
             "source": "espn:eng.1"
         },
@@ -870,25 +989,33 @@
             "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
             "local_time": "16:00",
             "morocco_time": "19:00",
-            "status": "LIVE 19' (0 - 0)",
-            "status_text": "LIVE 19' (0 - 0)",
+            "status": "LIVE 55' (1 - 0)",
+            "status_text": "LIVE 55' (1 - 0)",
             "status_class": "status-live",
             "is_live": true,
-            "live_minute": "19'",
-            "score": "0 - 0",
+            "live_minute": "55'",
+            "score": "1 - 0",
             "kickoff_utc": "2026-12-13T19:00:00.000Z",
             "banner_url": "./banners/crystalpalace_manchesterunited.jpg",
             "banner_title": "Crystal Palace vs Manchester United",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "Disney+"
+            ],
+            "channels_bra": [
+                "XSPORTS",
+                "Disney+"
+            ],
+            "channels_xui": [],
             "channels": [
-                "USA Net"
+                "Disney+",
+                "XSPORTS"
             ],
             "all_unique_channels": [
-                "USA Net"
+                "Disney+",
+                "XSPORTS"
             ],
             "source": "espn:eng.1"
         },
@@ -918,15 +1045,24 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN Argentina"
+            ],
+            "channels_bra": [
+                "ESPN Brasil",
+                "Disney+"
+            ],
+            "channels_xui": [],
             "channels": [
-                "USA Net",
-                "Universo"
+                "Disney+",
+                "ESPN Argentina",
+                "ESPN Brasil"
             ],
             "all_unique_channels": [
-                "USA Net",
-                "Universo"
+                "Disney+",
+                "ESPN Argentina",
+                "ESPN Brasil"
             ],
             "source": "espn:eng.1"
         },
@@ -956,13 +1092,19 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "Tubi"
+            ],
             "channels_bra": [],
+            "channels_xui": [],
             "channels": [
-                "beIn Sports"
+                "Disney+",
+                "Tubi"
             ],
             "all_unique_channels": [
-                "beIn Sports"
+                "Disney+",
+                "Tubi"
             ],
             "source": "espn:fra.1"
         },
@@ -992,10 +1134,20 @@
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
+            "channels_arg": [
+                "Disney+",
+                "Tubi"
+            ],
             "channels_bra": [],
-            "channels": [],
-            "all_unique_channels": [],
+            "channels_xui": [],
+            "channels": [
+                "Disney+",
+                "Tubi"
+            ],
+            "all_unique_channels": [
+                "Disney+",
+                "Tubi"
+            ],
             "source": "espn:fra.1"
         },
         {
@@ -1012,25 +1164,41 @@
             "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/176.png",
             "local_time": "16:45",
             "morocco_time": "19:45",
-            "status": "SOON (25m)",
-            "status_text": "SOON (25m)",
-            "status_class": "status-soon",
-            "is_live": false,
-            "live_minute": null,
-            "score": null,
+            "status": "LIVE 26' (0 - 1)",
+            "status_text": "LIVE 26' (0 - 1)",
+            "status_class": "status-live",
+            "is_live": true,
+            "live_minute": "26'",
+            "score": "0 - 1",
             "kickoff_utc": "2026-12-13T19:45:00.000Z",
             "banner_url": "./banners/lyon_marseille.jpg",
             "banner_title": "Lyon vs Marseille",
             "banner_source_site": "github.io",
             "has_scraped_banner": true,
             "is_shared_league": false,
-            "channels_arg": [],
-            "channels_bra": [],
+            "channels_arg": [
+                "Disney+",
+                "ESPN 2",
+                "Tubi"
+            ],
+            "channels_bra": [
+                "XSPORTS",
+                "CazéTV"
+            ],
+            "channels_xui": [],
             "channels": [
-                "beIn Sports"
+                "Disney+",
+                "ESPN 2",
+                "Tubi",
+                "XSPORTS",
+                "CazéTV"
             ],
             "all_unique_channels": [
-                "beIn Sports"
+                "Disney+",
+                "ESPN 2",
+                "Tubi",
+                "XSPORTS",
+                "CazéTV"
             ],
             "source": "espn:fra.1"
         }

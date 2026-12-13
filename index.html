@@ -3926,7 +3926,15 @@
             const isBra = cLower.includes('bra');
             const isArg = cLower.includes('arg');
 
-            if (XUI_PANEL_CHANNELS[norm]) return XUI_PANEL_CHANNELS[norm];
+            if (XUI_PANEL_CHANNELS[norm]) {
+                if (norm === 'prime video' || norm === 'amazon prime') {
+                    if (isBra) return XUI_PANEL_CHANNELS[norm];
+                } else if (norm === 'tnt sports' || norm === 'tnt sport') {
+                    return isBra ? XUI_PANEL_CHANNELS['tnt hd'] : XUI_PANEL_CHANNELS['tnt sports'];
+                } else {
+                    return XUI_PANEL_CHANNELS[norm];
+                }
+            }
 
             if (norm.includes('tnt sports') || (norm.includes('tnt') && isArg)) return XUI_PANEL_CHANNELS['tnt sports'];
             if ((norm.includes('tnt') && isBra) || norm.includes('tnt hd')) return XUI_PANEL_CHANNELS['tnt hd'];
@@ -3939,7 +3947,7 @@
             if (norm.includes('espn 4')) return isBra ? XUI_PANEL_CHANNELS['espn 4 br'] : XUI_PANEL_CHANNELS['espn 4'];
             if (norm.includes('espn 3')) return XUI_PANEL_CHANNELS['espn 3'];
             if (norm.includes('espn 2')) return isBra ? XUI_PANEL_CHANNELS['espn 2 br'] : XUI_PANEL_CHANNELS['espn 2'];
-            if (norm.includes('espn 1') || (norm.includes('espn') && isArg && !norm.includes('premium'))) return XUI_PANEL_CHANNELS['espn 1'];
+            if (norm.includes('espn 1') || (norm === 'espn' && isArg) || (norm.includes('espn') && isArg && !norm.includes('premium'))) return XUI_PANEL_CHANNELS['espn 1'];
             if (norm.includes('espn') && isBra) return XUI_PANEL_CHANNELS['espn brazil'];
             if (norm.includes('premiere 7')) return XUI_PANEL_CHANNELS['premiere 7'];
             if (norm.includes('premiere 6')) return XUI_PANEL_CHANNELS['premiere 6'];
@@ -3951,19 +3959,35 @@
             if (norm.includes('sportv 3')) return XUI_PANEL_CHANNELS['sportv 3'];
             if (norm.includes('sportv 2')) return XUI_PANEL_CHANNELS['sportv 2'];
             if (norm.includes('sportv')) return XUI_PANEL_CHANNELS['sportv'];
-            if (norm.includes('prime 2')) return XUI_PANEL_CHANNELS['amazon prime 2'];
-            if (norm.includes('prime') || norm.includes('amazon')) return XUI_PANEL_CHANNELS['amazon prime 1'];
+            if (isBra && norm.includes('prime 2')) return XUI_PANEL_CHANNELS['amazon prime 2'];
+            if (isBra && (norm.includes('prime') || norm.includes('amazon'))) return XUI_PANEL_CHANNELS['amazon prime 1'];
 
             for (let i = 1; i <= 6; i++) {
                 if (norm.includes('bein') && norm.includes(String(i))) return XUI_PANEL_CHANNELS[`bein sports ${i}`];
             }
-            for (let i = 1; i <= 5; i++) {
-                if (norm.includes('sport tv') && norm.includes(String(i))) return XUI_PANEL_CHANNELS[`sport tv ${i}`];
-            }
+            if (norm.includes('alwan')) return XUI_PANEL_CHANNELS['alwan sport'];
             for (let i = 1; i <= 3; i++) {
-                if (norm.includes('dazn') && norm.includes(String(i))) return XUI_PANEL_CHANNELS[`dazn ${i}`];
+                if ((norm.includes('thmanyah') || norm.includes('thamanyah')) && norm.includes(String(i))) return XUI_PANEL_CHANNELS[`thmanyah ${i}`];
+            }
+            for (let i = 1; i <= 5; i++) {
+                if ((norm.includes('sport tv') || norm.includes(`sporttv${i}`) || norm.includes(`sport tv${i}`)) && norm.includes(String(i))) {
+                    return XUI_PANEL_CHANNELS[`sport tv ${i}`];
+                }
             }
             if (norm.includes('canal 11')) return XUI_PANEL_CHANNELS['canal 11'];
+
+            const nonPtDazn = ['germany', 'belgium', 'italia', 'italy', 'spain', 'espana', 'france', 'canada', 'japan', 'austria', 'switzerland', 'uk'].some(x => norm.includes(x));
+            if (!nonPtDazn) {
+                for (let i = 1; i <= 3; i++) {
+                    if ((norm.includes('dazn') || norm.includes('eleven')) && norm.includes(String(i))) return XUI_PANEL_CHANNELS[`dazn ${i}`];
+                }
+            }
+
+            for (let i = 1; i <= 4; i++) {
+                if (norm.includes(`yes sport ${i}`) || norm === `sport ${i}` || norm === `sport ${i} israel`) {
+                    return XUI_PANEL_CHANNELS[`yes sport ${i}`];
+                }
+            }
 
             return null;
         }
@@ -4393,15 +4417,16 @@
                 const lgLowerRow = (m.league || '').toLowerCase();
                 const isEuropeanLeagueRow = ['spain', 'england', 'france'].includes(ccLowerRow) || lgLowerRow.includes('champions league') || lgLowerRow.includes('la liga') || lgLowerRow.includes('premier league') || lgLowerRow.includes('ligue 1');
 
-                let channelsArg = Array.isArray(m.channels_arg) ? m.channels_arg : [];
-                let channelsBra = Array.isArray(m.channels_bra) ? m.channels_bra : [];
+                let channelsArg = Array.isArray(m.channels_arg) ? m.channels_arg.filter(Boolean) : [];
+                let channelsBra = Array.isArray(m.channels_bra) ? m.channels_bra.filter(Boolean) : [];
+                let channelsXui = Array.isArray(m.channels_xui) ? m.channels_xui.filter(Boolean) : [];
                 let channelsEuro = [];
 
                 if (isEuropeanLeagueRow) {
-                    const rawEuro = (m.channels && m.channels.length > 0) ? m.channels : (m.all_unique_channels || []);
-                    channelsEuro = rawEuro.filter(Boolean);
-                    channelsArg = [];
-                    channelsBra = [];
+                    if (channelsArg.length === 0 && channelsBra.length === 0 && channelsXui.length === 0) {
+                        const rawEuro = (m.channels && m.channels.length > 0) ? m.channels : (m.all_unique_channels || []);
+                        channelsEuro = rawEuro.filter(Boolean);
+                    }
                 } else if (channelsArg.length === 0 && channelsBra.length === 0) {
                     const rawList = (m.channels && m.channels.length > 0) ? m.channels : (m.all_unique_channels || []);
                     const full = `${ccLowerRow} ${lgLowerRow}`;
@@ -4427,21 +4452,39 @@
 
                 const argSpans = channelsArg.map(c => formatChannelPill(c, 'arg')).join(' ');
                 const braSpans = channelsBra.map(c => formatChannelPill(c, 'bra')).join(' ');
+                const xuiSpans = channelsXui.map(c => formatChannelPill(c, '')).join(' ');
                 const euroSpans = channelsEuro.map(c => formatChannelPill(c, '')).join(' ');
 
                 let channelsHtml = '';
                 if (isEuropeanLeagueRow) {
-                    const euroPrefix = ccLowerRow === 'spain' ? 'ES:' : (ccLowerRow === 'england' ? 'ENG:' : (ccLowerRow === 'france' ? 'FR:' : 'UCL:'));
-                    channelsHtml = `<div class="channels-col"><span class="country-tag-hdr">${euroPrefix}</span><div class="channel-pill-stack">${euroSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
+                    const euroCols = [];
+                    if (channelsXui.length > 0) {
+                        euroCols.push(`<div class="channels-col"><span class="country-tag-hdr">XUI:</span><div class="channel-pill-stack">${xuiSpans}</div></div>`);
+                    }
+                    if (channelsArg.length > 0) {
+                        euroCols.push(`<div class="channels-col"><span class="country-tag-hdr">ARG:</span><div class="channel-pill-stack">${argSpans}</div></div>`);
+                    }
+                    if (channelsBra.length > 0) {
+                        euroCols.push(`<div class="channels-col"><span class="country-tag-hdr">BRA:</span><div class="channel-pill-stack">${braSpans}</div></div>`);
+                    }
+                    if (euroCols.length > 0) {
+                        channelsHtml = `<div style="display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;">${euroCols.join('')}</div>`;
+                    } else {
+                        const euroPrefix = ccLowerRow === 'spain' ? 'ES:' : (ccLowerRow === 'england' ? 'ENG:' : (ccLowerRow === 'france' ? 'FR:' : 'UCL:'));
+                        channelsHtml = `<div class="channels-col"><span class="country-tag-hdr">${euroPrefix}</span><div class="channel-pill-stack">${euroSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
+                    }
                 } else if (isShared) {
+                    const xuiExtra = channelsXui.length > 0 ? `<div class="channels-col"><span class="country-tag-hdr">XUI:</span><div class="channel-pill-stack">${xuiSpans}</div></div>` : '';
                     const leftCol = `<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">${argSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
                     const rightCol = `<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">${braSpans || '<span class="channel-tag" style="color:#94a3b8;">TBD</span>'}</div></div>`;
-                    channelsHtml = `<div style="display:flex; gap:14px; align-items:flex-start;">${leftCol}${rightCol}</div>`;
+                    channelsHtml = `<div style="display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;">${xuiExtra}${leftCol}${rightCol}</div>`;
                 } else {
                     if (channelsArg.length > 0) {
                         channelsHtml = `<div class="channels-col"><span class="country-tag-hdr">🇦🇷 ARG:</span><div class="channel-pill-stack">${argSpans}</div></div>`;
                     } else if (channelsBra.length > 0) {
                         channelsHtml = `<div class="channels-col"><span class="country-tag-hdr">🇧🇷 BRA:</span><div class="channel-pill-stack">${braSpans}</div></div>`;
+                    } else if (channelsXui.length > 0) {
+                        channelsHtml = `<div class="channels-col"><span class="country-tag-hdr">XUI:</span><div class="channel-pill-stack">${xuiSpans}</div></div>`;
                     } else {
                         channelsHtml = '<span class="channel-tag" style="color:#94a3b8;">TBD</span>';
                     }
