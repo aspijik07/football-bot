@@ -58,3 +58,12 @@ jobs:
           git commit -m "Deploy AES-256-GCM encrypted dashboard & public banners [skip ci]"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git push --force origin gh-pages
+
+      - name: Push matches.json to MAIN Panel
+        continue-on-error: true
+        env:
+          FOOTBOT_PANEL_URL: ${{ secrets.FOOTBOT_PANEL_URL }}
+          FOOTBOT_SYNC_KEY: ${{ secrets.FOOTBOT_SYNC_KEY }}
+        run: |
+          sleep 10
+          python push_to_panel.py
