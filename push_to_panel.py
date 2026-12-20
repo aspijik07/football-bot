@@ -21,7 +21,7 @@ def collect_panel_urls() -> list[str]:
     raw_sources = [
         os.environ.get("FOOTBOT_PANEL_URL", ""),
         os.environ.get("FOOTBOT_PANEL_URLS", ""),
-        os.environ.get("FOOTBOT_PANEL_URL_2", ""),
+        os.environ.get("FOOTBOT_PANEL_URL2", ""),
     ]
     urls: list[str] = []
     for raw in raw_sources:
