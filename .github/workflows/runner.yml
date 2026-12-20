@@ -59,10 +59,11 @@ jobs:
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git push --force origin gh-pages
 
-      - name: Push matches.json to MAIN Panel
+      - name: Push matches.json to Panels
         continue-on-error: true
         env:
           FOOTBOT_PANEL_URL: ${{ secrets.FOOTBOT_PANEL_URL }}
+          FOOTBOT_PANEL_URL2: ${{ secrets.FOOTBOT_PANEL_URL2 }}
           FOOTBOT_SYNC_KEY: ${{ secrets.FOOTBOT_SYNC_KEY }}
         run: |
           sleep 10
