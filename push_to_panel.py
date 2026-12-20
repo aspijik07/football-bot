@@ -2,7 +2,7 @@
 """
 Push generated matches.json from football-bot to one or multiple PHP Panels (footbot_receiver.php).
 Supports multiple URLs in FOOTBOT_PANEL_URL (comma- or newline-separated), plus optional
-FOOTBOT_PANEL_URLS / FOOTBOT_PANEL_URL_2 secrets.
+FOOTBOT_PANEL_URLS / FOOTBOT_PANEL_URL2 / FOOTBOT_PANEL_URL_2 secrets.
 """
 
 import json
@@ -20,8 +20,9 @@ MATCHES_PATH = os.path.join(BASE_DIR, "matches.json")
 def collect_panel_urls() -> list[str]:
     raw_sources = [
         os.environ.get("FOOTBOT_PANEL_URL", ""),
-        os.environ.get("FOOTBOT_PANEL_URLS", ""),
         os.environ.get("FOOTBOT_PANEL_URL2", ""),
+        os.environ.get("FOOTBOT_PANEL_URL_2", ""),
+        os.environ.get("FOOTBOT_PANEL_URLS", ""),
     ]
     urls: list[str] = []
     for raw in raw_sources:
